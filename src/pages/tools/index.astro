@@ -1,0 +1,133 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
+import ToolCard from '@/components/shared/ToolCard.astro';
+import { getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+export const prerender = true;
+
+const categories = getActiveCategories();
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'All Tools', url: '/tools' },
+];
+---
+
+<BaseLayout
+  title="All Free Online Tools — PDF, Image, QR & Text | ToolsFlash"
+  description="Browse every free browser-based utility on ToolsFlash. Merge PDF, split PDF, convert JPG or text to PDF, compress images, and generate QR codes locally."
+  canonicalPath="/tools"
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          All Browser Tools
+        </h1>
+        <p class="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
+          Every utility below executes locally inside your browser—no uploads, no sign-ups, and zero
+          file limits.
+        </p>
+      </div>
+
+      <div class="w-full sm:w-72">
+        <label for="tools-filter-input" class="sr-only">Filter tools</label>
+        <input
+          id="tools-filter-input"
+          type="search"
+          placeholder="Filter tools..."
+          class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+        />
+      </div>
+    </header>
+
+    <div class="space-y-12" id="all-tools-sections">
+      {
+        categories.map((cat) => {
+          const catTools = getToolsByCategory(cat.slug);
+          return (
+            <section data-category-section aria-labelledby={`cat-${cat.slug}`}>
+              <div class="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
+                <div>
+                  <h2 id={`cat-${cat.slug}`} class="text-xl font-bold text-slate-900">
+                    {cat.name}
+                  </h2>
+                  <p class="text-xs text-slate-500 sm:text-sm">{cat.description}</p>
+                </div>
+                <a
+                  href={`/category/${cat.slug}`}
+                  class="shrink-0 text-xs font-semibold text-blue-600 hover:text-blue-700"
+                >
+                  Category page &rarr;
+                </a>
+              </div>
+
+              <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {catTools.map((tool) => (
+                  <ToolCard tool={tool} />
+                ))}
+              </div>
+            </section>
+          );
+        })
+      }
+    </div>
+
+    <p id="tools-no-results" class="mt-10 hidden text-center text-sm text-slate-500">
+      No tools matched your search query.
+    </p>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const input = document.getElementById('tools-filter-input');
+      const sections = document.querySelectorAll('#all-tools-sections [data-category-section]');
+      const emptyMsg = document.getElementById('tools-no-results');
+      if (!input) return;
+
+      const applyFilter = (query) => {
+        const q = query.trim().toLowerCase();
+        let totalVisible = 0;
+
+        sections.forEach((sec) => {
+          const cards = sec.querySelectorAll('[data-tool-card]');
+          let secVisible = 0;
+          cards.forEach((card) => {
+            const haystack =
+              (card.getAttribute('data-tool-name') || '') +
+              ' ' +
+              (card.getAttribute('data-tool-category') || '') +
+              ' ' +
+              (card.getAttribute('data-tool-keywords') || '');
+            const match = !q || haystack.indexOf(q) !== -1;
+            card.style.display = match ? '' : 'none';
+            if (match) {
+              secVisible++;
+              totalVisible++;
+            }
+          });
+          sec.style.display = secVisible > 0 ? '' : 'none';
+        });
+
+        if (emptyMsg) {
+          emptyMsg.classList.toggle('hidden', totalVisible > 0);
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const initialQ = params.get('q');
+      if (initialQ) {
+        input.value = initialQ;
+        applyFilter(initialQ);
+      }
+
+      input.addEventListener('input', () => {
+        applyFilter(input.value);
+      });
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: toolsflash-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-toolsflash}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-toolsflash_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-toolsflash_cms}
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-toolsflash} -d ${POSTGRES_DB:-toolsflash_cms}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  directus:
+    image: directus/directus:11
+    container_name: toolsflash-directus
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - '8055:8055'
+    environment:
+      SECRET: ${DIRECTUS_SECRET:-replace-with-random-64-char-secret-in-production}
+      DB_CLIENT: pg
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-toolsflash_cms}
+      DB_USER: ${POSTGRES_USER:-toolsflash}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-toolsflash_dev_password}
+      ADMIN_EMAIL: ${DIRECTUS_ADMIN_EMAIL:-admin@toolsflash.org}
+      ADMIN_PASSWORD: ${DIRECTUS_ADMIN_PASSWORD:-ChangeMe123!}
+      PUBLIC_URL: ${DIRECTUS_URL:-http://localhost:8055}
+      CORS_ENABLED: 'true'
+      CORS_ORIGIN: 'true'
+      WEBSOCKETS_ENABLED: 'false'
+    volumes:
+      - ./directus/uploads:/directus/uploads
+      - ./directus/schema-snapshot.yaml:/directus/schema-snapshot.yaml:ro
+
+volumes:
+  pgdata:

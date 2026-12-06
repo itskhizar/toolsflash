@@ -1,0 +1,90 @@
+name: Build and Deploy ToolsFlash
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Test & Build Astro Site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build production bundle (outside VPS)
+        env:
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://toolsflash.org' }}
+          DIRECTUS_URL: ${{ vars.DIRECTUS_URL || 'https://admin.toolsflash.org' }}
+          PUBLIC_ADSENSE_CLIENT: ${{ vars.PUBLIC_ADSENSE_CLIENT || '' }}
+          PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID || '' }}
+        run: npm run build
+
+      - name: Upload built artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolsflash-dist
+          path: |
+            dist/
+            package.json
+            package-lock.json
+            ecosystem.config.cjs
+          retention-days: 3
+
+  deploy-vps:
+    name: Deploy to AlmaLinux VPS
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    if: ${{ secrets.VPS_HOST != '' && secrets.VPS_SSH_KEY != '' }}
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: toolsflash-dist
+          path: deploy_bundle
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "${{ secrets.VPS_PORT || 22 }}" -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Sync build output to VPS
+        run: |
+          rsync -az --delete \
+            -e "ssh -p ${{ secrets.VPS_PORT || 22 }}" \
+            deploy_bundle/dist/ \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/toolsflash/dist/"
+
+          scp -P "${{ secrets.VPS_PORT || 22 }}" \
+            deploy_bundle/package.json \
+            deploy_bundle/package-lock.json \
+            deploy_bundle/ecosystem.config.cjs \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/toolsflash/"
+
+      - name: Install production runtime deps & reload PM2
+        run: |
+          ssh -p "${{ secrets.VPS_PORT || 22 }}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" << 'EOF'
+            set -e
+            cd /var/www/toolsflash
+            npm ci --omit=dev
+            pm2 startOrReload ecosystem.config.cjs --update-env
+            pm2 save
+          EOF

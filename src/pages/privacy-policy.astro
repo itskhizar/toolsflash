@@ -1,0 +1,88 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+export const prerender = true;
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Privacy Policy', url: '/privacy-policy' },
+];
+---
+
+<BaseLayout
+  title="Privacy Policy — ToolsFlash"
+  description="Read ToolsFlash's Privacy Policy. All browser tools process files strictly locally on your device with zero server uploads."
+  canonicalPath="/privacy-policy"
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        Privacy Policy
+      </h1>
+      <p class="mt-2 text-xs text-slate-500">Last updated: April 2026</p>
+
+      <div class="prose-content mt-6">
+        <blockquote>
+          <strong>Key Privacy Guarantee:</strong> All ToolsFlash browser utilities (Merge PDF, Split
+          PDF, JPG to PDF, Compress Image, QR Code Generator, and Text to PDF) execute 100% locally
+          in your web browser. <strong>Your files are never uploaded to our servers.</strong>
+        </blockquote>
+
+        <h2>1. Local File Processing</h2>
+        <p>
+          When you drop or select files in any ToolsFlash browser tool, your browser reads the file
+          directly into local memory, performs the requested conversion or edit on your device, and
+          generates the downloadable result locally. ToolsFlash does not receive, inspect, store, or
+          transmit your files.
+        </p>
+
+        <h2>2. Information Collected Automatically</h2>
+        <p>
+          When you visit <code>toolsflash.org</code>, standard web server and CDN logs (such as IP
+          address, browser user-agent, and requested URL) may be processed temporarily by our
+          hosting infrastructure and Cloudflare CDN to protect against abuse and deliver pages
+          reliably.
+        </p>
+
+        <h2>3. Cookies, Analytics, and Advertising</h2>
+        <p>
+          To keep ToolsFlash free for everyone, we may use privacy-respecting analytics and display
+          advertisements through Google AdSense. Third-party vendors, including Google, may use
+          cookies to serve ads based on your prior visits to this website or other websites.
+        </p>
+        <ul>
+          <li>
+            You can manage your cookie preference at any time via our cookie consent banner
+            (choosing <strong>Essential Only</strong> or <strong>Accept All</strong>).
+          </li>
+          <li>
+            You may opt out of personalized advertising by visiting Google’s Ads Settings.
+          </li>
+        </ul>
+
+        <h2>4. Contact Messages</h2>
+        <p>
+          If you contact us by email, we use your email address solely to reply to your inquiry and
+          do not sell or share it with third parties.
+        </p>
+
+        <h2>5. Changes to This Policy</h2>
+        <p>
+          We may update this Privacy Policy as we introduce new features (for example, any future
+          optional server-assisted document conversions will be clearly labeled before you use
+          them). Any updates will be posted on this page with a revised date.
+        </p>
+
+        <h2>6. Contact Us</h2>
+        <p>
+          Questions regarding privacy? Please reach out via our <a href="/contact">Contact page</a>.
+        </p>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

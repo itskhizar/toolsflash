@@ -1,0 +1,44 @@
+---
+export interface Props {
+  slotId?: string;
+  format?: 'leaderboard' | 'rectangle' | 'in-article';
+  label?: string;
+}
+
+const { slotId = 'auto', format = 'leaderboard', label = 'Advertisement' } = Astro.props;
+const adsenseClient = import.meta.env.PUBLIC_ADSENSE_CLIENT;
+
+const sizeClasses: Record<typeof format, string> = {
+  leaderboard: 'min-h-[90px] sm:min-h-[100px]',
+  rectangle: 'min-h-[250px]',
+  'in-article': 'min-h-[120px]',
+};
+---
+
+<aside
+  class:list={[
+    'my-6 flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3 text-center',
+    sizeClasses[format],
+  ]}
+  aria-label={label}
+>
+  <span class="mb-1 text-[10px] font-medium uppercase tracking-widest text-slate-400">
+    {label}
+  </span>
+  {
+    adsenseClient ? (
+      <ins
+        class="adsbygoogle block w-full"
+        style="display:block"
+        data-ad-client={adsenseClient}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    ) : (
+      <div class="text-xs text-slate-400">
+        Reserved ad container ({format}) — zero layout shift
+      </div>
+    )
+  }
+</aside>

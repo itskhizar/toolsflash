@@ -1,0 +1,16 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AdminDashboard from '@/components/admin/AdminDashboard';
+
+export const prerender = false;
+---
+
+<BaseLayout
+  title="Blog Admin Dashboard — ToolsFlash"
+  description="Manage ToolsFlash blog posts, categories, authors, and Cloudflare cache."
+  canonicalPath="/admin"
+  noindex
+  hideChrome
+>
+  <AdminDashboard client:load />
+</BaseLayout>

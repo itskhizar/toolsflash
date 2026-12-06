@@ -1,0 +1,100 @@
+---
+import { CATEGORIES, type ToolConfig, type ToolIcon } from '@/lib/tool-types';
+
+export interface Props {
+  tool: ToolConfig;
+}
+
+const { tool } = Astro.props;
+const category = CATEGORIES[tool.category];
+
+const iconPaths: Record<ToolIcon, string> = {
+  merge: 'M8 7h8M8 12h8M8 17h5M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z',
+  split: 'M9 3v18M15 3v18M3 9h4M17 9h4M3 15h4M17 15h4',
+  'image-pdf':
+    'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z',
+  compress:
+    'M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5',
+  qr: 'M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm12 0h2v2h-2v-2zm4 0h2v6h-6v-2h4v-4zm-4 4h2v2h-2v-2z',
+  'text-pdf':
+    'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+  'pdf-compress': 'M19 14l-7 7m0 0l-7-7m7 7V3',
+  'pdf-jpg': 'M4 5h16v14H4V5zm4 10l3-4 2 3 3-4 4 5H8z',
+  'pdf-word': 'M7 3h8l4 4v14H7V3zm3 8l1.5 6 1.5-4 1.5 4 1.5-6',
+  'word-pdf': 'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-4 11h4m-4 4h6',
+  'image-convert': 'M4 4v5h5M20 20v-5h-5M20 9A8 8 0 006.3 5.3L4 9m0 6a8 8 0 0013.7 3.7L20 15',
+  'image-resize': 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
+  heic: 'M3 7h18v12H3V7zm5 3a2 2 0 100 4 2 2 0 000-4zm11 6l-4-4-3 3-2-2-4 3',
+  'bg-remove': 'M4 4h4v4H4V4zm8 0h4v4h-4V4zm-4 4h4v4H8V8zm8 0h4v4h-4V8zM4 12h4v4H4v-4zm8 0h4v4h-4v-4zm-4 4h4v4H8v-4zm8 0h4v4h-4v-4z',
+  ocr: 'M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M8 10h8M8 14h5',
+  'word-count': 'M4 6h16M4 10h12M4 14h16M4 18h8',
+  'text-case': 'M4 18l4-12 4 12M5.5 14h5M15 12h5m-2.5-2.5V18',
+  percent: 'M19 5L5 19M7.5 6.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm9 8a1.5 1.5 0 110 3 1.5 1.5 0 010-3z',
+  age: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+  loan: 'M12 8c-2.2 0-4 1.1-4 2.5S9.8 13 12 13s4 1.1 4 2.5S14.2 18 12 18m0-10V6m0 12v2m-7-8a9 9 0 1118 0 9 9 0 01-18 0z',
+  bmi: 'M12 3a4 4 0 100 8 4 4 0 000-8zm-7 18a7 7 0 0114 0',
+  currency: 'M12 2v20M17 5H9.5a3.5 3.5 0 100 7h5a3.5 3.5 0 110 7H6',
+  unit: 'M3 8h18M3 16h18M7 8v3M12 8v5M17 8v3',
+  json: 'M8 4C6.5 4 6 5 6 6.5V10c0 1-1 2-2 2 1 0 2 1 2 2v3.5C6 19 6.5 20 8 20M16 4c1.5 0 2 1 2 2.5V10c0 1 1 2 2 2-1 0-2 1-2 2v3.5c0 1.5-.5 2.5-2 2.5',
+  base64: 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4',
+  password: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z',
+  resume: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
+  invoice: 'M9 14l2 2 4-4M7 3h10l2 2v16l-3-2-3 2-3-2-3 2V5l2-2z',
+};
+---
+
+<a
+  href={`/${tool.slug}`}
+  class="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
+  data-tool-card
+  data-tool-name={tool.name.toLowerCase()}
+  data-tool-category={tool.category}
+  data-tool-keywords={tool.keywords.join(' ').toLowerCase()}
+>
+  <div class="flex items-start justify-between gap-3">
+    <div
+      class:list={[
+        'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-xs',
+        category.accentClass,
+      ]}
+    >
+      <svg
+        class="h-5 w-5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" d={iconPaths[tool.icon]}></path>
+      </svg>
+    </div>
+    <span
+      class:list={[
+        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+        category.badgeClass,
+      ]}
+    >
+      {tool.badge || category.shortName}
+    </span>
+  </div>
+
+  <h3 class="mt-4 text-base font-bold text-slate-900 transition-colors group-hover:text-blue-600">
+    {tool.name}
+  </h3>
+  <p class="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">{tool.shortDescription}</p>
+
+  <div class="mt-4 flex items-center gap-1 text-xs font-semibold text-blue-600">
+    <span>Open tool</span>
+    <svg
+      class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+    </svg>
+  </div>
+</a>

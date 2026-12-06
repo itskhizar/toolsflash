@@ -1,0 +1,64 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
+import ToolCard from '@/components/shared/ToolCard.astro';
+import AdSlot from '@/components/shared/AdSlot.astro';
+import { getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
+import type { CategoryMeta } from '@/lib/tool-types';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return getActiveCategories().map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: CategoryMeta;
+}
+
+const { category } = Astro.props;
+const tools = getToolsByCategory(category.slug);
+const pagePath = `/category/${category.slug}`;
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Tools', url: '/tools' },
+  { name: category.name, url: pagePath },
+];
+---
+
+<BaseLayout
+  title={category.seoTitle}
+  description={category.seoDescription}
+  canonicalPath={pagePath}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="mb-8">
+      <span
+        class:list={[
+          'inline-flex rounded-full border px-3 py-0.5 text-xs font-semibold',
+          category.badgeClass,
+        ]}
+      >
+        {tools.length} {tools.length === 1 ? 'tool' : 'tools'} available
+      </span>
+      <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        {category.name}
+      </h1>
+      <p class="mt-2 max-w-2xl text-base text-slate-600">{category.description}</p>
+    </header>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {tools.map((tool) => <ToolCard tool={tool} />)}
+    </div>
+
+    <AdSlot format="leaderboard" slotId={`category-${category.slug}`} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,112 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
+import { getBlogCategories, getPublishedPosts } from '@/lib/directus';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+const categories = await getBlogCategories();
+const activeCategory = categories.find((c) => c.slug === slug);
+
+if (!activeCategory) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+
+Astro.response.headers.set(
+  'Cache-Control',
+  'public, s-maxage=3600, stale-while-revalidate=86400'
+);
+
+const pageParam = Number(Astro.url.searchParams.get('page') || '1');
+const currentPage = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam) : 1;
+const paginated = await getPublishedPosts({
+  page: currentPage,
+  pageSize: 9,
+  categorySlug: activeCategory.slug,
+});
+
+const pagePath = `/blog/category/${activeCategory.slug}`;
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Blog', url: '/blog' },
+  { name: activeCategory.name, url: pagePath },
+];
+---
+
+<BaseLayout
+  title={`${activeCategory.name} — ToolsFlash Blog`}
+  description={activeCategory.description || `Browse ${activeCategory.name} guides on ToolsFlash.`}
+  canonicalPath={pagePath}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="mb-8">
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        {activeCategory.name}
+      </h1>
+      {
+        activeCategory.description && (
+          <p class="mt-2 max-w-2xl text-base text-slate-600">{activeCategory.description}</p>
+        )
+      }
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a
+          href="/blog"
+          class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600"
+        >
+          All Guides
+        </a>
+        {
+          categories.map((cat) => (
+            <a
+              href={`/blog/category/${cat.slug}`}
+              class:list={[
+                'rounded-full px-3.5 py-1.5 text-xs font-semibold',
+                cat.slug === activeCategory.slug
+                  ? 'bg-blue-600 text-white'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-600',
+              ]}
+            >
+              {cat.name}
+            </a>
+          ))
+        }
+      </div>
+    </header>
+
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {
+        paginated.posts.map((post) => (
+          <article class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md">
+            <div class="mb-2 flex items-center gap-2 text-xs text-slate-500">
+              <span>{post.reading_time_minutes} min read</span>
+              <span>&bull;</span>
+              <time datetime={post.publish_date}>
+                {new Date(post.publish_date).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}
+              </time>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900 group-hover:text-blue-600">
+              <a href={`/blog/${post.slug}`}>{post.title}</a>
+            </h2>
+            <p class="mt-2 flex-1 text-sm text-slate-600">{post.excerpt}</p>
+            <a
+              href={`/blog/${post.slug}`}
+              class="mt-4 text-xs font-semibold text-blue-600 hover:text-blue-700"
+            >
+              Read guide &rarr;
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

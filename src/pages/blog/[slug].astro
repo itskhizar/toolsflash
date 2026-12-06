@@ -1,0 +1,25 @@
+---
+import BlogLayout from '@/layouts/BlogLayout.astro';
+import { getPostBySlug, getRelatedPosts, processHtmlWithToc } from '@/lib/directus';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+const post = slug ? await getPostBySlug(slug) : null;
+
+if (!post) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+
+Astro.response.headers.set(
+  'Cache-Control',
+  'public, s-maxage=3600, stale-while-revalidate=86400'
+);
+
+const { html, toc } = processHtmlWithToc(post.content);
+const relatedPosts = await getRelatedPosts(post.slug, post.category?.slug);
+---
+
+<BlogLayout post={post} toc={toc} relatedPosts={relatedPosts}>
+  <Fragment set:html={html} />
+</BlogLayout>

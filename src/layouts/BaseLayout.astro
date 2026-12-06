@@ -1,0 +1,68 @@
+---
+import '@/styles/global.css';
+import Seo from '@/components/shared/Seo.astro';
+import Header from '@/components/shared/Header.astro';
+import Footer from '@/components/shared/Footer.astro';
+import CookieBanner from '@/components/shared/CookieBanner.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  noindex?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+  schemas?: Record<string, unknown>[];
+  hideChrome?: boolean;
+}
+
+const { hideChrome = false, ...seoProps } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Apply saved or system Light/Dark theme before first paint (zero FOUC) -->
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('tf_theme');
+          const prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const isDark = saved === 'dark' || (!saved && prefersDark);
+          document.documentElement.classList.toggle('dark', isDark);
+        } catch {
+          // Ignore storage errors
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <Seo {...seoProps} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-surface text-on-surface font-body antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-primary"
+    >
+      Skip to main content
+    </a>
+
+    {!hideChrome && <Header />}
+
+    <main id="main-content" class="flex-1 bg-surface-container-low/40">
+      <slot />
+    </main>
+
+    {!hideChrome && <Footer />}
+    {!hideChrome && <CookieBanner />}
+  </body>
+</html>
