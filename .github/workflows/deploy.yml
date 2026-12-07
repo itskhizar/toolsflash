@@ -51,7 +51,7 @@ jobs:
     name: Deploy to AlmaLinux VPS
     needs: build-and-test
     runs-on: ubuntu-latest
-    if: ${{ secrets.VPS_HOST != '' && secrets.VPS_SSH_KEY != '' }}
+    if: ${{ vars.ENABLE_VPS_DEPLOY == 'true' }}
     steps:
       - name: Download build artifact
         uses: actions/download-artifact@v4
