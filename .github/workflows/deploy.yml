@@ -46,10 +46,7 @@ jobs:
 
           echo "Check expected homepage:"
           if [ -f dist/client/index.html ]; then
-            echo "FOUND: dist/client/index.html"
-          else
-            echo "MISSING: dist/client/index.html"
-          fi
+          
       - name: Upload built artifact
         uses: actions/upload-artifact@v4
         with:
