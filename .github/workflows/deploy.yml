@@ -38,14 +38,16 @@ jobs:
         
       - name: Inspect generated homepage files
         run: |
-          echo "Root-level files in dist/client:"
-          find dist/client -maxdepth 1 -type f -printf '%f\n' | sort
-
           echo "All generated index.html files:"
           find dist -type f -name 'index.html' -print
 
-          echo "Check expected homepage:"
-          if [ -f dist/client/index.html ]; then
+          echo "All files directly inside dist:"
+          find dist -maxdepth 2 -type f | sort | head -100
+
+          echo "Dist directory structure:"
+          ls -lah dist/
+          ls -lah dist/client/ || true
+          ls -lah dist/server/ || true
           
       - name: Upload built artifact
         uses: actions/upload-artifact@v4
