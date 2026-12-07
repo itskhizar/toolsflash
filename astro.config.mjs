@@ -8,7 +8,7 @@ const siteUrl = process.env.PUBLIC_SITE_URL || 'https://toolsflash.org';
 
 export default defineConfig({
   site: siteUrl,
-  output: 'static',
+  output: 'server',
   devToolbar: {
     enabled: false,
   },
