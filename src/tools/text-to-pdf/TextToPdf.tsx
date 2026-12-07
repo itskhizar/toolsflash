@@ -3,7 +3,7 @@ import { FileText, Upload } from 'lucide-react';
 import { DownloadButton } from '@/components/tool-ui/DownloadButton';
 import { ErrorMessage } from '@/components/tool-ui/ErrorMessage';
 import { downloadBlob, sanitizeFilename } from '@/lib/download';
-import { textToPdfBytes, type TextPdfFont, type TextPdfPageSize } from './logic';
+import type { TextPdfFont, TextPdfPageSize } from './logic';
 
 export const TextToPdf: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -38,10 +38,11 @@ export const TextToPdf: React.FC = () => {
     }
   };
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     setError(null);
     try {
-      const { bytes, pageCount } = textToPdfBytes(text, {
+      const { textToPdfBytes } = await import('./logic');
+      const { bytes, pageCount } = await textToPdfBytes(text, {
         title,
         font,
         fontSize,

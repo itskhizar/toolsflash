@@ -4,24 +4,43 @@ export const pdfToJpgConfig: ToolConfig = {
   slug: 'pdf-to-jpg',
   name: 'PDF to JPG',
   category: 'pdf',
-  seoTitle: 'PDF to JPG Converter Free — Extract Pages as Images | ToolsFlash',
+  privacyBadge: 'Processed in your browser - no uploads',
+  seoTitle: 'PDF to JPG Converter Free - Export Images | ToolsFlash',
   seoDescription:
-    'Convert PDF pages to high-resolution JPG or PNG images directly in your browser. Download individual pages or all images in one ZIP file with zero uploads.',
+    'Convert PDF pages to high-resolution JPG or PNG images directly in your browser. Download single pages or all images in one ZIP with zero uploads.',
   h1: 'Convert PDF to JPG Online',
   intro:
-    'Turn every page of a PDF document into sharp, shareable JPG or PNG images inside your browser. Download individual page images or grab every page bundled into a single ZIP archive—zero uploads.',
+    'PDF to JPG renders every page of a PDF document into shareable JPG or PNG images, right in your browser.',
   shortDescription: 'Export every PDF page as crisp JPG or PNG images (with ZIP download).',
   icon: 'pdf-jpg',
   howTo: [
-    'Upload or drop a PDF document into the browser workspace.',
-    'Choose JPG or PNG output format and pick your desired resolution (Standard 1.5x or High-Res 2.5x).',
-    'Click "Convert Pages" to render each PDF page locally using your device.',
-    'Download any single page image directly or click "Download All as ZIP".',
+    'Drag and drop a PDF document into the workspace or click to select one from your device.',
+    'Choose JPG or PNG output format and pick your scale (Standard 1.5x or High-Res 2.5x).',
+    'Click "Convert Pages" to render each PDF page locally on your device.',
+    'Download any single page image or click "Download All as ZIP" for multi-page documents.',
+  ],
+  whyUse: [
+    'Turns PDF slides, flyers, and receipts into standard JPG or PNG images ready for chat apps and social media.',
+    'Bundles multi-page PDF exports into a single neatly named ZIP archive with one click.',
+    'Renders privately in your browser tab with zero server uploads and zero watermarks.',
+    'Lets you pick higher resolution (2.5x) when small text or diagrams need extra sharpness.',
+  ],
+  tips: [
+    'Choose JPG at Standard (1.5x) for quick web sharing and smaller file sizes on photo-heavy flyers.',
+    'Choose PNG at High-Res (2.5x) when exporting dense text tables, architectural diagrams, or slides where crisp edges matter.',
+    'Need only 2 pages from a 50-page PDF? Extract those pages with Split PDF first to speed up rendering.',
+  ],
+  privacyNote:
+    'PDF to JPG renders pages locally onto an HTML5 Canvas using PDF.js and zips them with JSZip inside your browser. No files are uploaded.',
+  limitations: [
+    'Very large PDFs rendered at High-Res (2.5x) use substantial browser memory; split documents over 50 pages into smaller chunks if needed.',
+    'Exported JPG/PNG files are flat images, so text is no longer selectable after conversion.',
+    'User-password-encrypted PDFs must be unlocked before rendering.',
   ],
   faq: [
     {
       q: 'Does PDF to JPG upload my document to a remote server?',
-      a: 'Never. Pages are rendered locally onto an HTML5 Canvas inside your browser using PDF.js. Your files remain 100% private.',
+      a: 'Never. Pages are rendered locally onto an HTML5 Canvas inside your browser using PDF.js. Your files remain private on your device.',
     },
     {
       q: 'Can I download all converted pages at once?',
@@ -33,23 +52,9 @@ export const pdfToJpgConfig: ToolConfig = {
     },
     {
       q: 'How sharp are the exported images?',
-      a: 'Select High-Res (2.5x scale) for print-ready clarity and razor-sharp small typography, or Standard (1.5x) for fast web sharing.',
+      a: 'Select High-Res (2.5x scale) for print-ready clarity and sharp small typography, or Standard (1.5x) for fast web sharing.',
     },
   ],
   related: ['jpg-to-pdf', 'compress-image', 'split-pdf'],
   keywords: ['pdf to jpg', 'convert pdf to image', 'pdf to png', 'extract pdf pages as jpg'],
-  sections: [
-    {
-      heading: 'Convert PDF Pages to Images for Slides, Social Media, and Messaging',
-      body: 'Many chat apps, presentation tools, and social networks do not embed PDF files cleanly—they expect standard JPG or PNG pictures. ToolsFlash renders every page of your PDF at crisp retina resolution right in your browser so you can share flyers, receipts, infographics, or charts anywhere in seconds.',
-    },
-    {
-      heading: 'One-Click Batch ZIP Downloads',
-      body: 'Instead of clicking twenty separate save prompts on a multi-page catalog or brochure, click "Download All as ZIP" to package every rendered page neatly named page-01.jpg, page-02.jpg, and so on.',
-    },
-    {
-      heading: 'Private Local Rendering With Zero Watermarks',
-      body: 'Every conversion happens inside your local browser tab with no sign-up required, no daily limits, and zero watermarks stamped onto your images.',
-    },
-  ],
 };

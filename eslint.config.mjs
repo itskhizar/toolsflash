@@ -5,7 +5,7 @@ import eslintPluginAstro from 'eslint-plugin-astro';
 
 export default [
   {
-    ignores: ['dist/**', '.astro/**', 'node_modules/**', 'directus/**', 'src/env.d.ts'],
+    ignores: ['dist/**', '.astro/**', 'node_modules/**', 'directus/**', '.tmp/**', 'data/**', 'src/env.d.ts'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

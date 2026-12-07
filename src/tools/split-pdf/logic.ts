@@ -1,5 +1,3 @@
-import { PDFDocument } from 'pdf-lib';
-
 export interface SplitOutputFile {
   filename: string;
   bytes: Uint8Array;
@@ -79,6 +77,7 @@ export async function extractPdfPages(
   rangeInput: string,
   baseFilename = 'document'
 ): Promise<SplitOutputFile> {
+  const { PDFDocument } = await import('pdf-lib');
   const sourceDoc = await PDFDocument.load(input, { ignoreEncryption: false });
   const totalPages = sourceDoc.getPageCount();
   const indices = parsePageRange(rangeInput, totalPages);
@@ -108,6 +107,7 @@ export async function splitPdfIntoSinglePages(
   baseFilename = 'document',
   onProgress?: (percent: number) => void
 ): Promise<SplitOutputFile[]> {
+  const { PDFDocument } = await import('pdf-lib');
   const sourceDoc = await PDFDocument.load(input, { ignoreEncryption: false });
   const totalPages = sourceDoc.getPageCount();
   const outputs: SplitOutputFile[] = [];

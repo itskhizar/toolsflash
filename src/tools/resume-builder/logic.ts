@@ -1,5 +1,3 @@
-import { jsPDF } from 'jspdf';
-
 export interface ResumeExperience {
   id: string;
   role: string;
@@ -69,7 +67,8 @@ export const DEFAULT_RESUME: ResumeData = {
 /**
  * Pure jsPDF generator producing an ATS-friendly selectable-text PDF.
  */
-export function buildResumePdfBytes(data: ResumeData): Uint8Array {
+export async function buildResumePdfBytes(data: ResumeData): Promise<Uint8Array> {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'letter', orientation: 'portrait' });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();

@@ -1,6 +1,6 @@
-# Directus Schema Snapshot for ToolsFlash Blog CMS
-# Apply inside Directus container or VPS Directus directory:
-#   npx directus schema apply ./schema-snapshot.yaml --yes
+# Directus 11 Schema Snapshot for ToolsFlash Blog CMS
+# Apply inside your Directus directory after `npx directus bootstrap`:
+#   npx directus schema apply /var/www/toolsflash/directus/schema-snapshot.yaml --yes
 version: 1
 directus: 11.0.0
 vendor: postgres
@@ -10,7 +10,7 @@ collections:
     meta:
       collection: categories
       icon: folder
-      note: Blog categories for organizing SEO guides
+      note: Blog categories for organizing ToolsFlash Blog posts
       display_template: '{{name}}'
     schema:
       name: categories
@@ -19,7 +19,7 @@ collections:
     meta:
       collection: authors
       icon: person
-      note: Blog authors
+      note: Named blog authors for E-E-A-T attribution
       display_template: '{{name}}'
     schema:
       name: authors
@@ -28,7 +28,7 @@ collections:
     meta:
       collection: posts
       icon: article
-      note: Blog articles and tool guides
+      note: Blog posts with SEO metadata, required cover alt text, and tool linking
       display_template: '{{title}}'
       sort_field: null
     schema:
@@ -63,6 +63,11 @@ fields:
     meta:
       interface: input
       required: true
+      note: Lowercase hyphenated URL slug (e.g. pdf-workflows)
+      validation:
+        _and:
+          - slug:
+              _regex: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
 
   - collection: categories
     field: description
@@ -90,6 +95,21 @@ fields:
     meta:
       interface: input
       required: true
+
+  - collection: authors
+    field: slug
+    type: string
+    schema:
+      is_nullable: false
+      is_unique: true
+    meta:
+      interface: input
+      required: true
+      note: URL-safe slug for /blog/author/<slug>
+      validation:
+        _and:
+          - slug:
+              _regex: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
 
   - collection: authors
     field: bio
@@ -120,6 +140,26 @@ fields:
       hidden: true
 
   - collection: posts
+    field: status
+    type: string
+    schema:
+      default_value: draft
+      is_nullable: false
+    meta:
+      interface: select-dropdown
+      required: true
+      options:
+        choices:
+          - text: Draft
+            value: draft
+          - text: In Review
+            value: review
+          - text: Published
+            value: published
+          - text: Archived
+            value: archived
+
+  - collection: posts
     field: title
     type: string
     schema:
@@ -137,42 +177,11 @@ fields:
     meta:
       interface: input
       required: true
-
-  - collection: posts
-    field: status
-    type: string
-    schema:
-      default_value: draft
-      is_nullable: false
-    meta:
-      interface: select-dropdown
-      options:
-        choices:
-          - text: Draft
-            value: draft
-          - text: Scheduled
-            value: scheduled
-          - text: Published
-            value: published
-
-  - collection: posts
-    field: publish_date
-    type: timestamp
-    schema:
-      is_nullable: true
-    meta:
-      interface: datetime
-
-  - collection: posts
-    field: updated_at
-    type: timestamp
-    schema:
-      is_nullable: true
-    meta:
-      special:
-        - date-updated
-      interface: datetime
-      readonly: true
+      note: Unique, lowercase, hyphenated URL slug (auto from title, editable)
+      validation:
+        _and:
+          - slug:
+              _regex: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
 
   - collection: posts
     field: excerpt
@@ -181,6 +190,7 @@ fields:
       is_nullable: true
     meta:
       interface: input-multiline
+      note: Short summary shown on cards and meta fallback (<= 160 characters)
 
   - collection: posts
     field: content
@@ -189,6 +199,7 @@ fields:
       is_nullable: true
     meta:
       interface: input-rich-text-html
+      note: Full original article HTML or Markdown (target 800+ words with headings, steps, and tool links)
 
   - collection: posts
     field: cover_image
@@ -199,6 +210,32 @@ fields:
       foreign_key_column: id
     meta:
       interface: file-image
+      note: Upload optimized WebP image with a descriptive filename (e.g. merge-pdf-files-step-1.webp)
+
+  - collection: posts
+    field: cover_alt
+    type: string
+    schema:
+      is_nullable: true
+    meta:
+      interface: input
+      note: REQUIRED whenever cover_image is set — honest, specific description for Google Images & accessibility
+      conditions:
+        - name: Require alt text when cover image is set
+          rule:
+            _and:
+              - cover_image:
+                  _nnull: true
+          required: true
+
+  - collection: posts
+    field: cover_caption
+    type: string
+    schema:
+      is_nullable: true
+    meta:
+      interface: input
+      note: Optional visible caption displayed beneath the cover image
 
   - collection: posts
     field: category
@@ -211,6 +248,14 @@ fields:
       interface: select-dropdown-m2o
 
   - collection: posts
+    field: tags
+    type: json
+    schema:
+      is_nullable: true
+    meta:
+      interface: tags
+
+  - collection: posts
     field: author
     type: integer
     schema:
@@ -221,12 +266,13 @@ fields:
       interface: select-dropdown-m2o
 
   - collection: posts
-    field: tags
-    type: json
+    field: related_tool
+    type: string
     schema:
       is_nullable: true
     meta:
-      interface: tags
+      interface: input
+      note: Optional ToolsFlash tool slug (e.g. merge-pdf, compress-image, qr-code-generator) for CTA block
 
   - collection: posts
     field: seo_title
@@ -246,6 +292,80 @@ fields:
       interface: input-multiline
       note: Recommended <= 155 characters
 
+  - collection: posts
+    field: canonical_url
+    type: string
+    schema:
+      is_nullable: true
+    meta:
+      interface: input
+      note: Optional override canonical URL (leave blank for self-referencing canonical)
+
+  - collection: posts
+    field: noindex
+    type: boolean
+    schema:
+      default_value: false
+      is_nullable: false
+    meta:
+      interface: boolean
+      note: Enable to exclude a post from search engines and sitemaps
+
+  - collection: posts
+    field: reading_time
+    type: integer
+    schema:
+      default_value: 1
+      is_nullable: false
+    meta:
+      interface: input
+      note: Estimated reading time in minutes (auto-computed on save via Flow / Astro)
+
+  - collection: posts
+    field: publish_date
+    type: timestamp
+    schema:
+      is_nullable: true
+    meta:
+      interface: datetime
+      note: Post becomes publicly visible once status = published AND publish_date <= now
+
+  - collection: posts
+    field: user_created
+    type: uuid
+    schema:
+      is_nullable: true
+      foreign_key_table: directus_users
+      foreign_key_column: id
+    meta:
+      special:
+        - user-created
+      interface: select-dropdown-m2o
+      readonly: true
+      hidden: true
+
+  - collection: posts
+    field: date_created
+    type: timestamp
+    schema:
+      is_nullable: true
+    meta:
+      special:
+        - date-created
+      interface: datetime
+      readonly: true
+
+  - collection: posts
+    field: date_updated
+    type: timestamp
+    schema:
+      is_nullable: true
+    meta:
+      special:
+        - date-updated
+      interface: datetime
+      readonly: true
+
 relations:
   - collection: posts
     field: category
@@ -256,6 +376,9 @@ relations:
   - collection: posts
     field: cover_image
     related_collection: directus_files
+  - collection: posts
+    field: user_created
+    related_collection: directus_users
   - collection: authors
     field: avatar
     related_collection: directus_files

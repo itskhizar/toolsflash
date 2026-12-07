@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import { getPdfPageCount, mergePdfBuffers } from '@/tools/merge-pdf/logic';
 import {
@@ -32,7 +32,29 @@ import { decodeBase64Utf8, encodeBase64Utf8 } from '@/tools/base64-encoder-decod
 import { calculateEntropyBits, generateSecurePassword } from '@/tools/password-generator/logic';
 import { buildResumePdfBytes, DEFAULT_RESUME } from '@/tools/resume-builder/logic';
 import { buildInvoicePdfBytes, calculateInvoiceTotals } from '@/tools/invoice-generator/logic';
-import { estimateReadingTime, processHtmlWithToc } from '@/lib/directus';
+import {
+  buildCoverSrcSet,
+  estimateReadingTime,
+  getBlogAuthors,
+  getBlogCategories,
+  getPostBySlug,
+  getPostPreviewBySlug,
+  getPublishedPosts,
+  hasNonIndexableFeedParams,
+  processHtmlWithToc,
+  resetDirectusBackoff,
+} from '@/lib/directus';
+import { sanitizeBlogHtml } from '@/lib/sanitize';
+import {
+  buildItemListSchema,
+  buildMultiRatioImageUrls,
+  buildOrganizationSchema,
+  buildWebsiteSchema,
+  SITE_MISSION,
+  SITE_TAGLINE,
+} from '@/lib/seo';
+import { ALL_TOOL_CONFIGS, getToolConfigBySlug } from '@/lib/tools-registry';
+import { CATEGORIES } from '@/lib/tool-types';
 import { formatBytes, sanitizeFilename } from '@/lib/download';
 import {
   hashPassword,
@@ -40,6 +62,12 @@ import {
   verifyPassword,
   verifySessionToken,
 } from '@/lib/server/auth';
+import {
+  buildOtpAuthUri,
+  generateTotpCode,
+  generateTotpSecret,
+  verifyTotpCode,
+} from '@/lib/server/totp';
 
 async function createSamplePdf(pageCount: number): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
@@ -168,7 +196,7 @@ describe('Phase 1 Image, QR & Text Tools', () => {
     const longText = Array.from({ length: 110 }, (_, i) => `Line ${i + 1}: Pagination test.`).join(
       '\n'
     );
-    const pdf = textToPdfBytes(longText, { title: 'Notes', fontSize: 12 });
+    const pdf = await textToPdfBytes(longText, { title: 'Notes', fontSize: 12 });
     expect(pdf.pageCount).toBeGreaterThan(1);
     expect(await getPdfPageCount(pdf.bytes)).toBe(pdf.pageCount);
   });
@@ -249,7 +277,7 @@ describe('Phase 2 Developer Tools & Document Builders', () => {
   });
 
   it('generates valid Resume PDF and Invoice PDF bytes', async () => {
-    const resumeBytes = buildResumePdfBytes(DEFAULT_RESUME);
+    const resumeBytes = await buildResumePdfBytes(DEFAULT_RESUME);
     expect(await getPdfPageCount(resumeBytes)).toBeGreaterThanOrEqual(1);
 
     const totals = calculateInvoiceTotals(
@@ -262,7 +290,7 @@ describe('Phase 2 Developer Tools & Document Builders', () => {
     expect(totals.taxAmount).toBe(90);
     expect(totals.grandTotal).toBe(990);
 
-    const invBytes = buildInvoicePdfBytes({
+    const invBytes = await buildInvoicePdfBytes({
       invoiceNumber: 'INV-100',
       currencySymbol: '$',
       issueDate: '2026-04-01',
@@ -301,5 +329,281 @@ describe('Utility, Directus & Admin Auth', () => {
     });
     expect(verifySessionToken(token)?.role).toBe('admin');
     expect(verifySessionToken(`${token}x`)).toBeNull();
+  });
+
+  it('sanitizes unsafe blog HTML and enforces external rel=noopener noreferrer', () => {
+    const dirty =
+      '<h2>Safe Heading</h2><script>alert(1)</script><p onclick="evil()">Check <a href="https://example.com/docs">docs</a> and <a href="https://promo.example" data-sponsored="true">ad</a> and <a href="javascript:alert(1)">bad</a></p><img src="/images/blog/test.webp" alt="Test">';
+    const clean = sanitizeBlogHtml(dirty);
+    expect(clean).not.toContain('<script');
+    expect(clean).not.toContain('onclick');
+    expect(clean).not.toContain('javascript:');
+    expect(clean).toContain('rel="noopener noreferrer"');
+    expect(clean).toContain('rel="noopener noreferrer nofollow"');
+    expect(clean).toContain('loading="lazy"');
+  });
+
+  it('generates and verifies RFC 6238 TOTP 2FA codes', () => {
+    const secret = generateTotpSecret();
+    const now = 1_700_000_000_000;
+    const code = generateTotpCode(secret, now);
+    expect(code).toMatch(/^\d{6}$/);
+    expect(verifyTotpCode(secret, code, now)).toBe(true);
+    expect(verifyTotpCode(secret, '000000', now)).toBe(false);
+    expect(buildOtpAuthUri({ secret, email: 'owner@example.com' })).toContain('otpauth://totp/');
+  });
+
+  it('enforces SEO title/description limits, addendum template fields, schemas, and crawl-safe helpers', () => {
+    const validSlugs = new Set(ALL_TOOL_CONFIGS.map((t) => t.slug));
+    for (const tool of ALL_TOOL_CONFIGS) {
+      expect(tool.seoTitle.length, `${tool.slug} seoTitle`).toBeLessThanOrEqual(60);
+      expect(tool.seoDescription.length, `${tool.slug} seoDescription`).toBeLessThanOrEqual(155);
+      expect(tool.howTo.length, `${tool.slug} howTo count`).toBeGreaterThanOrEqual(3);
+      expect(tool.howTo.length, `${tool.slug} howTo max`).toBeLessThanOrEqual(5);
+      expect(tool.whyUse?.length ?? 0, `${tool.slug} whyUse count`).toBeGreaterThanOrEqual(3);
+      expect(tool.tips?.length ?? 0, `${tool.slug} tips count`).toBeGreaterThanOrEqual(3);
+      expect(tool.privacyNote?.length ?? 0, `${tool.slug} privacyNote`).toBeGreaterThan(30);
+      expect(tool.limitations?.length ?? 0, `${tool.slug} limitations count`).toBeGreaterThanOrEqual(3);
+      expect(tool.faq.length, `${tool.slug} faq count`).toBeGreaterThanOrEqual(4);
+      expect(tool.faq.length, `${tool.slug} faq max`).toBeLessThanOrEqual(6);
+      expect(tool.related.length, `${tool.slug} related min`).toBeGreaterThanOrEqual(3);
+      expect(tool.related.length, `${tool.slug} related max`).toBeLessThanOrEqual(6);
+      expect(tool.related.includes(tool.slug), `${tool.slug} self-related`).toBe(false);
+      for (const rel of tool.related) {
+        expect(validSlugs.has(rel), `${tool.slug} related ${rel}`).toBe(true);
+        expect(getToolConfigBySlug(rel)).toBeDefined();
+      }
+      const uniqueWords = [
+        tool.intro,
+        ...tool.howTo,
+        ...(tool.whyUse ?? []),
+        ...(tool.tips ?? []),
+        tool.privacyNote ?? '',
+        ...(tool.limitations ?? []),
+        ...(tool.sections ?? []).flatMap((s) => [s.heading, s.body]),
+        ...tool.faq.flatMap((q) => [q.q, q.a]),
+      ]
+        .join(' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length;
+      expect(uniqueWords, `${tool.slug} unique words min`).toBeGreaterThanOrEqual(300);
+      expect(uniqueWords, `${tool.slug} unique words max`).toBeLessThanOrEqual(600);
+    }
+
+    // Accurate privacy disclosures for tools with optional external reference downloads
+    const currencyCfg = getToolConfigBySlug('currency-converter')!;
+    expect(currencyCfg.privacyNote?.toLowerCase()).toContain('open.er-api.com');
+    const ocrCfg = getToolConfigBySlug('ocr-image-to-text')!;
+    expect(ocrCfg.privacyNote?.toLowerCase()).toContain('language');
+
+    const expectedCategories = [
+      'PDF Tools',
+      'Image Tools',
+      'Text Tools',
+      'Calculators',
+      'Developer Tools',
+    ];
+    expect(Object.values(CATEGORIES).map((c) => c.name)).toEqual(expectedCategories);
+    expect(new Set(Object.values(CATEGORIES).map((c) => c.longIntro)).size).toBe(5);
+
+    for (const cat of Object.values(CATEGORIES)) {
+      expect(cat.seoTitle.length, `${cat.slug} seoTitle`).toBeLessThanOrEqual(60);
+      expect(cat.seoDescription.length, `${cat.slug} seoDescription`).toBeLessThanOrEqual(155);
+      const introWords = cat.longIntro.trim().split(/\s+/).length;
+      expect(introWords, `${cat.slug} longIntro min`).toBeGreaterThanOrEqual(80);
+      expect(introWords, `${cat.slug} longIntro max`).toBeLessThanOrEqual(150);
+    }
+
+    const orgSchema = buildOrganizationSchema();
+    expect(orgSchema.description).toBe(SITE_MISSION);
+    expect(orgSchema.slogan).toBe(SITE_TAGLINE);
+
+    const webSchema = buildWebsiteSchema();
+    expect(webSchema.description).toBe(SITE_MISSION);
+
+    const itemList = buildItemListSchema({
+      name: 'PDF Tools',
+      description: CATEGORIES.pdf.description,
+      url: '/pdf-tools',
+      items: [{ name: 'Merge PDF', url: '/merge-pdf' }],
+    });
+    expect(itemList['@type']).toBe('ItemList');
+    expect(Array.isArray(itemList.itemListElement)).toBe(true);
+
+    expect(hasNonIndexableFeedParams(new URL('https://toolsflash.org/blog'))).toBe(false);
+    expect(hasNonIndexableFeedParams(new URL('https://toolsflash.org/blog?sort=popular'))).toBe(true);
+    expect(hasNonIndexableFeedParams(new URL('https://toolsflash.org/blog?filter=pdf'))).toBe(true);
+
+    const multi = buildMultiRatioImageUrls('/images/blog/merge-pdf-files-privately-in-browser.webp');
+    expect(multi).toHaveLength(3);
+    expect(multi[1]).toContain('-4x3.webp');
+    expect(multi[2]).toContain('-1x1.webp');
+    expect(buildCoverSrcSet('/images/blog/merge-pdf-files-privately-in-browser.webp')).toContain(
+      '480w'
+    );
+  });
+
+  it('enforces Part 0 & Part 1 policy compliance (no Video Downloader, no banned words in tagline/mission, no risky slugs)', () => {
+    const slugs = new Set(ALL_TOOL_CONFIGS.map((t) => t.slug));
+    for (const disallowed of [
+      'video-downloader',
+      'youtube-downloader',
+      'tiktok-downloader',
+      'instagram-downloader',
+      'temp-mail',
+      'url-shortener',
+      'ai-image-generator',
+      'voice-to-text',
+      'ai-text-summarizer',
+    ]) {
+      expect(slugs.has(disallowed), `disallowed slug ${disallowed}`).toBe(false);
+    }
+
+    // Tagline & mission contain no banned category words or counts
+    expect(SITE_TAGLINE).toBe('Everyday tools, one place.');
+    expect(SITE_TAGLINE.toLowerCase()).not.toMatch(/\b(pdf|image|text)\b/);
+    expect(SITE_MISSION.toLowerCase()).not.toMatch(/\b(pdf|image|text)\b/);
+    expect(SITE_MISSION).not.toMatch(/\b\d+\+?\s*tools\b/i);
+
+    // No YouTube/TikTok/Instagram wording in any tool config
+    for (const tool of ALL_TOOL_CONFIGS) {
+      const serialized = JSON.stringify(tool).toLowerCase();
+      expect(serialized, `${tool.slug} banned social wording`).not.toMatch(
+        /\b(youtube|tiktok|instagram|video downloader)\b/
+      );
+    }
+  });
+});
+
+describe('Directus CMS Integration & Graceful Degradation', () => {
+  const originalEnv = {
+    BLOG_SOURCE: process.env.BLOG_SOURCE,
+    DIRECTUS_URL: process.env.DIRECTUS_URL,
+    PUBLIC_DIRECTUS_URL: process.env.PUBLIC_DIRECTUS_URL,
+    DIRECTUS_TOKEN: process.env.DIRECTUS_TOKEN,
+    PREVIEW_TOKEN: process.env.PREVIEW_TOKEN,
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resetDirectusBackoff();
+    for (const [key, val] of Object.entries(originalEnv)) {
+      if (val === undefined) delete process.env[key];
+      else process.env[key] = val;
+    }
+  });
+
+  it('returns clean empty blog state without touching SQLite when DIRECTUS_URL is unset', async () => {
+    delete process.env.BLOG_SOURCE;
+    delete process.env.DIRECTUS_URL;
+    delete process.env.DIRECTUS_TOKEN;
+
+    const feed = await getPublishedPosts({ page: 1, pageSize: 9 });
+    expect(feed.posts).toEqual([]);
+    expect(feed.total).toBe(0);
+    expect(feed.source).toBe('directus');
+    expect(await getPostBySlug('any-slug')).toBeNull();
+    expect(await getBlogCategories()).toEqual([]);
+    expect(await getBlogAuthors()).toEqual([]);
+  });
+
+  it('fetches published posts with categories, authors, and server-side Bearer token from Directus', async () => {
+    process.env.DIRECTUS_URL = 'http://127.0.0.1:8055';
+    process.env.PUBLIC_DIRECTUS_URL = 'https://admin.toolsflash.org';
+    process.env.DIRECTUS_TOKEN = 'server-secret-token';
+
+    const calls: { url: string; headers: Record<string, string> }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL, init?: RequestInit) => {
+        const url = String(input);
+        calls.push({ url, headers: (init?.headers as Record<string, string>) || {} });
+        return new Response(
+          JSON.stringify({
+            data: [
+              {
+                id: 42,
+                title: 'How to Merge PDFs Privately',
+                slug: 'merge-pdfs-privately',
+                excerpt: 'Combine PDF files locally in your browser.',
+                content: '<h2>Step 1</h2><p>Select your files.</p>',
+                cover_image: 'asset-uuid-123',
+                status: 'published',
+                publish_date: '2026-12-01T00:00:00.000Z',
+                category: { id: 1, name: 'PDF Guides', slug: 'pdf-guides' },
+                author: { id: 2, name: 'ToolsFlash Editorial', slug: 'toolsflash-editorial' },
+                tags: ['pdf', 'privacy'],
+              },
+            ],
+            meta: { filter_count: 1 },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      })
+    );
+
+    const feed = await getPublishedPosts({ page: 1, pageSize: 9, categorySlug: 'pdf-guides' });
+    expect(feed.source).toBe('directus');
+    expect(feed.total).toBe(1);
+    expect(feed.posts).toHaveLength(1);
+    expect(feed.posts[0].category?.slug).toBe('pdf-guides');
+    expect(feed.posts[0].author?.slug).toBe('toolsflash-editorial');
+    expect(feed.posts[0].cover_image_url).toBe(
+      'https://admin.toolsflash.org/assets/asset-uuid-123?format=webp&width=1200'
+    );
+    expect(calls[0].url).toContain('filter%5Bstatus%5D%5B_eq%5D=published');
+    expect(calls[0].url).toContain('filter%5Bcategory%5D%5Bslug%5D%5B_eq%5D=pdf-guides');
+    expect(calls[0].url).toContain('fields=*%2Ccategory.*%2Cauthor.*');
+    expect(calls[0].headers.Authorization).toBe('Bearer server-secret-token');
+  });
+
+  it('degrades gracefully when Directus is unreachable', async () => {
+    process.env.DIRECTUS_URL = 'http://127.0.0.1:8055';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('ECONNREFUSED');
+      })
+    );
+
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const feed = await getPublishedPosts({ page: 1, pageSize: 9 });
+    expect(feed.posts).toEqual([]);
+    expect(feed.total).toBe(0);
+    expect(feed.source).toBe('directus');
+    warnSpy.mockRestore();
+  });
+
+  it('validates PREVIEW_TOKEN before loading draft posts from Directus', async () => {
+    process.env.DIRECTUS_URL = 'http://127.0.0.1:8055';
+    process.env.PREVIEW_TOKEN = 'expected-preview-secret';
+
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: 7,
+              title: 'Draft Guide',
+              slug: 'draft-guide',
+              excerpt: 'Draft excerpt',
+              content: '<p>Draft body</p>',
+              status: 'draft',
+              publish_date: '2026-12-10T00:00:00.000Z',
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await getPostPreviewBySlug('draft-guide', 'wrong-token')).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const draft = await getPostPreviewBySlug('draft-guide', 'expected-preview-secret');
+    expect(draft?.slug).toBe('draft-guide');
+    expect(draft?.status).toBe('draft');
   });
 });

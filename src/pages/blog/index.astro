@@ -2,21 +2,34 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import AdSlot from '@/components/shared/AdSlot.astro';
-import { getBlogCategories, getPublishedPosts } from '@/lib/directus';
+import GuidesFeed from '@/components/shared/GuidesFeed.astro';
+import {
+  BLOG_FEED_PAGE_SIZE,
+  getBlogCategories,
+  getPublishedPosts,
+  hasNonIndexableFeedParams,
+} from '@/lib/directus';
 import { buildBreadcrumbSchema } from '@/lib/seo';
 
 export const prerender = false;
+
+// Redirect legacy query-string pagination (?page=2) cleanly to crawlable /blog/page/2
+const rawPageParam = Astro.url.searchParams.get('page');
+if (rawPageParam) {
+  const parsed = Math.floor(Number(rawPageParam));
+  if (Number.isFinite(parsed) && parsed > 1) {
+    return Astro.redirect(`/blog/page/${parsed}`, 301);
+  }
+  return Astro.redirect('/blog', 301);
+}
 
 Astro.response.headers.set(
   'Cache-Control',
   'public, s-maxage=3600, stale-while-revalidate=86400'
 );
 
-const pageParam = Number(Astro.url.searchParams.get('page') || '1');
-const currentPage = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam) : 1;
-
 const [paginated, categories] = await Promise.all([
-  getPublishedPosts({ page: currentPage, pageSize: 9 }),
+  getPublishedPosts({ page: 1, pageSize: BLOG_FEED_PAGE_SIZE }),
   getBlogCategories(),
 ]);
 
@@ -24,12 +37,19 @@ const breadcrumbs = [
   { name: 'Home', url: '/' },
   { name: 'Blog', url: '/blog' },
 ];
+
+const hasPosts = paginated.posts.length > 0;
+const isFilteredVariant = hasNonIndexableFeedParams(Astro.url);
 ---
 
 <BaseLayout
-  title="ToolsFlash Blog — PDF, Image & Productivity Guides"
-  description="Practical tutorials on merging and splitting PDFs, compressing images for faster websites, creating permanent QR codes, and working privately online."
-  canonicalPath={currentPage > 1 ? `/blog?page=${currentPage}` : '/blog'}
+  title="ToolsFlash Blog - Guides for PDF, Image & Everyday Tools"
+  description="Practical guides on merging and splitting PDFs, compressing images, formatting text, using calculators, and working privately in your browser."
+  canonicalPath="/blog"
+  noindex={!hasPosts}
+  noindexFollow={hasPosts && isFilteredVariant}
+  nextUrl={paginated.totalPages > 1 ? '/blog/page/2' : undefined}
+  noAds={!hasPosts}
   schemas={[buildBreadcrumbSchema(breadcrumbs)]}
 >
   <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -37,120 +57,98 @@ const breadcrumbs = [
 
     <header class="mb-8">
       <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-        Guides &amp; Tutorials
+        Guides &amp; Blog
       </h1>
-      <p class="mt-2 max-w-2xl text-base text-slate-600">
-        Step-by-step articles to help you manage PDFs, optimize images, and get everyday digital
-        work done faster and more privately.
+      <p class="mt-2 max-w-2xl text-base leading-relaxed text-slate-600">
+        Step-by-step tutorials, format comparisons, and practical tips for managing PDFs,
+        optimizing images, cleaning text, running calculations, and working privately in your
+        browser.
       </p>
 
       <!-- Category pills -->
-      <div class="mt-5 flex flex-wrap gap-2">
-        <a
-          href="/blog"
-          class="rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white"
-        >
-          All Guides
-        </a>
-        {
-          categories.map((cat) => (
+      {
+        categories.length > 0 && (
+          <div class="mt-5 flex flex-wrap gap-2">
             <a
-              href={`/blog/category/${cat.slug}`}
-              class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600"
+              href="/blog"
+              aria-current="page"
+              class="inline-flex min-h-[38px] items-center rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-white"
             >
-              {cat.name}
+              All Guides
             </a>
-          ))
-        }
-      </div>
+            {categories.map((cat) => (
+              <a
+                href={`/blog/category/${cat.slug}`}
+                class="inline-flex min-h-[38px] items-center rounded-full border border-outline-variant bg-surface px-4 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary"
+              >
+                {cat.name}
+              </a>
+            ))}
+          </div>
+        )
+      }
     </header>
 
     {
-      paginated.posts.length === 0 ? (
-        <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-          No published posts yet. Publish your first post in Directus to see it here.
-        </div>
+      !hasPosts ? (
+        <section class="rounded-2xl border border-outline-variant bg-surface p-8 sm:p-10">
+          <h2 class="text-xl font-bold text-slate-900">Welcome to the ToolsFlash Blog</h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            We publish hands-on guides covering browser-side PDF workflows, WebP and JPEG image
+            compression, text formatting, everyday calculators, and developer utilities. No guides
+            are published right now—explore our free browser tools below:
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2.5">
+            <a
+              href="/pdf-tools"
+              class="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+            >
+              PDF Tools &rarr;
+            </a>
+            <a
+              href="/image-tools"
+              class="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+            >
+              Image Tools &rarr;
+            </a>
+            <a
+              href="/text-tools"
+              class="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+            >
+              Text Tools &rarr;
+            </a>
+            <a
+              href="/calculators"
+              class="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+            >
+              Calculators &rarr;
+            </a>
+            <a
+              href="/developer-tools"
+              class="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+            >
+              Developer Tools &rarr;
+            </a>
+            <a
+              href="/tools"
+              class="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+            >
+              Browse All Tools &rarr;
+            </a>
+          </div>
+        </section>
       ) : (
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {paginated.posts.map((post) => (
-            <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md">
-              {post.cover_image_url && (
-                <a href={`/blog/${post.slug}`} class="block overflow-hidden">
-                  <img
-                    src={post.cover_image_url}
-                    alt={post.title}
-                    class="aspect-video w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
-                    loading="lazy"
-                  />
-                </a>
-              )}
-              <div class="flex flex-1 flex-col p-5">
-                <div class="mb-2.5 flex items-center gap-2 text-xs text-slate-500">
-                  {post.category && (
-                    <a
-                      href={`/blog/category/${post.category.slug}`}
-                      class="rounded-full bg-blue-50 px-2.5 py-0.5 font-semibold text-blue-700 hover:bg-blue-100"
-                    >
-                      {post.category.name}
-                    </a>
-                  )}
-                  <span>{post.reading_time_minutes} min read</span>
-                </div>
-
-                <h2 class="text-lg font-bold text-slate-900 group-hover:text-blue-600">
-                  <a href={`/blog/${post.slug}`}>{post.title}</a>
-                </h2>
-                <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{post.excerpt}</p>
-
-                <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  <time datetime={post.publish_date}>
-                    {new Date(post.publish_date).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })}
-                  </time>
-                  <a
-                    href={`/blog/${post.slug}`}
-                    class="font-semibold text-blue-600 hover:text-blue-700"
-                  >
-                    Read more &rarr;
-                  </a>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+        <GuidesFeed
+          posts={paginated.posts}
+          currentPage={1}
+          totalPages={paginated.totalPages}
+          firstImageIsLcp={true}
+          feedId="blog-index-feed"
+          headingLevel="h2"
+        />
       )
     }
 
-    <!-- Pagination -->
-    {
-      paginated.totalPages > 1 && (
-        <nav class="mt-10 flex items-center justify-center gap-2" aria-label="Blog pagination">
-          {paginated.page > 1 && (
-            <a
-              href={`/blog?page=${paginated.page - 1}`}
-              class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              &larr; Previous
-            </a>
-          )}
-          <span class="px-3 text-sm text-slate-500">
-            Page {paginated.page} of {paginated.totalPages}
-          </span>
-          {paginated.page < paginated.totalPages && (
-            <a
-              href={`/blog?page=${paginated.page + 1}`}
-              class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Next &rarr;
-            </a>
-          )}
-        </nav>
-      )
-    }
-
-    <AdSlot format="leaderboard" slotId="blog-index-bottom" />
+    {hasPosts && <AdSlot format="leaderboard" slotId="blog-index-bottom" />}
   </div>
 </BaseLayout>

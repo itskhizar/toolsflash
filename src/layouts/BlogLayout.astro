@@ -2,22 +2,38 @@
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import AdSlot from '@/components/shared/AdSlot.astro';
+import Faq from '@/components/shared/Faq.astro';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
   buildCanonicalUrl,
+  buildFaqSchema,
 } from '@/lib/seo';
-import type { BlogPost, TocItem } from '@/lib/directus';
+import { buildCoverSrcSet, slugifyText, type BlogPost, type TocItem } from '@/lib/directus';
+import { getActiveCategories, getToolConfigBySlug } from '@/lib/tools-registry';
+import { CATEGORIES, type CategoryMeta } from '@/lib/tool-types';
 
 export interface Props {
   post: BlogPost;
   toc: TocItem[];
   relatedPosts: BlogPost[];
+  keepReadingPosts?: BlogPost[];
+  isPreview?: boolean;
 }
 
-const { post, toc, relatedPosts } = Astro.props;
+const { post, toc, relatedPosts, keepReadingPosts = [], isPreview = false } = Astro.props;
 const pagePath = `/blog/${post.slug}`;
 const pageUrl = buildCanonicalUrl(pagePath);
+const relatedTool = post.related_tool ? getToolConfigBySlug(post.related_tool) : undefined;
+const coverSrcSet = buildCoverSrcSet(post.cover_image_url);
+const coverAlt = post.cover_alt && post.cover_alt.trim().length > 0 ? post.cover_alt : post.title;
+
+// Resolve topic-cluster category hub (from related tool first, then blog category slug)
+const matchedCategoryHub: CategoryMeta | undefined = relatedTool
+  ? CATEGORIES[relatedTool.category]
+  : getActiveCategories().find((cat) =>
+      post.category?.slug ? cat.blogCategorySlugs.includes(post.category.slug.toLowerCase()) : false
+    );
 
 const breadcrumbs = [
   { name: 'Home', url: '/' },
@@ -28,57 +44,150 @@ const breadcrumbs = [
   { name: post.title, url: pagePath },
 ];
 
+const faqItems = (post.faqs || [])
+  .filter((f) => f && f.question && f.answer)
+  .map((f) => ({ q: f.question, a: f.answer }));
+
 const schemas = [
   buildArticleSchema({
     title: post.seo_title || post.title,
     description: post.seo_description || post.excerpt,
     url: pageUrl,
     image: post.cover_image_url,
-    publishedTime: post.publish_date,
-    modifiedTime: post.updated_at || post.publish_date,
+    publishedTime: post.publish_date || post.date_created || new Date().toISOString(),
+    modifiedTime: post.updated_at || post.publish_date || new Date().toISOString(),
     authorName: post.author?.name || 'ToolsFlash Team',
+    authorUrl: post.author ? `/blog/author/${post.author.slug}` : undefined,
   }),
+  ...(faqItems.length > 0 ? [buildFaqSchema(faqItems)] : []),
   buildBreadcrumbSchema(breadcrumbs),
 ];
 
-const formattedDate = new Date(post.publish_date).toLocaleDateString('en-US', {
+const formattedPublished = new Date(post.publish_date).toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
 });
+
+const formattedUpdated = post.updated_at
+  ? new Date(post.updated_at).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+  : null;
+
+const showUpdated = Boolean(formattedUpdated && formattedUpdated !== formattedPublished);
+
+const shareTitle = encodeURIComponent(post.title);
+const shareUrl = encodeURIComponent(pageUrl);
+
+// End-of-article "Keep reading" links (3-4 links: prioritize published blog posts, supplement with hubs if < 3)
+const keepReadingLinks: { title: string; href: string; label: string; excerpt?: string }[] =
+  keepReadingPosts.slice(0, 4).map((p) => ({
+    title: p.title,
+    href: `/blog/${p.slug}`,
+    label: p.category?.name || 'Blog',
+    excerpt: p.excerpt,
+  }));
+
+if (keepReadingLinks.length < 3) {
+  const fallbackLinks: { title: string; href: string; label: string; excerpt: string }[] = [
+    ...(relatedTool
+      ? [
+          {
+            title: relatedTool.name,
+            href: `/${relatedTool.slug}`,
+            label: 'Try the tool',
+            excerpt: relatedTool.shortDescription,
+          },
+        ]
+      : []),
+    ...(matchedCategoryHub
+      ? [
+          {
+            title: matchedCategoryHub.name,
+            href: `/${matchedCategoryHub.urlSlug}`,
+            label: 'Category hub',
+            excerpt: matchedCategoryHub.description,
+          },
+        ]
+      : []),
+    {
+      title: 'Browse all ToolsFlash blog posts',
+      href: '/blog',
+      label: 'Blog',
+      excerpt: 'Step-by-step tutorials for PDF, image, text, calculator and developer workflows.',
+    },
+    {
+      title: 'Explore all free online tools',
+      href: '/tools',
+      label: 'Tools directory',
+      excerpt: 'Open fast, free browser tools for everyday tasks with no signup.',
+    },
+  ];
+  for (const item of fallbackLinks) {
+    if (keepReadingLinks.length >= 4) break;
+    if (!keepReadingLinks.some((l) => l.href === item.href)) {
+      keepReadingLinks.push(item);
+    }
+  }
+}
 ---
 
 <BaseLayout
   title={post.seo_title || `${post.title} | ToolsFlash Blog`}
   description={post.seo_description || post.excerpt}
   canonicalPath={pagePath}
+  canonicalUrl={post.canonical_url || undefined}
   ogType="article"
   ogImage={post.cover_image_url}
+  noindex={isPreview || Boolean(post.noindex)}
+  noAds={isPreview}
   publishedTime={post.publish_date}
   modifiedTime={post.updated_at || post.publish_date}
   schemas={schemas}
 >
   <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    {
+      isPreview && (
+        <div class="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+          Draft Preview Mode (noindex) — Status: <code>{post.status}</code>. This article is not publicly visible until published.
+        </div>
+      )
+    }
     <Breadcrumbs items={breadcrumbs} />
 
-    <div class="grid gap-10 lg:grid-cols-[1fr_280px]">
+    <div class="grid gap-10 lg:grid-cols-[1fr_290px]">
       <!-- Main Article -->
-      <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
-        <header class="border-b border-slate-100 pb-6">
+      <article class="min-w-0 rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs sm:p-10">
+        <header class="border-b border-outline-variant pb-6">
           <div class="mb-3 flex flex-wrap items-center gap-2 text-xs">
             {
               post.category && (
                 <a
                   href={`/blog/category/${post.category.slug}`}
-                  class="rounded-full bg-blue-50 px-3 py-1 font-semibold text-blue-700 hover:bg-blue-100"
+                  class="rounded-full bg-primary-container px-3 py-1 font-semibold text-on-primary-container hover:opacity-90"
                 >
                   {post.category.name}
                 </a>
               )
             }
-            <span class="text-slate-500">{formattedDate}</span>
-            <span class="text-slate-300">&bull;</span>
-            <span class="text-slate-500">{post.reading_time_minutes} min read</span>
+            <time datetime={post.publish_date} class="text-slate-600">
+              Published {formattedPublished}
+            </time>
+            {
+              showUpdated && (
+                <>
+                  <span class="text-slate-300" aria-hidden="true">&bull;</span>
+                  <time datetime={post.updated_at} class="font-medium text-slate-600">
+                    Updated {formattedUpdated}
+                  </time>
+                </>
+              )
+            }
+            <span class="text-slate-300" aria-hidden="true">&bull;</span>
+            <span class="text-slate-600">{post.reading_time_minutes} min read</span>
           </div>
 
           <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
@@ -89,11 +198,20 @@ const formattedDate = new Date(post.publish_date).toLocaleDateString('en-US', {
           {
             post.author && (
               <div class="mt-5 flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+                <a
+                  href={`/blog/author/${post.author.slug}`}
+                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white"
+                  aria-label={`Articles by ${post.author.name}`}
+                >
                   {post.author.name.slice(0, 2).toUpperCase()}
-                </div>
+                </a>
                 <div>
-                  <p class="text-sm font-semibold text-slate-900">{post.author.name}</p>
+                  <a
+                    href={`/blog/author/${post.author.slug}`}
+                    class="text-sm font-bold text-slate-900 hover:text-primary hover:underline"
+                  >
+                    {post.author.name}
+                  </a>
                   {post.author.bio && <p class="text-xs text-slate-500">{post.author.bio}</p>}
                 </div>
               </div>
@@ -101,45 +219,190 @@ const formattedDate = new Date(post.publish_date).toLocaleDateString('en-US', {
           }
         </header>
 
+        {/* LCP Top Cover Image — real <img> tag, NEVER lazy-loaded, fetchpriority="high", explicit dimensions */}
         {
           post.cover_image_url && (
-            <img
-              src={post.cover_image_url}
-              alt={post.title}
-              class="mt-6 aspect-video w-full rounded-xl object-cover"
-              loading="eager"
-            />
+            <figure class="mt-6">
+              <img
+                src={post.cover_image_url}
+                srcset={coverSrcSet}
+                sizes={coverSrcSet ? '(max-width: 768px) 100vw, 760px' : undefined}
+                alt={coverAlt}
+                width="1200"
+                height="675"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                class="aspect-video w-full rounded-xl border border-outline-variant object-cover"
+              />
+              {post.cover_caption && (
+                <figcaption class="mt-2 text-center text-xs text-slate-500">
+                  {post.cover_caption}
+                </figcaption>
+              )}
+            </figure>
           )
         }
 
-        <div class="prose-content mt-6">
+        {/* "Try the tool" + Category Hub Block (Topic Cluster Link Up) */}
+        {
+          (relatedTool || matchedCategoryHub) && (
+            <aside
+              aria-label="Try the tool"
+              class="mt-7 flex flex-col gap-4 rounded-2xl border border-primary/20 bg-primary-container/60 p-5 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-primary">
+                  Try the tool
+                </p>
+                <p class="mt-0.5 text-base font-bold text-slate-900">
+                  {relatedTool ? relatedTool.name : matchedCategoryHub!.name}
+                </p>
+                <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                  {relatedTool ? relatedTool.shortDescription : matchedCategoryHub!.description}
+                </p>
+                {relatedTool && matchedCategoryHub && (
+                  <p class="mt-2 text-xs text-slate-600">
+                    Part of{' '}
+                    <a
+                      href={`/${matchedCategoryHub.urlSlug}`}
+                      class="font-semibold text-primary hover:underline"
+                    >
+                      {matchedCategoryHub.name}
+                    </a>
+                    .
+                  </p>
+                )}
+              </div>
+              <div class="flex shrink-0 flex-col gap-2 sm:items-end">
+                <a
+                  href={relatedTool ? `/${relatedTool.slug}` : `/${matchedCategoryHub!.urlSlug}`}
+                  class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
+                >
+                  {relatedTool ? `Try ${relatedTool.name} →` : `${matchedCategoryHub!.seeAllLabel} →`}
+                </a>
+              </div>
+            </aside>
+          )
+        }
+
+        <div class="prose-content mt-7">
           <slot />
         </div>
 
+        {/* Visible FAQ section matching FAQPage JSON-LD */}
+        {faqItems.length > 0 && <Faq items={faqItems} heading="Frequently Asked Questions" />}
+
+        {/* End-of-article "Keep reading" section (3-4 crawlable links) */}
         {
-          post.tags && post.tags.length > 0 && (
-            <div class="mt-8 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-6">
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Tags:
-              </span>
-              {post.tags.map((tag) => (
-                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-                  #{tag}
-                </span>
-              ))}
-            </div>
+          keepReadingLinks.length > 0 && (
+            <section
+              class="mt-10 rounded-2xl border border-outline-variant bg-surface-container-low/60 p-6"
+              aria-labelledby="keep-reading-heading"
+            >
+              <div class="flex items-center justify-between gap-3">
+                <h2 id="keep-reading-heading" class="text-lg font-bold text-slate-900">
+                  Keep reading
+                </h2>
+                <a href="/blog" class="text-xs font-semibold text-primary hover:underline">
+                  All blog posts &rarr;
+                </a>
+              </div>
+              <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                {keepReadingLinks.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      class="block h-full rounded-xl border border-outline-variant bg-surface p-4 transition-colors hover:border-primary"
+                    >
+                      <span class="text-[11px] font-semibold uppercase tracking-wider text-primary">
+                        {item.label}
+                      </span>
+                      <span class="mt-1 block text-sm font-bold text-slate-900 hover:text-primary">
+                        {item.title}
+                      </span>
+                      {item.excerpt && (
+                        <span class="mt-1 line-clamp-2 block text-xs leading-relaxed text-slate-600">
+                          {item.excerpt}
+                        </span>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )
         }
+
+        {/* Tags + Lightweight Zero-Third-Party-Script Share Links */}
+        <div class="mt-9 flex flex-col gap-4 border-t border-outline-variant pt-6 sm:flex-row sm:items-center sm:justify-between">
+          {
+            post.tags && post.tags.length > 0 ? (
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Tags:
+                </span>
+                {post.tags.map((tag) => (
+                  <a
+                    href={`/blog/tag/${slugifyText(tag)}`}
+                    class="rounded-full bg-surface-container px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-primary-container hover:text-on-primary-container"
+                  >
+                    #{tag}
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <div />
+            )
+          }
+
+          <div class="flex flex-wrap items-center gap-2" aria-label="Share this post">
+            <span class="text-xs font-semibold text-slate-500">Share:</span>
+            <button
+              type="button"
+              id="tf-copy-post-link"
+              data-share-url={pageUrl}
+              class="min-h-[36px] cursor-pointer rounded-lg border border-outline-variant bg-surface px-3 py-1 text-xs font-semibold text-slate-700 hover:border-primary hover:text-primary"
+            >
+              Copy Link
+            </button>
+            <a
+              href={`https://x.com/intent/tweet?text=${shareTitle}&url=${shareUrl}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[36px] items-center rounded-lg border border-outline-variant bg-surface px-3 py-1 text-xs font-semibold text-slate-700 hover:border-primary hover:text-primary"
+            >
+              X
+            </a>
+            <a
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[36px] items-center rounded-lg border border-outline-variant bg-surface px-3 py-1 text-xs font-semibold text-slate-700 hover:border-primary hover:text-primary"
+            >
+              LinkedIn
+            </a>
+            <a
+              href={`mailto:?subject=${shareTitle}&body=${shareUrl}`}
+              class="inline-flex min-h-[36px] items-center rounded-lg border border-outline-variant bg-surface px-3 py-1 text-xs font-semibold text-slate-700 hover:border-primary hover:text-primary"
+            >
+              Email
+            </a>
+          </div>
+        </div>
 
         <AdSlot format="in-article" slotId="blog-article-bottom" />
       </article>
 
-      <!-- Sidebar: TOC & CTA -->
+      <!-- Sidebar: Sticky TOC & Tool CTA -->
       <aside class="space-y-6">
-        {
-          toc.length > 0 && (
-            <div class="sticky top-24 space-y-6">
-              <div class="rounded-2xl border border-slate-200 bg-white p-5">
+        <div class="sticky top-24 space-y-6">
+          {
+            toc.length > 0 && (
+              <nav
+                aria-label="Table of contents"
+                class="rounded-2xl border border-outline-variant bg-surface p-5"
+              >
                 <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
                   On This Page
                 </h2>
@@ -148,56 +411,94 @@ const formattedDate = new Date(post.publish_date).toLocaleDateString('en-US', {
                     <li class={item.level === 3 ? 'pl-3' : ''}>
                       <a
                         href={`#${item.id}`}
-                        class="block text-slate-600 transition-colors hover:text-blue-600"
+                        class="block text-slate-600 transition-colors hover:text-primary"
                       >
                         {item.text}
                       </a>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </nav>
+            )
+          }
 
-              <div class="rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 p-5 text-white">
-                <h3 class="text-base font-bold">Need a quick tool?</h3>
-                <p class="mt-1.5 text-xs leading-relaxed text-blue-100">
-                  Every ToolsFlash utility runs 100% in your browser with zero uploads.
-                </p>
+          <div class="rounded-2xl bg-gradient-to-br from-primary to-rose-700 p-5 text-white shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-rose-100">Try the tool</p>
+            <h3 class="mt-1 text-base font-bold">
+              {relatedTool ? relatedTool.name : 'Free Online Browser Tools'}
+            </h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-rose-100">
+              {
+                relatedTool
+                  ? relatedTool.shortDescription
+                  : 'Use fast, free PDF, image, text, calculator and developer tools right in your browser.'
+              }
+            </p>
+            <a
+              href={relatedTool ? `/${relatedTool.slug}` : '/tools'}
+              class="mt-4 inline-flex min-h-[40px] w-full items-center justify-center rounded-xl bg-white px-4 py-2 text-xs font-bold text-rose-800 transition-colors hover:bg-rose-50"
+            >
+              {relatedTool ? `Open ${relatedTool.name} →` : 'See all tools →'}
+            </a>
+            {
+              matchedCategoryHub && (
                 <a
-                  href="/tools"
-                  class="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-white px-4 py-2 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-50"
+                  href={`/${matchedCategoryHub.urlSlug}`}
+                  class="mt-2.5 block text-center text-xs font-semibold text-rose-100 underline-offset-2 hover:underline"
                 >
-                  Browse Free Tools &rarr;
+                  {matchedCategoryHub.seeAllLabel} &rarr;
                 </a>
-              </div>
-            </div>
-          )
-        }
+              )
+            }
+          </div>
+        </div>
       </aside>
     </div>
 
-    <!-- Related Posts -->
+    <!-- Related Blog Posts -->
     {
       relatedPosts.length > 0 && (
-        <section class="mt-14" aria-labelledby="related-posts-heading">
-          <h2 id="related-posts-heading" class="mb-5 text-2xl font-bold text-slate-900">
-            Related Guides
-          </h2>
+        <section class="mt-14" aria-labelledby="related-blog-heading">
+          <div class="mb-5 flex items-center justify-between gap-4">
+            <h2 id="related-blog-heading" class="text-2xl font-bold text-slate-900">
+              Related Blog Posts
+            </h2>
+            <a href="/blog" class="text-sm font-semibold text-primary hover:underline">
+              All blog posts &rarr;
+            </a>
+          </div>
           <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {relatedPosts.map((rel) => (
               <a
                 href={`/blog/${rel.slug}`}
-                class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
+                class="tf-card group flex flex-col overflow-hidden"
               >
-                {rel.category && (
-                  <span class="mb-2 inline-flex w-fit rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
-                    {rel.category.name}
-                  </span>
+                {rel.cover_image_url && (
+                  <img
+                    src={rel.cover_image_url}
+                    alt={rel.cover_alt || rel.title}
+                    width="800"
+                    height="450"
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-video w-full object-cover"
+                  />
                 )}
-                <h3 class="text-base font-bold text-slate-900 group-hover:text-blue-600">
-                  {rel.title}
-                </h3>
-                <p class="mt-2 flex-1 text-sm text-slate-600">{rel.excerpt}</p>
-                <span class="mt-4 text-xs font-semibold text-blue-600">Read guide &rarr;</span>
+                <div class="flex flex-1 flex-col p-5">
+                  <div class="mb-2 flex items-center gap-2 text-xs text-slate-500">
+                    {rel.category && (
+                      <span class="inline-flex w-fit rounded-full bg-primary-container px-2.5 py-0.5 text-[11px] font-semibold text-on-primary-container">
+                        {rel.category.name}
+                      </span>
+                    )}
+                    <span>{rel.reading_time_minutes} min read</span>
+                  </div>
+                  <h3 class="text-base font-bold text-slate-900 group-hover:text-primary">
+                    {rel.title}
+                  </h3>
+                  <p class="mt-2 line-clamp-2 flex-1 text-sm text-slate-600">{rel.excerpt}</p>
+                  <span class="mt-4 text-xs font-semibold text-primary">Read post &rarr;</span>
+                </div>
               </a>
             ))}
           </div>
@@ -205,4 +506,23 @@ const formattedDate = new Date(post.publish_date).toLocaleDateString('en-US', {
       )
     }
   </div>
+
+  <script is:inline>
+    (() => {
+      const btn = document.getElementById('tf-copy-post-link');
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        const url = btn.getAttribute('data-share-url') || window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          btn.textContent = 'Copied!';
+          setTimeout(() => {
+            btn.textContent = 'Copy Link';
+          }, 1800);
+        } catch {
+          btn.textContent = 'Copy failed';
+        }
+      });
+    })();
+  </script>
 </BaseLayout>

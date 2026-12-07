@@ -1,5 +1,11 @@
 export const SITE_NAME = 'ToolsFlash';
+export const SITE_TAGLINE = 'Everyday tools, one place.';
+export const SITE_MISSION =
+  'ToolsFlash brings the everyday tools people need together in one fast, free place, so you can finish common tasks quickly and privately in your browser, without installing software or signing up.';
+export const SITE_SHORT_MISSION =
+  'Fast, simple, and private everyday tools that run in your browser — free, with no installs or signup.';
 export const DEFAULT_SITE_URL = 'https://toolsflash.org';
+export const DEFAULT_OG_IMAGE_PATH = '/images/toolsflash-og.png';
 
 export function getSiteUrl(): string {
   const envUrl =
@@ -12,10 +18,33 @@ export function getSiteUrl(): string {
   return DEFAULT_SITE_URL;
 }
 
+export function resolveAbsoluteUrl(pathOrUrl: string): string {
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  const base = getSiteUrl();
+  const normalized = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
+  return `${base}${normalized}`;
+}
+
 export function buildCanonicalUrl(pathname: string): string {
   const base = getSiteUrl();
   const normalized = pathname.startsWith('/') ? pathname : `/${pathname}`;
   return `${base}${normalized === '/' ? '/' : normalized.replace(/\/+$/, '')}`;
+}
+
+/**
+ * Derives 16:9, 4:3, and 1:1 image URLs for Google Rich Results when the cover image
+ * follows the ToolsFlash WebP optimizer naming convention (`<slug>.webp`).
+ */
+export function buildMultiRatioImageUrls(imageUrl?: string): string[] {
+  const fallback = resolveAbsoluteUrl(DEFAULT_OG_IMAGE_PATH);
+  if (!imageUrl || !imageUrl.trim()) return [fallback];
+
+  const primary = resolveAbsoluteUrl(imageUrl.trim());
+  if (/\/images\/blog\/[^/]+\.webp$/i.test(primary) && !/-(4x3|1x1|\d+w)\.webp$/i.test(primary)) {
+    const base = primary.replace(/\.webp$/i, '');
+    return [primary, `${base}-4x3.webp`, `${base}-1x1.webp`];
+  }
+  return [primary];
 }
 
 export interface BreadcrumbItem {
@@ -36,22 +65,76 @@ export function buildBreadcrumbSchema(items: BreadcrumbItem[]): Record<string, u
   };
 }
 
+export function buildOrganizationSchema(): Record<string, unknown> {
+  const siteUrl = getSiteUrl();
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    slogan: SITE_TAGLINE,
+    description: SITE_MISSION,
+    url: siteUrl,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteUrl}/images/toolsflash-og.png`,
+      width: 1200,
+      height: 630,
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: 'support@toolsflash.org',
+      url: `${siteUrl}/contact`,
+    },
+  };
+}
+
+export interface ItemListEntry {
+  name: string;
+  url: string;
+  description?: string;
+}
+
+export function buildItemListSchema(opts: {
+  name: string;
+  description: string;
+  url: string;
+  items: ItemListEntry[];
+}): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: opts.name,
+    description: opts.description,
+    url: resolveAbsoluteUrl(opts.url),
+    itemListElement: opts.items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      url: resolveAbsoluteUrl(item.url),
+      ...(item.description ? { description: item.description } : {}),
+    })),
+  };
+}
+
 export function buildSoftwareApplicationSchema(opts: {
   name: string;
   description: string;
   url: string;
   category: string;
+  image?: string;
 }): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'WebApplication',
     name: `${opts.name} — ${SITE_NAME}`,
     description: opts.description,
     url: opts.url,
+    image: resolveAbsoluteUrl(opts.image || DEFAULT_OG_IMAGE_PATH),
     applicationCategory: 'UtilitiesApplication',
     applicationSubCategory: opts.category,
-    operatingSystem: 'Any (Web Browser)',
-    browserRequirements: 'Requires JavaScript. Runs 100% locally in your browser.',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires a modern web browser with JavaScript enabled.',
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -104,25 +187,33 @@ export function buildArticleSchema(opts: {
   description: string;
   url: string;
   image?: string;
+  images?: string[];
   publishedTime: string;
   modifiedTime?: string;
   authorName: string;
+  authorUrl?: string;
 }): Record<string, unknown> {
+  const imageList =
+    opts.images && opts.images.length > 0
+      ? opts.images.map(resolveAbsoluteUrl)
+      : buildMultiRatioImageUrls(opts.image);
+
   return {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': 'BlogPosting',
     headline: opts.title,
     description: opts.description,
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': opts.url,
     },
-    image: opts.image || `${getSiteUrl()}/og-default.svg`,
+    image: imageList,
     datePublished: opts.publishedTime,
     dateModified: opts.modifiedTime || opts.publishedTime,
     author: {
       '@type': 'Person',
       name: opts.authorName,
+      ...(opts.authorUrl ? { url: resolveAbsoluteUrl(opts.authorUrl) } : {}),
     },
     publisher: {
       '@type': 'Organization',
@@ -130,7 +221,9 @@ export function buildArticleSchema(opts: {
       url: getSiteUrl(),
       logo: {
         '@type': 'ImageObject',
-        url: `${getSiteUrl()}/favicon.svg`,
+        url: resolveAbsoluteUrl(DEFAULT_OG_IMAGE_PATH),
+        width: 1200,
+        height: 630,
       },
     },
   };
@@ -143,8 +236,7 @@ export function buildWebsiteSchema(): Record<string, unknown> {
     '@type': 'WebSite',
     name: SITE_NAME,
     url: siteUrl,
-    description:
-      'Free, fast, privacy-first browser tools for PDFs, images, QR codes, and text. Files never leave your device.',
+    description: SITE_MISSION,
     potentialAction: {
       '@type': 'SearchAction',
       target: `${siteUrl}/tools?q={search_term_string}`,

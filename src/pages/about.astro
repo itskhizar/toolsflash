@@ -1,61 +1,233 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
-import { buildBreadcrumbSchema } from '@/lib/seo';
+import {
+  buildBreadcrumbSchema,
+  buildItemListSchema,
+  buildOrganizationSchema,
+  SITE_MISSION,
+  SITE_TAGLINE,
+} from '@/lib/seo';
+import { ALL_TOOL_CONFIGS, getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
 
 export const prerender = true;
+
+const LAST_UPDATED = 'December 7, 2026';
+
+const categories = getActiveCategories();
 
 const breadcrumbs = [
   { name: 'Home', url: '/' },
   { name: 'About', url: '/about' },
 ];
+
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildOrganizationSchema(),
+  buildItemListSchema({
+    name: 'ToolsFlash Services & Online Tools Directory',
+    description: SITE_MISSION,
+    url: '/about',
+    items: ALL_TOOL_CONFIGS.map((tool) => ({
+      name: tool.name,
+      url: `/${tool.slug}`,
+      description: tool.shortDescription,
+    })),
+  }),
+];
 ---
 
 <BaseLayout
-  title="About ToolsFlash — Privacy-First Browser Utilities"
-  description="Learn how ToolsFlash builds fast, free PDF, image, QR, and text tools that run 100% inside your browser without uploading your files."
+  title="About ToolsFlash - Mission, Services & Browser Tools"
+  description="Learn about ToolsFlash's mission, privacy-first browser architecture, and the complete directory of free PDF, image, text, calculator, and developer tools."
   canonicalPath="/about"
-  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+  schemas={schemas}
 >
-  <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+  <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
     <Breadcrumbs items={breadcrumbs} />
 
-    <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
-      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-        About ToolsFlash
-      </h1>
-
-      <div class="prose-content mt-6">
-        <p>
-          <strong>ToolsFlash</strong> (<code>toolsflash.org</code>) was created with one simple
-          mission: everyday digital tasks like merging a PDF, shrinking a photo for email, or
-          generating a QR code should be fast, free, clean, and private.
+    <article class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs sm:p-10">
+      <!-- Header + Mission -->
+      <header class="border-b border-outline-variant pb-8">
+        <div
+          class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-container px-3.5 py-1 text-xs font-semibold text-on-primary-container"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+          {SITE_TAGLINE}
+        </div>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          About ToolsFlash
+        </h1>
+        <p class="mt-2 text-xs font-medium text-slate-500">
+          Founded by Khizar &bull; Last updated: {LAST_UPDATED}
         </p>
 
-        <h2>100% Browser-Side Architecture</h2>
+        <div class="mt-6 rounded-2xl border border-primary/20 bg-primary-container/60 p-6">
+          <p class="text-xs font-bold uppercase tracking-wider text-primary">Our Mission</p>
+          <p class="mt-2 text-base font-medium leading-relaxed text-slate-900 sm:text-lg">
+            {SITE_MISSION}
+          </p>
+        </div>
+      </header>
+
+      <!-- Core Principles & Strategy -->
+      <section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Core pillars">
+        <div class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <h2 class="text-sm font-bold text-slate-900">1. Privacy by Default</h2>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            Document, photo, text, and developer tools run inside your browser tab so sensitive
+            files stay strictly on your own device.
+          </p>
+        </div>
+        <div class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <h2 class="text-sm font-bold text-slate-900">2. Purpose-Built UX</h2>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            One clear page per everyday task—drag, drop, configure, and download cleanly without
+            clutter, registration walls, or watermarks.
+          </p>
+        </div>
+        <div class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <h2 class="text-sm font-bold text-slate-900">3. Honest Specifications</h2>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            Every tool page states real format support, practical file limits, and transparent
+            disclosures whenever external reference data is fetched.
+          </p>
+        </div>
+        <div class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <h2 class="text-sm font-bold text-slate-900">4. Speed &amp; Accessibility</h2>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            Lightweight pages, keyboard-friendly controls, mobile tap targets, and local processing
+            mean zero upload queues on desktop or mobile.
+          </p>
+        </div>
+      </section>
+
+      <!-- Who We Are & Architecture -->
+      <div class="prose-content mt-8">
+        <h2>Why We Built ToolsFlash</h2>
         <p>
-          Unlike traditional online converter websites that upload your personal documents to
-          third-party cloud servers, every browser tool on ToolsFlash runs directly on your own
-          device using modern web technologies (JavaScript, Canvas, and Web Workers). That means:
+          <strong>ToolsFlash</strong> (<code>toolsflash.org</code>) was created and is maintained by{' '}
+          <strong>Khizar</strong> to give students, professionals, creators, and developers one
+          dependable home for everyday online tasks. Too many single-purpose converter sites require
+          uploading private contracts, bank statements, resumes, or personal photos to an unknown
+          remote server—only to slow you down with queues, watermarks, or surprise download
+          paywalls.
+        </p>
+
+        <h2>How Our Browser-Side Architecture Works</h2>
+        <p>
+          Modern web browsers are powerful enough to handle everyday PDF assembly, image
+          compression, text processing, financial formulas, and cryptographic randomness locally
+          using standard web APIs (JavaScript, HTML5 Canvas, Web Workers, WebAssembly, and the Web
+          Crypto API):
         </p>
         <ul>
-          <li><strong>Zero file uploads</strong> — your contracts, receipts, photos, and notes never leave your browser.</li>
-          <li><strong>Instant performance</strong> — no waiting in server queues or uploading large files over slow connections.</li>
-          <li><strong>No watermarks or hidden paywalls</strong> — clean outputs ready to share or print immediately.</li>
+          <li>
+            <strong>Local file processing:</strong> PDFs, photos, plain text, resumes, invoices, and
+            JSON payloads are processed directly in your device’s browser memory—never uploaded to
+            ToolsFlash servers.
+          </li>
+          <li>
+            <strong>Transparent network exceptions:</strong> Two specialized utilities optionally
+            request public reference files directly from your browser—the{' '}
+            <a href="/currency-converter">Currency Converter</a> retrieves public mid-market
+            exchange rates from <code>open.er-api.com</code> (with offline reference fallback), and{' '}
+            <a href="/ocr-image-to-text">OCR (Image to Text)</a> downloads open-source Tesseract
+            language packs on demand while keeping your scanned image strictly local.
+          </li>
+          <li>
+            <strong>No accounts, no watermarks:</strong> Every tool opens immediately with zero
+            sign-up friction and outputs clean files ready to share, publish, or print.
+          </li>
         </ul>
+      </div>
 
-        <h2>What We Build (and What We Don’t)</h2>
+      <!-- Services & Complete Category-by-Category Tools Directory -->
+      <section class="mt-10 border-t border-outline-variant pt-8" aria-labelledby="services-heading">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="services-heading" class="text-2xl font-extrabold text-slate-900">
+              What you can do on ToolsFlash
+            </h2>
+            <p class="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600">
+              ToolsFlash is organized into clear task categories so you can jump straight to
+              the exact workflow you need. Every tool listed below runs live in your browser today.
+            </p>
+          </div>
+          <a href="/tools" class="text-sm font-semibold text-primary hover:underline">
+            Browse interactive directory &rarr;
+          </a>
+        </div>
+
+        <div class="mt-6 space-y-8">
+          {
+            categories.map((cat) => {
+              const catTools = getToolsByCategory(cat.slug);
+              return (
+                <div class="rounded-2xl border border-outline-variant bg-surface-container-low/40 p-5 sm:p-6">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-outline-variant pb-3">
+                    <div>
+                      <h3 class="text-lg font-bold text-slate-900">
+                        <a href={`/${cat.urlSlug}`} class="hover:text-primary">
+                          {cat.name}
+                        </a>
+                      </h3>
+                      <p class="mt-1 text-sm text-slate-600">{cat.description}</p>
+                    </div>
+                    <a
+                      href={`/${cat.urlSlug}`}
+                      class="shrink-0 text-xs font-semibold text-primary hover:underline"
+                    >
+                      {cat.seeAllLabel} &rarr;
+                    </a>
+                  </div>
+
+                  <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {catTools.map((tool) => (
+                      <li class="rounded-xl border border-outline-variant bg-surface p-3.5 transition-colors hover:border-primary/40">
+                        <a href={`/${tool.slug}`} class="group block">
+                          <span class="text-sm font-bold text-slate-900 group-hover:text-primary">
+                            {tool.name}
+                          </span>
+                          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                            {tool.shortDescription}
+                          </p>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })
+          }
+        </div>
+      </section>
+
+      <!-- Policy & Editorial Standards -->
+      <div class="prose-content mt-10 border-t border-outline-variant pt-8">
+        <h2>What We Build—and What We Refuse to Build</h2>
         <p>
-          We focus on legitimate everyday productivity utilities—PDF manipulation, image
-          optimization, QR code creation, text formatting, and upcoming calculators—paired with
-          practical how-to guides on our blog. We do not build streaming video downloaders or tools
-          designed to bypass copyright or DRM protections.
+          Our roadmap focuses strictly on legitimate productivity utilities across{' '}
+          <a href="/pdf-tools">PDF Tools</a>, <a href="/image-tools">Image Tools</a>,{' '}
+          <a href="/text-tools">Text Tools</a>, <a href="/calculators">Calculators</a>, and{' '}
+          <a href="/developer-tools">Developer Tools</a>. We do not build streaming video or audio
+          downloaders, DRM or copy-protection bypass utilities, or password-cracking tools.
         </p>
 
-        <h2>Have a Tool Suggestion?</h2>
+        <h2>Editorial &amp; Quality Standards</h2>
         <p>
-          We regularly add new browser tools based on community feedback. Reach out anytime through
-          our <a href="/contact">Contact page</a>.
+          Every guide published on the <a href="/blog">ToolsFlash Blog</a> and every instructional
+          block on our tool pages is written to solve real technical and workflow questions clearly.
+          We test each tool against real files before publishing it, verify formulas and browser
+          compatibility, display honest limitations, and update pages when standards change.
+        </p>
+
+        <h2>Contact &amp; Feedback</h2>
+        <p>
+          Spotted a bug, have a tool suggestion, or want to ask a privacy question? Reach us via our{' '}
+          <a href="/contact">Contact page</a> or email{' '}
+          <a href="mailto:support@toolsflash.org">support@toolsflash.org</a>. We aim to respond
+          within 1–2 business days.
         </p>
       </div>
     </article>

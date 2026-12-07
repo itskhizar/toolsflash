@@ -1,5 +1,3 @@
-import { Document, Packer, Paragraph, TextRun, PageBreak } from 'docx';
-
 export interface PdfToWordResult {
   blob: Blob;
   pageCount: number;
@@ -12,7 +10,8 @@ export interface PdfToWordResult {
  * Unit-testable in Node & runs identically in browsers.
  */
 export async function buildDocxFromPages(pagesParagraphs: string[][]): Promise<Uint8Array> {
-  const children: Paragraph[] = [];
+  const { Document, Packer, Paragraph, TextRun, PageBreak } = await import('docx');
+  const children: InstanceType<typeof Paragraph>[] = [];
 
   pagesParagraphs.forEach((paragraphs, pageIdx) => {
     if (pageIdx > 0) {

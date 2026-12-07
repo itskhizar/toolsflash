@@ -5,6 +5,8 @@ import { buildBreadcrumbSchema } from '@/lib/seo';
 
 export const prerender = true;
 
+const LAST_UPDATED = 'December 6, 2026';
+
 const breadcrumbs = [
   { name: 'Home', url: '/' },
   { name: 'Terms of Service', url: '/terms' },
@@ -13,57 +15,97 @@ const breadcrumbs = [
 
 <BaseLayout
   title="Terms of Service — ToolsFlash"
-  description="Terms of Service governing your use of ToolsFlash online utilities and guides at toolsflash.org."
+  description="Terms of Service governing your use of ToolsFlash online browser utilities and blog articles at toolsflash.org."
   canonicalPath="/terms"
+  noAds
   schemas={[buildBreadcrumbSchema(breadcrumbs)]}
 >
   <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
     <Breadcrumbs items={breadcrumbs} />
 
-    <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
+    <article class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs sm:p-10">
       <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
         Terms of Service
       </h1>
-      <p class="mt-2 text-xs text-slate-500">Last updated: April 2026</p>
+      <p class="mt-2 text-xs font-medium text-slate-500">Last updated: {LAST_UPDATED}</p>
 
       <div class="prose-content mt-6">
         <h2>1. Acceptance of Terms</h2>
         <p>
-          By accessing or using <code>toolsflash.org</code> ("ToolsFlash"), you agree to these Terms
-          of Service. If you do not agree, please discontinue use of the website.
+          By accessing or using <code>toolsflash.org</code> ("ToolsFlash"), you agree to be bound
+          by these Terms of Service and our <a href="/privacy-policy">Privacy Policy</a>. If you do
+          not agree with these terms, please stop using the website.
         </p>
 
         <h2>2. Description of Service</h2>
         <p>
-          ToolsFlash provides free, browser-based document, image, QR code, and text utilities along
-          with informational articles. Browser tools operate locally on your device without server
-          file storage. You retain full ownership and responsibility for all files you process.
+          ToolsFlash provides free browser-based utilities for PDFs, images, text, OCR, QR codes,
+          calculators, document builders, and developer workflows, alongside educational articles on
+          the ToolsFlash Blog. Browser tools run locally on your own device without server file
+          storage; you keep complete ownership and legal responsibility for every file and output
+          you create.
         </p>
 
         <h2>3. Acceptable Use</h2>
-        <p>You agree not to:</p>
+        <p>You agree that you will not:</p>
         <ul>
-          <li>Use the site for any unlawful purpose or to process illegal content.</li>
-          <li>Attempt to disrupt, scrape aggressively, or overload site infrastructure.</li>
-          <li>Misrepresent ToolsFlash outputs or impersonate ToolsFlash branding.</li>
+          <li>
+            Use ToolsFlash for any unlawful purpose or to process, distribute, or forge illegal,
+            fraudulent, or copyright-infringing material.
+          </li>
+          <li>
+            Attempt to reverse-engineer, scrape aggressively, automate abusive traffic, or disrupt
+            site availability or security controls.
+          </li>
+          <li>
+            Bypass security protections, spam the contact form, or impersonate ToolsFlash branding.
+          </li>
         </ul>
 
-        <h2>4. Disclaimer of Warranties</h2>
+        <h2>4. Intellectual Property</h2>
         <p>
-          ToolsFlash is provided "as is" and "as available" without warranties of any kind. Always
-          keep backups of original important documents before modifying or compressing files.
+          All ToolsFlash site code, original articles, design elements, graphics, and branding are
+          owned by ToolsFlash or used under valid open licenses. You retain 100% of the rights to
+          any documents, photos, QR codes, invoices, or resumes you generate with our tools.
         </p>
 
-        <h2>5. Limitation of Liability</h2>
+        <h2>5. Informational Disclaimers</h2>
         <p>
-          To the maximum extent permitted by law, ToolsFlash and its operators shall not be liable
-          for any indirect, incidental, or consequential damages resulting from your use of or
-          inability to use the website.
+          ToolsFlash utilities and calculators (including Loan/EMI, Currency, Percentage, and BMI
+          calculators) are provided strictly for general informational and productivity purposes.
+          They do not constitute financial, tax, legal, or medical advice. Always verify critical
+          calculations with a qualified professional and keep backups of original files before
+          converting or compressing them. See our <a href="/disclaimer">Disclaimer &amp; DMCA</a>{' '}
+          page for additional details.
         </p>
 
-        <h2>6. Contact</h2>
+        <h2>6. Disclaimer of Warranties</h2>
         <p>
-          For questions about these terms, please visit our <a href="/contact">Contact page</a>.
+          ToolsFlash is provided on an "as is" and "as available" basis without warranties of any
+          kind, whether express or implied, including merchantability, fitness for a particular
+          purpose, accuracy, or uninterrupted availability.
+        </p>
+
+        <h2>7. Limitation of Liability</h2>
+        <p>
+          To the fullest extent permitted by applicable law, ToolsFlash and its operators shall not
+          be liable for any indirect, incidental, special, consequential, or punitive damages, or
+          any loss of data, revenue, or profits arising out of your use of or inability to use the
+          website.
+        </p>
+
+        <h2>8. Changes to Service &amp; Terms</h2>
+        <p>
+          We may add, modify, or retire utilities and update these Terms of Service at any time.
+          Continued use of ToolsFlash after updated terms are posted constitutes acceptance of the
+          revised terms.
+        </p>
+
+        <h2>9. Contact</h2>
+        <p>
+          Questions about these Terms of Service? Please reach out via our{' '}
+          <a href="/contact">Contact page</a> or email{' '}
+          <a href="mailto:privacy@toolsflash.org">privacy@toolsflash.org</a>.
         </p>
       </div>
     </article>

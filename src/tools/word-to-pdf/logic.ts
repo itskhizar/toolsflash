@@ -26,7 +26,7 @@ export async function convertDocxBufferToPdf(
   }
 
   const wordCount = rawText.split(/\s+/).filter(Boolean).length;
-  const pdf = textToPdfBytes(rawText, {
+  const pdf = await textToPdfBytes(rawText, {
     title,
     font: options.font,
     fontSize: options.fontSize,

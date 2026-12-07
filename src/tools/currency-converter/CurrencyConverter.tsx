@@ -141,8 +141,11 @@ export const CurrencyConverter: React.FC = () => {
 
         <div className="flex flex-col items-start gap-2 sm:items-end">
           <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-            {rateSource === 'live' ? `Live Rates (${updatedAt})` : 'Offline Reference Rates'}
+            {rateSource === 'live' ? `Mid-Market Rates (Updated ${updatedAt})` : 'Offline Reference Rates'}
           </span>
+          <p className="text-[11px] text-slate-500">
+            Informational mid-market rates may be delayed and exclude bank or card fees.
+          </p>
           <button
             type="button"
             disabled={loadingRates}

@@ -3,11 +3,13 @@ name: Build and Deploy ToolsFlash
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   build-and-test:
-    name: Test & Build Astro Site
+    name: Typecheck, Lint, Test & Build Astro Site
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -25,52 +27,80 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Lint
+        run: npm run lint
+
       - name: Run unit tests
         run: npm test
 
-      - name: Build production bundle (outside VPS)
+      - name: Build production bundle (frontend only — no production DB credentials)
         env:
           PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://toolsflash.org' }}
-          DIRECTUS_URL: ${{ vars.DIRECTUS_URL || 'https://admin.toolsflash.org' }}
+          PUBLIC_ADS_ENABLED: ${{ vars.PUBLIC_ADS_ENABLED || 'false' }}
           PUBLIC_ADSENSE_CLIENT: ${{ vars.PUBLIC_ADSENSE_CLIENT || '' }}
+          PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_ANALYTICS_TOKEN || '' }}
           PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID || '' }}
+          PUBLIC_GSC_VERIFICATION: ${{ vars.PUBLIC_GSC_VERIFICATION || '' }}
         run: npm run build
-        
-      - name: Inspect generated homepage files
+
+      - name: Verify build output & standalone runtime (without DB/CMS)
         run: |
-          echo "All generated index.html files:"
-          find dist -type f -name 'index.html' -print
+          set -euo pipefail
+          test -f dist/server/entry.mjs
+          test -f dist/client/about/index.html
+          test -f dist/client/tools/index.html
+          test -f dist/client/merge-pdf/index.html
+          test ! -f data/toolsflash.db
 
-          echo "All files directly inside dist:"
-          find dist -maxdepth 2 -type f | sort | head -100
+          HOST=127.0.0.1 PORT=4321 node ./dist/server/entry.mjs &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
 
-          echo "Dist directory structure:"
-          ls -lah dist/
-          ls -lah dist/client/ || true
-          ls -lah dist/server/ || true
-          
-      - name: Upload built artifact
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4321/api/health > /dev/null 2>&1; then
+              break
+            fi
+            sleep 0.5
+          done
+
+          curl -fsS -o /dev/null -w "GET / -> %{http_code}\n" http://127.0.0.1:4321/
+          curl -fsSL -o /dev/null -w "GET /about/ -> %{http_code}\n" http://127.0.0.1:4321/about/
+          curl -fsSL -o /dev/null -w "GET /tools/ -> %{http_code}\n" http://127.0.0.1:4321/tools/
+          curl -fsS -o /dev/null -w "GET /merge-pdf -> %{http_code}\n" http://127.0.0.1:4321/merge-pdf
+          curl -fsS -o /dev/null -w "GET /blog -> %{http_code}\n" http://127.0.0.1:4321/blog
+          curl -fsS -o /dev/null -w "GET /api/health -> %{http_code}\n" http://127.0.0.1:4321/api/health
+
+      - name: Upload built artifact (preserving hidden build files, excluding secrets)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: toolsflash-dist
+          include-hidden-files: true
           path: |
             dist/
             package.json
             package-lock.json
             ecosystem.config.cjs
+            !dist/**/.env*
           retention-days: 3
 
   deploy-vps:
-    name: Deploy to AlmaLinux VPS
+    name: Deploy Frontend to AlmaLinux VPS (/var/www/toolsflash)
     needs: build-and-test
     runs-on: ubuntu-latest
-    if: ${{ vars.ENABLE_VPS_DEPLOY == 'true' }}
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.ENABLE_VPS_DEPLOY == 'true' }}
     steps:
       - name: Download build artifact
         uses: actions/download-artifact@v4
         with:
           name: toolsflash-dist
           path: deploy_bundle
+
+      - name: Verify downloaded artifact safety
+        run: |
+          set -euo pipefail
+          test -f deploy_bundle/dist/server/entry.mjs
+          test ! -f deploy_bundle/.env
 
       - name: Configure SSH
         run: |
@@ -79,7 +109,7 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -p "${{ secrets.VPS_PORT || 22 }}" -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
 
-      - name: Sync build output to VPS
+      - name: Sync Astro frontend build to /var/www/toolsflash
         run: |
           rsync -az --delete \
             -e "ssh -p ${{ secrets.VPS_PORT || 22 }}" \
@@ -92,12 +122,15 @@ jobs:
             deploy_bundle/ecosystem.config.cjs \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/toolsflash/"
 
-      - name: Install production runtime deps & reload PM2
+      - name: Install production runtime deps & reload PM2 (toolsflash-web only)
         run: |
           ssh -p "${{ secrets.VPS_PORT || 22 }}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" << 'EOF'
-            set -e
+            set -euo pipefail
             cd /var/www/toolsflash
             npm ci --omit=dev
             pm2 startOrReload ecosystem.config.cjs --update-env
             pm2 save
+            sleep 2
+            curl -fsS http://127.0.0.1:4321/ > /dev/null
+            curl -fsS http://127.0.0.1:4321/api/health
           EOF

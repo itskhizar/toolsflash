@@ -1,5 +1,3 @@
-import { PDFDocument } from 'pdf-lib';
-
 export type PdfCompressionPreset = 'lossless' | 'balanced' | 'extreme';
 
 export interface CompressPdfResult {
@@ -15,6 +13,7 @@ export interface CompressPdfResult {
  * copies pages into a clean PDF with object streams enabled and strips bloated metadata.
  */
 export async function compressPdfLossless(inputBytes: Uint8Array): Promise<CompressPdfResult> {
+  const { PDFDocument } = await import('pdf-lib');
   const src = await PDFDocument.load(inputBytes, { ignoreEncryption: true });
   const out = await PDFDocument.create();
   const indices = src.getPageIndices();
@@ -65,6 +64,7 @@ export async function compressPdfInBrowser(
   const scale = preset === 'extreme' ? 1.15 : 1.5;
   const quality = preset === 'extreme' ? 0.55 : 0.75;
 
+  const { PDFDocument } = await import('pdf-lib');
   const outPdf = await PDFDocument.create();
   const totalPages = pdf.numPages;
 

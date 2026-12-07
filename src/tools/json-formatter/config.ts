@@ -5,19 +5,38 @@ export const jsonFormatterConfig: ToolConfig = {
   name: 'JSON Formatter',
   category: 'developer',
   badge: 'Dev',
-  seoTitle: 'JSON Formatter & Validator Free — Beautify & Minify | ToolsFlash',
+  privacyBadge: 'Processed in your browser - no uploads',
+  seoTitle: 'JSON Formatter & Validator Free - Beautify | ToolsFlash',
   seoDescription:
     'Format, beautify, minify, validate, and sort JSON keys right inside your browser with zero server uploads. Instant syntax error diagnostics.',
   h1: 'JSON Formatter, Validator & Minifier',
   intro:
-    'Beautify messy API payloads, validate JSON syntax with clear error messages, sort object keys alphabetically, or minify JSON for production—100% client-side so API keys and configs never leave your machine.',
+    'JSON Formatter validates, pretty-prints, minifies, and alphabetically sorts JSON payloads locally, in your browser.',
   shortDescription: 'Beautify, minify, validate, and sort JSON locally in your browser.',
   icon: 'json',
   howTo: [
-    'Paste your JSON string into the input box or click "Load Sample" to test.',
+    'Paste your JSON payload into the input editor or click "Load Sample" to try an example.',
     'Choose 2-space or 4-space indentation, then click "Format / Beautify", "Minify", or "Sort Keys".',
-    'If syntax is invalid, inspect the exact error diagnostic banner immediately.',
-    'Copy the formatted JSON in one click or download it as a clean .json file.',
+    'If the JSON is invalid, read the highlighted syntax error diagnostic banner to locate the issue.',
+    'Copy the cleaned JSON in one click or download it as a .json file.',
+  ],
+  whyUse: [
+    'Keeps private API responses, JWT claims, webhook payloads, and config files strictly inside your browser tab.',
+    'Recursively sorts object keys alphabetically so comparing two JSON payloads in Git diffs is effortless.',
+    'Switches between readable 2- or 4-space formatting and compact single-line minification in one click.',
+    'Displays live key count, nesting depth, and exact byte size for valid JSON payloads.',
+  ],
+  tips: [
+    'Use "Sort Keys" before pasting two API responses into a diff tool so key ordering noise disappears.',
+    'Use "Minify" when packing JSON into HTTP headers, environment variables, or compact database fields.',
+    'If validation fails, check for common strict-JSON mistakes: trailing commas, single quotes instead of double quotes, or JavaScript comments.',
+  ],
+  privacyNote:
+    'JSON Formatter parses and formats payloads exclusively in your browser using native JavaScript JSON APIs. No keys, tokens, or payloads are ever sent over the network.',
+  limitations: [
+    'Enforces strict RFC 8259 JSON syntax—JSON5 features like comments, unquoted keys, or trailing commas are flagged as errors.',
+    'Very large JSON files (over 10 MB) may slow down browser textareas; use a local CLI tool like jq for multi-hundred-megabyte dumps.',
+    'JavaScript numbers lose precision on integers larger than 2^53 − 1 (Number.MAX_SAFE_INTEGER), so keep 64-bit IDs quoted as strings.',
   ],
   faq: [
     {
@@ -26,7 +45,7 @@ export const jsonFormatterConfig: ToolConfig = {
     },
     {
       q: 'Can I sort JSON object keys alphabetically?',
-      a: 'Yes! Click "Sort Keys" to recursively sort every object’s keys alphabetically—making diffs between two JSON files much easier to read.',
+      a: 'Yes. Click "Sort Keys" to recursively sort every object’s keys alphabetically, making diffs between two JSON files much easier to read.',
     },
     {
       q: 'What does Minify JSON do?',
@@ -39,18 +58,4 @@ export const jsonFormatterConfig: ToolConfig = {
   ],
   related: ['base64-encoder-decoder', 'password-generator', 'text-case-converter'],
   keywords: ['json formatter', 'json validator', 'json beautifier', 'minify json online'],
-  sections: [
-    {
-      heading: 'Debug API Payloads Safely Without Leaking Secrets',
-      body: 'Software developers constantly inspect REST API responses, GraphQL payloads, package manifests, and database dumps. Pasting proprietary JSON into server-backed formatter websites risks exposing tokens or customer records. ToolsFlash runs 100% locally inside your browser tab.',
-    },
-    {
-      heading: 'Format, Minify, Validate, and Recursively Sort Keys',
-      body: 'Switch seamlessly between readable 2-space or 4-space pretty-printing, compact single-line minification, and deterministic alphabetical key sorting for clean Git diffs.',
-    },
-    {
-      heading: 'Instant Structural Diagnostics',
-      body: 'See valid status, total key count, maximum nesting depth, and exact byte size immediately, or get clear native parser diagnostics whenever a trailing comma or unquoted key breaks your JSON.',
-    },
-  ],
 };

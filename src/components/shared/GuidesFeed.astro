@@ -1,0 +1,441 @@
+---
+import { BLOG_FEED_PAGE_SIZE, buildCoverSrcSet, type BlogPost } from '@/lib/directus';
+
+export interface Props {
+  posts: BlogPost[];
+  currentPage: number;
+  totalPages: number;
+  firstImageIsLcp?: boolean;
+  feedId?: string;
+  headingLevel?: 'h2' | 'h3';
+  showBlogFallbackWhenSinglePage?: boolean;
+}
+
+const {
+  posts,
+  currentPage,
+  totalPages,
+  firstImageIsLcp = false,
+  feedId = 'blog-feed',
+  headingLevel = 'h3',
+  showBlogFallbackWhenSinglePage = false,
+} = Astro.props;
+
+const hasMore = currentPage < totalPages;
+const nextPage = currentPage + 1;
+const prevHref = currentPage === 2 ? '/blog' : `/blog/page/${currentPage - 1}`;
+
+// Build page list for sequential crawlable pagination footer
+const pageNumbers: number[] = [];
+if (totalPages <= 9) {
+  for (let p = 1; p <= totalPages; p++) pageNumbers.push(p);
+} else {
+  const set = new Set<number>([1, totalPages]);
+  for (let p = Math.max(1, currentPage - 2); p <= Math.min(totalPages, currentPage + 2); p++) {
+    set.add(p);
+  }
+  pageNumbers.push(...Array.from(set).sort((a, b) => a - b));
+}
+
+function pageHref(p: number): string {
+  return p === 1 ? '/blog' : `/blog/page/${p}`;
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+---
+
+<div id={feedId} data-blog-feed>
+  <div
+    data-blog-grid
+    class="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+  >
+    {
+      posts.map((post, idx) => {
+        const srcSet = buildCoverSrcSet(post.cover_image_url);
+        const isLcp = firstImageIsLcp && idx === 0;
+        return (
+          <article class="tf-card group flex flex-col overflow-hidden">
+            {post.cover_image_url && (
+              <a href={`/blog/${post.slug}`} class="block overflow-hidden bg-slate-100">
+                <img
+                  src={post.cover_image_url}
+                  srcset={srcSet}
+                  sizes={srcSet ? '(max-width: 768px) 100vw, 400px' : undefined}
+                  alt={post.cover_alt || post.title}
+                  width="1200"
+                  height="675"
+                  loading={isLcp ? 'eager' : 'lazy'}
+                  fetchpriority={isLcp ? 'high' : undefined}
+                  decoding="async"
+                  class="aspect-video w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                />
+              </a>
+            )}
+            <div class="flex flex-1 flex-col p-5">
+              <div class="mb-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                {post.category && (
+                  <a
+                    href={`/blog/category/${post.category.slug}`}
+                    class="rounded-full bg-primary-container px-2.5 py-0.5 font-semibold text-on-primary-container hover:opacity-90"
+                  >
+                    {post.category.name}
+                  </a>
+                )}
+                <span>{post.reading_time_minutes} min read</span>
+                <span aria-hidden="true">&bull;</span>
+                <time datetime={post.publish_date}>{formatDate(post.publish_date)}</time>
+              </div>
+
+              {headingLevel === 'h2' ? (
+                <h2 class="text-lg font-bold leading-snug text-slate-900 group-hover:text-primary">
+                  <a href={`/blog/${post.slug}`}>{post.title}</a>
+                </h2>
+              ) : (
+                <h3 class="text-base font-bold leading-snug text-slate-900 group-hover:text-primary">
+                  <a href={`/blog/${post.slug}`}>{post.title}</a>
+                </h3>
+              )}
+
+              <p class="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-slate-600">
+                {post.excerpt}
+              </p>
+
+              <div class="mt-4 flex items-center justify-between border-t border-outline-variant pt-3 text-xs">
+                <a
+                  href={`/blog/${post.slug}`}
+                  class="font-semibold text-primary hover:underline"
+                >
+                  Read post &rarr;
+                </a>
+              </div>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-feed-status></p>
+
+  <!-- Crawl-safe "Keep reading" control: real <a href="/blog/page/N"> enhanced with History API -->
+  {
+    hasMore ? (
+      <div class="mt-9 flex flex-col items-center gap-5">
+        <a
+          href={`/blog/page/${nextPage}`}
+          data-keep-reading
+          data-next-page={String(nextPage)}
+          data-total-pages={String(totalPages)}
+          data-page-size={String(BLOG_FEED_PAGE_SIZE)}
+          data-heading-level={headingLevel}
+          class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-primary px-7 py-2.5 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-90"
+        >
+          <span>Keep reading</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+
+        <nav
+          class="flex flex-wrap items-center justify-center gap-2"
+          aria-label="Blog pagination"
+          data-feed-pagination
+        >
+          {currentPage > 1 && (
+            <a
+              href={prevHref}
+              rel="prev"
+              class="inline-flex min-h-[40px] items-center rounded-lg border border-outline-variant bg-surface px-3.5 py-2 text-sm font-semibold text-slate-700 hover:border-primary hover:text-primary"
+            >
+              &larr; Previous
+            </a>
+          )}
+
+          {pageNumbers.map((p, i) => {
+            const prevNum = pageNumbers[i - 1];
+            const showEllipsis = prevNum !== undefined && p - prevNum > 1;
+            const isActive = p === currentPage;
+            return (
+              <>
+                {showEllipsis && (
+                  <span class="px-1 text-sm text-slate-400" aria-hidden="true">
+                    &hellip;
+                  </span>
+                )}
+                <a
+                  href={pageHref(p)}
+                  data-page-link={String(p)}
+                  aria-current={isActive ? 'page' : undefined}
+                  class:list={[
+                    'inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
+                    isActive
+                      ? 'bg-primary text-white'
+                      : 'border border-outline-variant bg-surface text-slate-700 hover:border-primary hover:text-primary',
+                  ]}
+                >
+                  {p}
+                </a>
+              </>
+            );
+          })}
+
+          <a
+            href={`/blog/page/${nextPage}`}
+            rel="next"
+            class="inline-flex min-h-[40px] items-center rounded-lg border border-outline-variant bg-surface px-3.5 py-2 text-sm font-semibold text-slate-700 hover:border-primary hover:text-primary"
+          >
+            Next &rarr;
+          </a>
+        </nav>
+      </div>
+    ) : totalPages > 1 ? (
+      <nav
+        class="mt-9 flex flex-wrap items-center justify-center gap-2"
+        aria-label="Blog pagination"
+      >
+        <a
+          href={prevHref}
+          rel="prev"
+          class="inline-flex min-h-[40px] items-center rounded-lg border border-outline-variant bg-surface px-3.5 py-2 text-sm font-semibold text-slate-700 hover:border-primary hover:text-primary"
+        >
+          &larr; Previous
+        </a>
+        {pageNumbers.map((p, i) => {
+          const prevNum = pageNumbers[i - 1];
+          const showEllipsis = prevNum !== undefined && p - prevNum > 1;
+          const isActive = p === currentPage;
+          return (
+            <>
+              {showEllipsis && (
+                <span class="px-1 text-sm text-slate-400" aria-hidden="true">
+                  &hellip;
+                </span>
+              )}
+              <a
+                href={pageHref(p)}
+                data-page-link={String(p)}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
+                  isActive
+                    ? 'bg-primary text-white'
+                    : 'border border-outline-variant bg-surface text-slate-700 hover:border-primary hover:text-primary',
+                ]}
+              >
+                {p}
+              </a>
+            </>
+          );
+        })}
+      </nav>
+    ) : showBlogFallbackWhenSinglePage ? (
+      <div class="mt-8 flex justify-center">
+        <a
+          href="/blog"
+          class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface px-6 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:border-primary hover:text-primary"
+        >
+          <span>Keep reading in the Blog</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    ) : null
+  }
+</div>
+
+<script is:inline>
+  (() => {
+    const feeds = document.querySelectorAll('[data-blog-feed]');
+    if (!feeds.length) return;
+
+    const esc = (str) =>
+      String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const formatDate = (iso) => {
+      try {
+        return new Date(iso).toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
+      } catch {
+        return '';
+      }
+    };
+
+    const buildSrcSet = (coverUrl) => {
+      if (!coverUrl) return '';
+      if (/^\/images\/blog\/[^/]+\.webp$/i.test(coverUrl) && !/-(4x3|1x1|\d+w)\.webp$/i.test(coverUrl)) {
+        const base = coverUrl.replace(/\.webp$/i, '');
+        return `${base}-480w.webp 480w, ${base}-800w.webp 800w, ${base}-1200w.webp 1200w`;
+      }
+      return '';
+    };
+
+    const buildCardHtml = (post, headingTag) => {
+      const slug = esc(post.slug);
+      const title = esc(post.title);
+      const excerpt = esc(post.excerpt);
+      const alt = esc(post.cover_alt || post.title);
+      const readMin = Number(post.reading_time_minutes) || 1;
+      const dateIso = esc(post.publish_date || '');
+      const dateStr = esc(formatDate(post.publish_date));
+      const cover = post.cover_image_url ? esc(post.cover_image_url) : '';
+      const srcset = buildSrcSet(post.cover_image_url);
+      const titleClass =
+        headingTag === 'h2'
+          ? 'text-lg font-bold leading-snug text-slate-900 group-hover:text-primary'
+          : 'text-base font-bold leading-snug text-slate-900 group-hover:text-primary';
+
+      const imgBlock = cover
+        ? `<a href="/blog/${slug}" class="block overflow-hidden bg-slate-100">
+            <img
+              src="${cover}"
+              ${srcset ? `srcset="${esc(srcset)}" sizes="(max-width: 768px) 100vw, 400px"` : ''}
+              alt="${alt}"
+              width="1200"
+              height="675"
+              loading="lazy"
+              decoding="async"
+              class="aspect-video w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+            />
+          </a>`
+        : '';
+
+      const catBlock = post.category
+        ? `<a
+            href="/blog/category/${esc(post.category.slug)}"
+            class="rounded-full bg-primary-container px-2.5 py-0.5 font-semibold text-on-primary-container hover:opacity-90"
+          >${esc(post.category.name)}</a>`
+        : '';
+
+      return `<article class="tf-card group flex flex-col overflow-hidden">
+        ${imgBlock}
+        <div class="flex flex-1 flex-col p-5">
+          <div class="mb-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            ${catBlock}
+            <span>${readMin} min read</span>
+            <span aria-hidden="true">&bull;</span>
+            <time datetime="${dateIso}">${dateStr}</time>
+          </div>
+          <${headingTag} class="${titleClass}">
+            <a href="/blog/${slug}">${title}</a>
+          </${headingTag}>
+          <p class="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-slate-600">${excerpt}</p>
+          <div class="mt-4 flex items-center justify-between border-t border-outline-variant pt-3 text-xs">
+            <a href="/blog/${slug}" class="font-semibold text-primary hover:underline">Read post &rarr;</a>
+          </div>
+        </div>
+      </article>`;
+    };
+
+    feeds.forEach((feed) => {
+      if (feed.dataset.feedInit === '1') return;
+      feed.dataset.feedInit = '1';
+
+      const grid = feed.querySelector('[data-blog-grid]');
+      const trigger = feed.querySelector('[data-keep-reading]');
+      const status = feed.querySelector('[data-feed-status]');
+      const pagination = feed.querySelector('[data-feed-pagination]');
+      if (!grid || !trigger) return;
+
+      let loading = false;
+
+      trigger.addEventListener('click', async (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        if (loading) return;
+
+        const nextPage = Number(trigger.getAttribute('data-next-page') || '2');
+        const totalPages = Number(trigger.getAttribute('data-total-pages') || String(nextPage));
+        const pageSize = Number(trigger.getAttribute('data-page-size') || '9');
+        const headingTag = trigger.getAttribute('data-heading-level') === 'h2' ? 'h2' : 'h3';
+        const targetHref = trigger.getAttribute('href') || `/blog/page/${nextPage}`;
+
+        loading = true;
+        trigger.setAttribute('aria-busy', 'true');
+        trigger.classList.add('opacity-75', 'pointer-events-none');
+        const originalHtml = trigger.innerHTML;
+        trigger.innerHTML = '<span>Loading more blog posts...</span>';
+
+        try {
+          const res = await fetch(
+            `/api/blog/posts?page=${encodeURIComponent(String(nextPage))}&pageSize=${encodeURIComponent(String(pageSize))}`,
+            { headers: { Accept: 'application/json' } }
+          );
+          if (!res.ok) throw new Error('Failed to load page');
+          const data = await res.json();
+          const newPosts = Array.isArray(data.posts) ? data.posts : [];
+
+          if (!newPosts.length) {
+            trigger.remove();
+            return;
+          }
+
+          const html = newPosts.map((p) => buildCardHtml(p, headingTag)).join('');
+          grid.insertAdjacentHTML('beforeend', html);
+
+          // Update URL cleanly to match the deterministic paginated route
+          if (window.history && typeof window.history.pushState === 'function') {
+            window.history.pushState({ toolsflashFeedPage: nextPage }, '', targetHref);
+          }
+
+          // Update active marker and next link in crawlable pagination footer
+          if (pagination) {
+            pagination.querySelectorAll('[data-page-link]').forEach((a) => {
+              const pNum = Number(a.getAttribute('data-page-link'));
+              const active = pNum === nextPage;
+              if (active) a.setAttribute('aria-current', 'page');
+              else a.removeAttribute('aria-current');
+              a.classList.toggle('bg-primary', active);
+              a.classList.toggle('text-white', active);
+              a.classList.toggle('border', !active);
+              a.classList.toggle('border-outline-variant', !active);
+              a.classList.toggle('bg-surface', !active);
+              a.classList.toggle('text-slate-700', !active);
+            });
+            const nextNavLink = pagination.querySelector('a[rel="next"]');
+            const effTotalForNav = Number(data.totalPages) || totalPages;
+            if (nextNavLink) {
+              if (nextPage + 1 <= effTotalForNav) {
+                nextNavLink.setAttribute('href', `/blog/page/${nextPage + 1}`);
+              } else {
+                nextNavLink.remove();
+              }
+            }
+          }
+
+          if (status) {
+            status.textContent = `Loaded ${newPosts.length} more blog posts from page ${nextPage}.`;
+          }
+
+          const effectiveTotal = Number(data.totalPages) || totalPages;
+          const followingPage = nextPage + 1;
+          if (followingPage <= effectiveTotal) {
+            trigger.setAttribute('data-next-page', String(followingPage));
+            trigger.setAttribute('data-total-pages', String(effectiveTotal));
+            trigger.setAttribute('href', `/blog/page/${followingPage}`);
+            trigger.innerHTML = originalHtml;
+            trigger.classList.remove('opacity-75', 'pointer-events-none');
+            trigger.removeAttribute('aria-busy');
+          } else {
+            trigger.outerHTML =
+              '<a href="/blog" class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-outline-variant bg-surface px-6 py-2.5 text-sm font-semibold text-slate-700 hover:border-primary hover:text-primary">Browse all blog posts &rarr;</a>';
+          }
+        } catch {
+          // Graceful fallback to full server-rendered page navigation
+          window.location.href = targetHref;
+        } finally {
+          loading = false;
+        }
+      });
+    });
+  })();
+</script>

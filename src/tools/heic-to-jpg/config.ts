@@ -5,52 +5,57 @@ export const heicToJpgConfig: ToolConfig = {
   name: 'HEIC to JPG',
   category: 'image',
   badge: 'iPhone',
-  seoTitle: 'HEIC to JPG Converter Free — Convert iPhone Photos | ToolsFlash',
+  privacyBadge: 'Processed in your browser - no uploads',
+  seoTitle: 'HEIC to JPG Converter Free - iPhone Photos | ToolsFlash',
   seoDescription:
     'Convert Apple iPhone HEIC and HEIF photos to universal JPG or PNG directly in your browser. Batch convert with zero cloud uploads.',
   h1: 'Convert HEIC to JPG Online Free',
   intro:
-    'Convert Apple iPhone and iPad .heic / .heif photos into universal JPG or PNG files directly inside your browser. Zero uploads, zero apps to install, works on Windows, Mac, and Android.',
-  shortDescription: 'Convert Apple iPhone .heic / .heif photos to JPG or PNG locally.',
+    'HEIC to JPG converts Apple iPhone and iPad .heic or .heif photos into universal JPG or PNG files, right in your browser.',
+  shortDescription: 'Convert Apple iPhone .heic and .heif photos to JPG or PNG locally.',
   icon: 'heic',
   howTo: [
-    'Drag and drop one or more .heic or .heif photos from your iPhone or computer.',
-    'Choose JPG (recommended for email and web) or PNG output and set your JPEG quality.',
-    'Click "Convert HEIC" to decode and convert each photo right inside your browser.',
-    'Download converted images individually or all together as a ZIP archive.',
+    'Drag and drop one or more .heic or .heif photos from your iPhone, iPad, or computer.',
+    'Choose JPG (ideal for email and web forms) or PNG output and set your desired JPEG quality.',
+    'Click "Convert HEIC" to decode and convert each photo locally inside your browser.',
+    'Download converted photos individually or save the entire batch in one ZIP archive.',
+  ],
+  whyUse: [
+    'Fixes "unsupported file format" errors when opening iPhone photos on Windows PCs, Android devices, or web upload forms.',
+    'Requires no paid Windows Store HEVC extensions, desktop apps, or cloud accounts.',
+    'Supports multi-photo batch conversion with live previews and one-click ZIP download.',
+    'Keeps personal family pictures and ID photos strictly inside your browser memory.',
+  ],
+  tips: [
+    'Keep JPEG quality between 90% and 95% to preserve crisp detail and accurate colors from modern iPhone cameras.',
+    'Pick JPG for everyday sharing and upload portals; pick PNG only if you plan to edit the photo further without JPEG re-compression.',
+    'If converted JPGs are still too large for email or a portal limit, pass them through Compress Image next.',
+  ],
+  privacyNote:
+    'HEIC to JPG decodes HEIF/HEIC image containers locally in your browser using heic2any. Your personal iPhone photos are never uploaded to ToolsFlash servers.',
+  limitations: [
+    'Decoding HEVC inside JavaScript is CPU-intensive, so large 12 MP to 48 MP ProRAW or multi-photo batches take a few seconds per photo.',
+    'Apple Live Photo video clips embedded alongside a HEIC file are not exported; only the still image frame is converted.',
+    'Keeping batches to 10 to 20 photos at a time helps prevent memory spikes on older phones or laptops.',
   ],
   faq: [
     {
       q: 'Why can’t Windows or older websites open iPhone .HEIC photos?',
-      a: 'Apple saves iPhone photos in HEIC (High Efficiency Image Container) by default to save storage space. Converting them to JPG makes them open effortlessly on Windows PCs, Android devices, and every upload form.',
+      a: 'Apple saves photos in HEIC (High Efficiency Image Container) by default to save phone storage. Converting them to JPG ensures compatibility with Windows, Android, and upload forms.',
     },
     {
       q: 'Are my personal iPhone photos uploaded to a server?',
-      a: 'Never. HEIC decoding runs 100% inside your own browser tab using heic2any. Your private family photos never leave your device.',
+      a: 'No. HEIC decoding runs completely inside your browser tab using client-side JavaScript, so private photos never leave your device.',
     },
     {
       q: 'Can I convert multiple HEIC photos at once?',
-      a: 'Yes! Drop multiple .heic files in one batch and download them individually or in a single ZIP file.',
+      a: 'Yes. Drop multiple .heic files together and download each converted image individually or bundled inside one ZIP file.',
     },
     {
       q: 'Does converting HEIC to JPG lose photo quality?',
-      a: 'Setting JPEG quality to 90%–95% keeps sharp details and accurate colors while staying compatible everywhere.',
+      a: 'Exporting at 90% to 95% JPEG quality preserves sharp detail and color fidelity while giving you a universally readable file.',
     },
   ],
-  related: ['image-converter', 'compress-image', 'jpg-to-pdf'],
+  related: ['image-converter', 'compress-image', 'resize-image', 'jpg-to-pdf'],
   keywords: ['heic to jpg', 'convert iphone photo to jpg', 'heif to jpeg', 'heic converter free'],
-  sections: [
-    {
-      heading: 'Open iPhone Photos Everywhere Without Installing Paid Codecs',
-      body: 'Transferring photos from an iPhone to a Windows laptop or uploading them to job, banking, or real-estate portals often triggers an "unsupported file format" error for .HEIC files. ToolsFlash converts your HEIC and HEIF photos straight to crisp JPG or PNG inside your browser—no Windows Store codecs or desktop software required.',
-    },
-    {
-      heading: 'Zero-Upload Privacy for Personal Photos',
-      body: 'Family portraits, ID cards, and travel photos belong strictly on your device. ToolsFlash decodes the HEVC/HEIC container locally in browser memory with zero network transfers.',
-    },
-    {
-      heading: 'Batch Convert & Download as ZIP',
-      body: 'Drop a handful of vacation shots or scanned receipts at once, preview each converted photo immediately, and save them individually or bundled in a clean ZIP archive.',
-    },
-  ],
 };

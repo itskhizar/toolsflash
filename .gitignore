@@ -5,10 +5,20 @@ node_modules/
 dist/
 .astro/
 
-# Environment variables
+# Environment variables (keep *.example templates tracked)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!directus/.env.example
+!deploy/directus/.env.example
+
+# Secrets, SSH keys, and database data dumps
+*.dump
+*.sql.bak
+*.pem
+*.key
+id_rsa*
+id_ed25519*
 
 # Logs
 npm-debug.log*
@@ -29,3 +39,4 @@ directus/uploads/
 pgdata/
 data/
 uploads/
+.tmp/

@@ -7,8 +7,8 @@ import { downloadBlob, formatBytes, sanitizeFilename } from '@/lib/download';
 import { calculateProportionalDimension, resizeImageInBrowser } from './logic';
 
 const PRESETS = [
-  { label: 'Instagram (1080×1080)', w: 1080, h: 1080 },
-  { label: 'YouTube Thumb (1280×720)', w: 1280, h: 720 },
+  { label: 'Square Post (1080×1080)', w: 1080, h: 1080 },
+  { label: 'HD Thumbnail (1280×720)', w: 1280, h: 720 },
   { label: 'Blog / OG (1200×630)', w: 1200, h: 630 },
   { label: 'Full HD (1920×1080)', w: 1920, h: 1080 },
 ];

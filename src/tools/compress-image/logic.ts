@@ -1,5 +1,3 @@
-import imageCompression from 'browser-image-compression';
-
 export type OutputImageFormat = 'original' | 'image/jpeg' | 'image/webp' | 'image/png';
 
 export interface CompressImageOptions {
@@ -56,6 +54,7 @@ export async function compressImageFile(
 
   const targetType = options.outputFormat === 'original' ? file.type : options.outputFormat;
 
+  const { default: imageCompression } = await import('browser-image-compression');
   const compressed = await imageCompression(file, {
     maxSizeMB: Math.max(0.05, options.maxSizeMB),
     maxWidthOrHeight: Math.max(100, options.maxWidthOrHeight),

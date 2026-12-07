@@ -10,17 +10,19 @@ export const GET: APIRoute = async (context) => {
   const site = context.site?.toString() || getSiteUrl();
 
   const response = await rss({
-    title: `${SITE_NAME} Blog & Guides`,
+    title: `${SITE_NAME} Blog`,
     description:
-      'Practical guides on PDFs, image optimization, QR codes, and privacy-first browser utilities.',
+      'Practical articles on PDFs, image optimization, permanent QR codes, calculators, and privacy-first browser utilities.',
     site,
-    items: posts.map((post) => ({
-      title: post.title,
-      pubDate: new Date(post.publish_date),
-      description: post.excerpt,
-      link: `/blog/${post.slug}`,
-      categories: post.category ? [post.category.name] : [],
-    })),
+    items: posts
+      .filter((post) => !post.noindex)
+      .map((post) => ({
+        title: post.title,
+        pubDate: new Date(post.publish_date),
+        description: post.excerpt,
+        link: `/blog/${post.slug}`,
+        categories: post.category ? [post.category.name] : [],
+      })),
     customData: '<language>en-us</language>',
   });
 

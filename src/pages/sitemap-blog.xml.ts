@@ -1,0 +1,116 @@
+import type { APIRoute } from 'astro';
+import {
+  BLOG_FEED_PAGE_SIZE,
+  getAllPublishedPosts,
+  getBlogAuthors,
+  getBlogCategories,
+} from '@/lib/directus';
+import { getSiteUrl, resolveAbsoluteUrl } from '@/lib/seo';
+
+export const prerender = false;
+
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+export const GET: APIRoute = async () => {
+  const site = getSiteUrl();
+  const [allPosts, categories, authors] = await Promise.all([
+    getAllPublishedPosts(),
+    getBlogCategories(),
+    getBlogAuthors(),
+  ]);
+
+  const indexablePosts = allPosts.filter((p) => !p.noindex);
+  const now = new Date().toISOString();
+  const entries: string[] = [];
+
+  // Hide /blog from sitemap until published posts exist
+  if (indexablePosts.length === 0) {
+    const emptyXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+</urlset>
+`;
+    return new Response(emptyXml, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600',
+      },
+    });
+  }
+
+  // Blog index
+  entries.push(`  <url>
+    <loc>${escapeXml(`${site}/blog`)}</loc>
+    <lastmod>${indexablePosts[0]?.updated_at || indexablePosts[0]?.publish_date || now}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>`);
+
+  // Blog pagination pages (matches BLOG_FEED_PAGE_SIZE = 9)
+  const totalPages = Math.max(1, Math.ceil(indexablePosts.length / BLOG_FEED_PAGE_SIZE));
+  for (let p = 2; p <= totalPages; p++) {
+    const firstOnPage = indexablePosts[(p - 1) * BLOG_FEED_PAGE_SIZE];
+    entries.push(`  <url>
+    <loc>${escapeXml(`${site}/blog/page/${p}`)}</loc>
+    <lastmod>${firstOnPage?.updated_at || firstOnPage?.publish_date || now}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>`);
+  }
+
+  // Published blog posts with image extension
+  for (const post of indexablePosts) {
+    const imgXml = post.cover_image_url
+      ? `\n    <image:image>\n      <image:loc>${escapeXml(resolveAbsoluteUrl(post.cover_image_url))}</image:loc>\n      <image:title>${escapeXml(post.title)}</image:title>\n      <image:caption>${escapeXml(post.cover_alt || post.excerpt || post.title)}</image:caption>\n    </image:image>`
+      : '';
+    entries.push(`  <url>
+    <loc>${escapeXml(`${site}/blog/${post.slug}`)}</loc>
+    <lastmod>${post.updated_at || post.publish_date}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>${imgXml}
+  </url>`);
+  }
+
+  // Blog categories
+  for (const cat of categories) {
+    entries.push(`  <url>
+    <loc>${escapeXml(`${site}/blog/category/${cat.slug}`)}</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>`);
+  }
+
+  // Blog authors
+  for (const author of authors) {
+    entries.push(`  <url>
+    <loc>${escapeXml(`${site}/blog/author/${author.slug}`)}</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>`);
+  }
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${entries.join('\n')}
+</urlset>
+`;
+
+  return new Response(xml, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+    },
+  });
+};

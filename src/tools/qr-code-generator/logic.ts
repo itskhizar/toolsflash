@@ -1,5 +1,3 @@
-import QRCode from 'qrcode';
-
 export type QrErrorCorrectionLevel = 'L' | 'M' | 'Q' | 'H';
 
 export interface QrGenerateOptions {
@@ -56,6 +54,7 @@ export async function generateQrPngDataUrl(options: QrGenerateOptions): Promise<
     throw new Error('Please enter text, a URL, or details to encode into a QR code.');
   }
 
+  const { default: QRCode } = await import('qrcode');
   return QRCode.toDataURL(content, {
     width: Math.min(2048, Math.max(128, options.size)),
     margin: Math.min(10, Math.max(0, options.margin)),
@@ -76,6 +75,7 @@ export async function generateQrSvgString(options: QrGenerateOptions): Promise<s
     throw new Error('Please enter text, a URL, or details to encode into a QR code.');
   }
 
+  const { default: QRCode } = await import('qrcode');
   return QRCode.toString(content, {
     type: 'svg',
     width: Math.min(2048, Math.max(128, options.size)),

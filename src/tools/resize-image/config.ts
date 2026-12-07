@@ -4,52 +4,57 @@ export const resizeImageConfig: ToolConfig = {
   slug: 'resize-image',
   name: 'Resize Image',
   category: 'image',
-  seoTitle: 'Resize Image Online Free — Exact Pixels & Presets | ToolsFlash',
+  privacyBadge: 'Processed in your browser - no uploads',
+  seoTitle: 'Resize Image Free - Exact Pixels & Presets | ToolsFlash',
   seoDescription:
     'Resize JPG, PNG, and WebP photos by pixels, percentage, or social media presets right in your browser. Lock aspect ratio with zero uploads.',
   h1: 'Resize Image Online Free',
   intro:
-    'Resize any JPG, PNG, or WebP picture to exact pixel dimensions, a percentage scale, or ready-made social media presets (Instagram, YouTube Thumbnail, LinkedIn, Open Graph)—100% locally in your browser.',
+    'Resize Image scales JPG, PNG, and WebP photos to exact pixel dimensions, percentages, or social media presets in your browser.',
   shortDescription: 'Resize photos by exact pixels, percentage, or social presets.',
   icon: 'image-resize',
   howTo: [
     'Upload or drop a JPG, PNG, or WebP image into the browser workspace.',
-    'Enter custom Width and Height in pixels, pick a percentage (50%, 75%), or click a one-tap social media preset.',
-    'Keep "Lock Aspect Ratio" enabled to prevent stretching or distortion.',
-    'Click "Resize Image" and download your crisp resized file instantly.',
+    'Enter custom Width and Height in pixels, select a percentage scale, or tap a social media preset.',
+    'Keep "Lock Aspect Ratio" enabled so the image scales proportionally without stretching.',
+    'Click "Resize Image" to render locally and download your resized file immediately.',
+  ],
+  whyUse: [
+    'Matches exact pixel requirements for websites, job portals, video thumbnails, square social posts, and Open Graph covers.',
+    'Uses high-quality browser canvas resampling to keep text, portraits, and product edges smooth.',
+    'Reduces bloated camera dimensions immediately, often cutting file size by over 70% before extra compression.',
+    'Runs privately on your device with no account required and zero watermarks.',
+  ],
+  tips: [
+    'Keep "Lock Aspect Ratio" turned on whenever scaling photos so faces and products never look stretched.',
+    'Downscaling a 4000 px phone photo to 1200 px or 1600 px before uploading to a blog drastically improves mobile load speed.',
+    'Export as WebP for websites, JPG for email attachments, or PNG if your graphic relies on transparency.',
+  ],
+  privacyNote:
+    'Resize Image performs all pixel resampling inside your browser HTML5 Canvas. Your personal portraits, ID photos, and design assets are never sent to any server.',
+  limitations: [
+    'Upscaling a small image far beyond its original pixel dimensions cannot invent missing detail and will appear softer.',
+    'Accepts browser-supported raster formats (JPG, PNG, WebP); convert Apple .heic photos first with HEIC to JPG.',
+    'Extreme output canvas dimensions above 8000 × 8000 pixels may exceed browser canvas memory limits on mobile devices.',
   ],
   faq: [
     {
       q: 'Does resizing an image reduce its file size too?',
-      a: 'Yes! Lowering a 4000 × 3000 smartphone photo down to 1200 × 900 pixels drastically cuts pixel count and often reduces file size by 75% or more.',
+      a: 'Yes. Scaling a 4000 × 3000 smartphone photo down to 1200 × 900 removes more than 90% of the total pixels, dramatically reducing file size even at high quality.',
     },
     {
       q: 'How do I avoid stretching or distorting my photo?',
-      a: 'Leave "Lock aspect ratio" checked. Whenever you change the width, ToolsFlash automatically computes the exact proportional height.',
+      a: 'Leave "Lock aspect ratio" checked. Whenever you edit the width or height, ToolsFlash calculates the matching proportional dimension automatically.',
     },
     {
       q: 'Are my pictures uploaded to a server?',
-      a: 'Never. All resizing uses your browser’s high-quality HTML5 Canvas smoothing locally on your own device.',
+      a: 'No. Every resize runs locally inside your browser using HTML5 Canvas with zero file uploads.',
     },
     {
-      q: 'What presets are included?',
-      a: 'Quick one-click presets include Instagram Square (1080×1080), YouTube Thumbnail (1280×720), Full HD (1920×1080), and Open Graph / Blog Cover (1200×630).',
+      q: 'What one-click presets are included?',
+      a: 'Built-in presets include Square Post (1080×1080), HD Video Thumbnail (1280×720), Full HD (1920×1080), and Open Graph / Blog Cover (1200×630).',
     },
   ],
-  related: ['compress-image', 'image-converter', 'background-remover'],
+  related: ['compress-image', 'image-converter', 'background-remover', 'heic-to-jpg'],
   keywords: ['resize image', 'image resizer', 'change image dimensions', 'resize photo to pixels'],
-  sections: [
-    {
-      heading: 'Hit Exact Pixel Requirements for Websites, Passports, and Social Media',
-      body: 'Job portals, passport photo forms, YouTube thumbnails, and Shopify product listings all demand specific pixel widths and heights. ToolsFlash lets you type exact target dimensions or tap a preset and download a razor-sharp resized JPG, PNG, or WebP in one second.',
-    },
-    {
-      heading: 'High-Quality Browser Resampling',
-      body: 'ToolsFlash enables high-quality bicubic canvas smoothing (`imageSmoothingQuality = "high"`) so resized portraits, UI screenshots, and logos stay clean without jagged stair-stepping.',
-    },
-    {
-      heading: '100% Private Local Processing',
-      body: 'Personal portraits, ID photos, and unpublished marketing assets never leave your browser tab.',
-    },
-  ],
 };

@@ -1,59 +1,118 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ToolCard from '@/components/shared/ToolCard.astro';
+import GuidesFeed from '@/components/shared/GuidesFeed.astro';
 import AdSlot from '@/components/shared/AdSlot.astro';
-import { ALL_TOOL_CONFIGS, getActiveCategories } from '@/lib/tools-registry';
-import { getPublishedPosts } from '@/lib/directus';
-import { buildWebsiteSchema } from '@/lib/seo';
+import Faq from '@/components/shared/Faq.astro';
+import {
+  getActiveCategories,
+  getToolConfigBySlug,
+  getToolsByCategory,
+} from '@/lib/tools-registry';
+import type { ToolConfig } from '@/lib/tool-types';
+import {
+  BLOG_FEED_PAGE_SIZE,
+  getPublishedPosts,
+  hasNonIndexableFeedParams,
+} from '@/lib/directus';
+import { buildFaqSchema, buildOrganizationSchema, buildWebsiteSchema } from '@/lib/seo';
 
-export const prerender = true;
+export const prerender = false;
+
+Astro.response.headers.set(
+  'Cache-Control',
+  'public, s-maxage=3600, stale-while-revalidate=86400'
+);
+
+const POPULAR_SLUGS = [
+  'merge-pdf',
+  'compress-image',
+  'jpg-to-pdf',
+  'split-pdf',
+  'word-counter',
+  'qr-code-generator',
+];
+
+const popularTools = POPULAR_SLUGS.map((slug) => getToolConfigBySlug(slug)).filter(
+  (t): t is ToolConfig => Boolean(t)
+);
 
 const categories = getActiveCategories();
-const { posts: latestPosts } = await getPublishedPosts({ page: 1, pageSize: 3 });
-const schemas = [buildWebsiteSchema()];
+const latestFeed = await getPublishedPosts({ page: 1, pageSize: BLOG_FEED_PAGE_SIZE });
+const isFilteredVariant = hasNonIndexableFeedParams(Astro.url);
+
+const homeFaqs = [
+  {
+    q: 'Are ToolsFlash utilities really free to use?',
+    a: 'Yes. Every tool across PDF Tools, Image Tools, Text Tools, Calculators, and Developer Tools is free to use with no account creation, no subscriptions, and no watermarks added to your downloads.',
+  },
+  {
+    q: 'Do my PDFs, images, or text files get uploaded to a server?',
+    a: 'No. File processing runs directly inside your web browser using JavaScript, HTML5 Canvas, and Web Workers, so your documents and photos remain on your own device. Two specialized utilities download public reference data directly from your browser when used: Currency Converter fetches public exchange rates (with offline fallback) and OCR downloads open-source language data while keeping your image local.',
+  },
+  {
+    q: 'Can I verify that my files never leave my device?',
+    a: 'Yes. Open your browser Developer Tools (F12), switch to the Network tab, and run a file tool such as Merge PDF or Compress Image. You will see zero file upload requests sent to any external server.',
+  },
+  {
+    q: 'Do ToolsFlash tools work on phones and tablets?',
+    a: 'Yes. Every tool page is responsive and touch-friendly, working smoothly in modern browsers on iOS, Android, Windows, macOS, and Linux.',
+  },
+  {
+    q: 'Are there file size limits for browser-based tools?',
+    a: 'Because processing runs in your device memory, there are no artificial server paywalls. For smooth speed on mobile and desktop browsers, we recommend keeping individual PDF or image batches under 100 MB.',
+  },
+  {
+    q: 'Do I need to install any software or sign up?',
+    a: 'No downloads, browser extensions, or accounts are required. Open any tool page, drop your file or enter your data, and download the finished result right away.',
+  },
+];
+
+const schemas = [buildWebsiteSchema(), buildOrganizationSchema(), buildFaqSchema(homeFaqs)];
 ---
 
 <BaseLayout
-  title="ToolsFlash — 28 Free Browser-Only PDF, Image, Calculator & Dev Tools"
-  description="Compress, merge, split & convert PDFs, optimize images, run OCR, calculate loan EMI, BMI & percentages, build resumes & invoices—100% locally in your browser."
+  title="Free Online Tools for Everyday Tasks | ToolsFlash"
+  description="Fast, simple, and private online tools that run in your browser. Merge, compress, convert, and calculate for free with no signup or installs."
   canonicalPath="/"
+  noindexFollow={isFilteredVariant}
+  nextUrl={latestFeed.totalPages > 1 ? '/blog/page/2' : undefined}
   schemas={schemas}
 >
-  <!-- Hero -->
-  <section class="relative overflow-hidden border-b border-slate-200/80 bg-white">
+  <!-- 1. Hero + Instant Search (Purpose First) -->
+  <section class="relative overflow-hidden border-b border-outline-variant bg-surface">
     <div
-      class="pointer-events-none absolute inset-x-0 -top-24 -z-0 h-72 bg-gradient-to-b from-blue-50/90 to-transparent"
+      class="pointer-events-none absolute inset-x-0 -top-24 h-80 bg-gradient-to-b from-primary-container/80 via-primary-container/30 to-transparent"
+      aria-hidden="true"
     >
     </div>
 
     <div class="relative mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-20">
       <div
-        class="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-semibold text-blue-700"
+        class="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-container px-4 py-1 text-xs font-semibold text-on-primary-container"
       >
-        <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-        {ALL_TOOL_CONFIGS.length} Free Utilities &bull; 100% Client-Side &bull; Zero File Uploads
+        <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+        Fast &bull; Private &bull; Free &bull; No Signup
       </div>
 
       <h1
-        class="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl"
+        class="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]"
       >
-        Everyday Online Tools at{' '}
-        <span class="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-          Flash Speed
+        Free Online Tools for{' '}
+        <span class="bg-gradient-to-r from-primary to-rose-500 bg-clip-text text-transparent">
+          Everyday Tasks
         </span>
       </h1>
 
       <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-        Compress &amp; convert PDFs, optimize images, run browser OCR, calculate loan EMIs &amp;
-        percentages, format JSON, or create resumes and invoices—directly in your browser with zero
-        sign-ups.
+        Fast, simple and private tools that run in your browser. No signup, no installs.
       </p>
 
-      <!-- Instant Tool Filter -->
-      <div class="mx-auto mt-8 max-w-xl">
-        <label for="home-tool-search" class="sr-only">Search tools</label>
+      <!-- Instant Search Box (with live fuzzy & synonym dropdown) -->
+      <div class="relative mx-auto mt-8 max-w-xl text-left">
+        <label for="home-hero-search" class="sr-only">Search tools</label>
         <div
-          class="flex items-center rounded-2xl border border-slate-300 bg-white px-4 py-2 shadow-sm focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/15"
+          class="flex items-center rounded-2xl border border-slate-300 bg-white px-4 py-2.5 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15"
         >
           <svg
             class="h-5 w-5 shrink-0 text-slate-400"
@@ -70,231 +129,527 @@ const schemas = [buildWebsiteSchema()];
             ></path>
           </svg>
           <input
-            id="home-tool-search"
+            id="home-hero-search"
             type="search"
-            placeholder="Search 28 tools (e.g. compress pdf, loan emi, heic, json, invoice)..."
-            class="w-full px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-base"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Search for a tool, e.g. merge, compress, convert"
+            aria-autocomplete="list"
+            aria-controls="home-hero-results"
+            aria-expanded="false"
+            class="w-full bg-transparent px-3 py-1 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-base"
           />
+          <kbd
+            class="hidden shrink-0 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-500 sm:inline"
+          >
+            Ctrl+K
+          </kbd>
+        </div>
+
+        <!-- Instant Search Results Panel -->
+        <div
+          id="home-hero-results"
+          role="listbox"
+          hidden
+          class="absolute right-0 left-0 z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-outline-variant bg-surface p-2 shadow-xl"
+        >
         </div>
       </div>
 
-      <!-- Trust Pills -->
-      <div class="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500 sm:text-sm">
+      <!-- Quick Category Shortcuts -->
+      <nav
+        aria-label="Tool categories"
+        class="mt-6 flex flex-wrap items-center justify-center gap-2"
+      >
+        {
+          categories.map((cat) => (
+            <a
+              href={`/${cat.urlSlug}`}
+              class="inline-flex min-h-[38px] items-center rounded-full border border-outline-variant bg-surface px-4 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary"
+            >
+              {cat.name}
+            </a>
+          ))
+        }
+      </nav>
+
+      <!-- Trust Highlights -->
+      <div
+        class="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-600 sm:text-sm"
+      >
         <span class="inline-flex items-center gap-1.5">
-          <svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <svg
+            class="h-4 w-4 text-emerald-600"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
           </svg>
-          Zero File Uploads
+          Runs in Your Browser
         </span>
         <span class="inline-flex items-center gap-1.5">
-          <svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <svg
+            class="h-4 w-4 text-emerald-600"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
           </svg>
-          No Account Needed
+          No Signup or Install
         </span>
         <span class="inline-flex items-center gap-1.5">
-          <svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <svg
+            class="h-4 w-4 text-emerald-600"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
           </svg>
-          No Watermarks
+          Free With No Watermarks
         </span>
         <span class="inline-flex items-center gap-1.5">
-          <svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <svg
+            class="h-4 w-4 text-emerald-600"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
           </svg>
-          Light &amp; Dark Mode
+          Desktop &amp; Mobile Ready
         </span>
       </div>
     </div>
   </section>
 
-  <!-- Tools Grid with Category Filter Tabs -->
-  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6" aria-labelledby="featured-tools-heading">
+  <!-- 2. Popular Tools -->
+  <section class="mx-auto max-w-6xl px-4 pt-12 pb-6 sm:px-6" aria-labelledby="popular-tools-heading">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h2 id="featured-tools-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
-          All {ALL_TOOL_CONFIGS.length} Free Browser Tools
+        <h2 id="popular-tools-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
+          Popular Tools
         </h2>
         <p class="mt-1 text-sm text-slate-600">
-          Filter by category or search instantly—every tool executes locally on your device.
+          Start immediately with our most-used tools for PDFs, images, writing, and QR codes.
         </p>
       </div>
-      <a href="/tools" class="text-sm font-semibold text-blue-600 hover:text-blue-700">
-        Directory view &rarr;
+      <a href="/tools" class="text-sm font-semibold text-primary hover:underline">
+        See all tools &rarr;
       </a>
     </div>
 
-    <!-- Category Filter Pills -->
-    <div class="mb-6 flex flex-wrap gap-2" id="home-cat-tabs" role="tablist" aria-label="Filter tools by category">
-      <button
-        type="button"
-        data-cat-filter="all"
-        class="cursor-pointer rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors"
-      >
-        All ({ALL_TOOL_CONFIGS.length})
-      </button>
-      {
-        categories.map((cat) => {
-          const count = ALL_TOOL_CONFIGS.filter((t) => t.category === cat.slug).length;
-          return (
-            <button
-              type="button"
-              data-cat-filter={cat.slug}
-              class="cursor-pointer rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-400 hover:text-blue-600"
-            >
-              {cat.shortName} ({count})
-            </button>
-          );
-        })
-      }
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {popularTools.map((tool) => <ToolCard tool={tool} featured />)}
     </div>
 
-    <div id="home-tools-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {ALL_TOOL_CONFIGS.map((tool) => <ToolCard tool={tool} />)}
-    </div>
-
-    <p id="home-no-results" class="mt-8 hidden text-center text-sm text-slate-500">
-      No matching tools found. Try searching for "PDF", "Image", "Loan", "BMI", "JSON", or "Invoice".
-    </p>
-
-    <AdSlot format="leaderboard" slotId="home-mid" />
+    <AdSlot format="leaderboard" slotId="home-below-quick" />
   </section>
 
-  <!-- Browse by Category -->
-  <section class="border-y border-slate-200/80 bg-white py-14" aria-labelledby="categories-heading">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <h2 id="categories-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
-        Browse by Category
-      </h2>
-      <p class="mt-1 text-sm text-slate-600">
-        Dedicated landing pages organized for fast discovery across PDF, Image, Finance, and Dev workflows.
-      </p>
-
-      <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          categories.map((cat) => {
-            const count = ALL_TOOL_CONFIGS.filter((t) => t.category === cat.slug).length;
-            return (
+  <!-- 3. Category Sections -->
+  <section class="mx-auto max-w-6xl space-y-14 px-4 py-10 sm:px-6" aria-label="Tools by category">
+    {
+      categories.map((cat) => {
+        const catTools = getToolsByCategory(cat.slug);
+        return (
+          <div aria-labelledby={`home-cat-${cat.slug}`}>
+            <div class="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-outline-variant pb-3">
+              <div>
+                <h2
+                  id={`home-cat-${cat.slug}`}
+                  class="text-xl font-bold text-slate-900 sm:text-2xl"
+                >
+                  <a href={`/${cat.urlSlug}`} class="hover:text-primary">
+                    {cat.name}
+                  </a>
+                </h2>
+                <p class="mt-1 text-sm text-slate-600">{cat.description}</p>
+              </div>
               <a
-                href={`/category/${cat.slug}`}
-                class="group rounded-2xl border border-slate-200 bg-slate-50/50 p-5 transition-all hover:border-blue-300 hover:bg-white hover:shadow-sm"
+                href={`/${cat.urlSlug}`}
+                class="shrink-0 text-sm font-semibold text-primary hover:underline"
               >
-                <div class="flex items-center justify-between">
-                  <span
-                    class:list={[
-                      'inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold',
-                      cat.badgeClass,
-                    ]}
-                  >
-                    {count} {count === 1 ? 'tool' : 'tools'}
-                  </span>
-                  <span class="text-xs font-semibold text-blue-600 opacity-0 transition-opacity group-hover:opacity-100">
-                    Open &rarr;
-                  </span>
-                </div>
-                <h3 class="mt-3 text-lg font-bold text-slate-900 group-hover:text-blue-600">
-                  {cat.name}
-                </h3>
-                <p class="mt-1.5 text-xs leading-relaxed text-slate-600">{cat.description}</p>
+                {cat.seeAllLabel} &rarr;
               </a>
-            );
-          })
-        }
-      </div>
-    </div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {catTools.map((tool) => (
+                <ToolCard tool={tool} />
+              ))}
+            </div>
+          </div>
+        );
+      })
+    }
   </section>
 
-  <!-- Latest Guides Preview -->
+  <!-- 4. Latest from the Blog ("Keep reading" crawl-safe hub; hidden when no published posts exist) -->
   {
-    latestPosts.length > 0 && (
-      <section class="border-t border-slate-200/80 bg-white py-14" aria-labelledby="guides-heading">
+    latestFeed.posts.length > 0 && (
+      <section
+        class="border-y border-outline-variant bg-surface py-16"
+        aria-labelledby="home-blog-heading"
+      >
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
-          <div class="mb-6 flex items-end justify-between gap-4">
+          <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 id="guides-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
-                Helpful Guides &amp; Tutorials
+              <h2 id="home-blog-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
+                Latest from the Blog
               </h2>
               <p class="mt-1 text-sm text-slate-600">
-                Practical tutorials for managing PDFs, shrinking images, and optimizing workflows.
+                Step-by-step tutorials, format comparisons, and practical tips for everyday file,
+                writing, calculation, and developer workflows.
               </p>
             </div>
-            <a href="/blog" class="text-sm font-semibold text-blue-600 hover:text-blue-700">
-              Read all guides &rarr;
+            <a href="/blog" class="text-sm font-semibold text-primary hover:underline">
+              Visit the Blog &rarr;
             </a>
           </div>
 
-          <div class="grid gap-5 md:grid-cols-3">
-            {latestPosts.map((post) => (
-              <a
-                href={`/blog/${post.slug}`}
-                class="group flex flex-col rounded-2xl border border-slate-200 bg-slate-50/50 p-5 transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:bg-white hover:shadow-md"
-              >
-                {post.category && (
-                  <span class="mb-2.5 inline-flex w-fit rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
-                    {post.category.name}
-                  </span>
-                )}
-                <h3 class="text-base font-bold text-slate-900 group-hover:text-blue-600">
-                  {post.title}
-                </h3>
-                <p class="mt-2 flex-1 text-sm text-slate-600">{post.excerpt}</p>
-                <span class="mt-4 text-xs font-semibold text-blue-600">
-                  {post.reading_time_minutes} min read &rarr;
-                </span>
-              </a>
-            ))}
-          </div>
+          <GuidesFeed
+            posts={latestFeed.posts}
+            currentPage={1}
+            totalPages={latestFeed.totalPages}
+            firstImageIsLcp={false}
+            feedId="home-blog-feed"
+            headingLevel="h3"
+            showBlogFallbackWhenSinglePage={true}
+          />
         </div>
       </section>
     )
   }
 
+  <!-- 5. Trust ("Why ToolsFlash") + How It Works + FAQ -->
+  <section
+    class="mx-auto max-w-6xl px-4 py-16 sm:px-6"
+    aria-labelledby="why-toolsflash-heading"
+  >
+    <div class="max-w-2xl">
+      <h2 id="why-toolsflash-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
+        Why People Use ToolsFlash
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Most online file converters upload personal documents to remote servers, slow you down with
+        queues, or lock downloads behind signup walls. ToolsFlash brings everyday tools together in
+        one fast, private, and free workspace.
+      </p>
+    </div>
+
+    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+        <div
+          class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+            ></path>
+          </svg>
+        </div>
+        <h3 class="mt-4 text-base font-bold text-slate-900">Private by Design</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+          Your PDFs, images, text notes, and passwords stay inside your browser tab rather than
+          being uploaded to ToolsFlash servers.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+        <div
+          class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-container text-primary"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M13 10V3L4 14h7v7l9-11h-7z"
+            ></path>
+          </svg>
+        </div>
+        <h3 class="mt-4 text-base font-bold text-slate-900">Instant Browser Speed</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+          Skip file upload wait times and server queues. Your device handles conversions and
+          calculations in seconds, even on modest connections.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+        <div
+          class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-800"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            ></path>
+          </svg>
+        </div>
+        <h3 class="mt-4 text-base font-bold text-slate-900">Free With Zero Watermarks</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+          Download clean PDFs, optimized images, resumes, invoices, and SVG QR codes with no
+          account registration or surprise paywalls.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+        <div
+          class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-700"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+            ></path>
+          </svg>
+        </div>
+        <h3 class="mt-4 text-base font-bold text-slate-900">Works on Any Device</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+          Clean, mobile-friendly controls with comfortable tap targets across Windows, macOS,
+          Linux, iPhone, and Android browsers.
+        </p>
+      </div>
+    </div>
+
+    <!-- How It Works (3 Steps) -->
+    <div class="mt-16 border-t border-outline-variant pt-14" aria-labelledby="how-it-works-heading">
+      <div class="text-center">
+        <h2 id="how-it-works-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
+          How ToolsFlash Works
+        </h2>
+        <p class="mx-auto mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
+          Finish everyday PDF, image, text, calculator, and developer tasks in three simple steps.
+        </p>
+      </div>
+
+      <ol class="mt-10 grid gap-6 md:grid-cols-3">
+        <li class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white"
+          >
+            1
+          </span>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">Pick a Tool</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Browse a category or press{' '}
+            <kbd class="rounded border border-slate-200 px-1.5 py-0.5 font-mono text-xs">/</kbd> to
+            jump straight to the PDF, image, text, calculator, or developer tool you need.
+          </p>
+        </li>
+        <li class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white"
+          >
+            2
+          </span>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">Process Right in Your Browser</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Drop your files or enter your input. Conversions, compression, formatting, and
+            calculations run locally in seconds with clear status feedback.
+          </p>
+        </li>
+        <li class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white"
+          >
+            3
+          </span>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">Download &amp; Continue</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Save your finished file or copy your result immediately with zero watermarks. Close the
+            tab when you finish and nothing stays behind on any server.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Visible FAQ (matches FAQPage JSON-LD) -->
+  <div class="mx-auto max-w-4xl px-4 pb-6 sm:px-6">
+    <Faq items={homeFaqs} heading="Frequently Asked Questions" />
+  </div>
+
   <script is:inline>
     (() => {
-      const input = document.getElementById('home-tool-search');
-      const cards = document.querySelectorAll('#home-tools-grid [data-tool-card]');
-      const tabs = document.querySelectorAll('#home-cat-tabs [data-cat-filter]');
-      const emptyMsg = document.getElementById('home-no-results');
-      if (!cards.length) return;
+      const input = document.getElementById('home-hero-search');
+      const panel = document.getElementById('home-hero-results');
+      if (!input || !panel) return;
 
-      let activeCat = 'all';
+      let items = null;
+      let loading = false;
 
-      const applyFilters = () => {
-        const q = (input ? input.value : '').trim().toLowerCase();
-        let visible = 0;
-        cards.forEach((card) => {
-          const cat = card.getAttribute('data-tool-category') || '';
-          const haystack =
-            (card.getAttribute('data-tool-name') || '') +
-            ' ' +
-            cat +
-            ' ' +
-            (card.getAttribute('data-tool-keywords') || '');
-          const matchCat = activeCat === 'all' || cat === activeCat;
-          const matchQuery = !q || haystack.indexOf(q) !== -1;
-          const match = matchCat && matchQuery;
-          card.style.display = match ? '' : 'none';
-          if (match) visible++;
-        });
-        if (emptyMsg) emptyMsg.classList.toggle('hidden', visible > 0);
+      const esc = (s) =>
+        String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+
+      const fuzzy = (needle, hay) => {
+        let i = 0;
+        for (let j = 0; j < hay.length && i < needle.length; j++) {
+          if (needle[i] === hay[j]) i++;
+        }
+        return i === needle.length;
       };
 
-      if (input) input.addEventListener('input', applyFilters);
+      const score = (it, q) => {
+        const name = it.name.toLowerCase();
+        const terms = it.terms || '';
+        const desc = (it.description || '').toLowerCase();
+        if (name === q) return 120;
+        if (name.startsWith(q)) return 95;
+        if (name.includes(q)) return 75;
+        if (terms.includes(q)) return 60;
+        const toks = q.split(/\s+/).filter(Boolean);
+        if (toks.length > 1) {
+          const hits = toks.filter((t) => name.includes(t) || terms.includes(t) || desc.includes(t)).length;
+          if (hits === toks.length) return 55;
+          if (hits > 0) return hits * 18;
+        }
+        if (q.length >= 3 && fuzzy(q.replace(/\s+/g, ''), name.replace(/\s+/g, ''))) return 25;
+        return 0;
+      };
 
-      tabs.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeCat = btn.getAttribute('data-cat-filter') || 'all';
-          tabs.forEach((other) => {
-            const isSel = other === btn;
-            other.classList.toggle('bg-blue-600', isSel);
-            other.classList.toggle('text-white', isSel);
-            other.classList.toggle('bg-white', !isSel);
-            other.classList.toggle('text-slate-700', !isSel);
-            other.classList.toggle('border', !isSel);
-            other.classList.toggle('border-slate-200', !isSel);
-          });
-          applyFilters();
-        });
+      const loadIndex = async () => {
+        if (items || loading) return;
+        loading = true;
+        try {
+          const res = await fetch('/search-index.json');
+          if (res.ok) {
+            const data = await res.json();
+            items = Array.isArray(data.items) ? data.items : [];
+            render();
+          }
+        } catch {
+          items = [];
+        } finally {
+          loading = false;
+        }
+      };
+
+      const hide = () => {
+        panel.setAttribute('hidden', '');
+        input.setAttribute('aria-expanded', 'false');
+      };
+
+      const render = () => {
+        const q = input.value.trim().toLowerCase();
+        if (!q) {
+          hide();
+          return;
+        }
+        if (!items) {
+          panel.innerHTML =
+            '<p class="px-3 py-4 text-center text-xs text-slate-500">Searching...</p>';
+          panel.removeAttribute('hidden');
+          input.setAttribute('aria-expanded', 'true');
+          return;
+        }
+
+        const matches = items
+          .map((it) => ({ it, s: score(it, q) }))
+          .filter((x) => x.s > 0)
+          .sort((a, b) => b.s - a.s)
+          .slice(0, 7)
+          .map((x) => x.it);
+
+        if (!matches.length) {
+          panel.innerHTML = `
+            <div class="px-4 py-5 text-center">
+              <p class="text-sm font-semibold text-slate-900">No tools matched "${esc(input.value.trim())}"</p>
+              <p class="mt-1 text-xs text-slate-500">Try "merge PDF", "photo to PDF", "compress image", "QR code", or "loan".</p>
+              <a href="/tools" class="mt-3 inline-block text-xs font-semibold text-primary hover:underline">See all tools &rarr;</a>
+            </div>`;
+        } else {
+          panel.innerHTML = matches
+            .map(
+              (it) => `
+            <a
+              href="${esc(it.url)}"
+              role="option"
+              aria-selected="false"
+              class="flex items-start justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-primary-container"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-semibold text-slate-900">${esc(it.name)}</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600">${esc(it.categoryName)}</span>
+                </div>
+                <p class="mt-0.5 truncate text-xs text-slate-500">${esc(it.description)}</p>
+              </div>
+              <span class="shrink-0 self-center text-xs font-semibold text-primary">&rarr;</span>
+            </a>`
+            )
+            .join('');
+        }
+
+        panel.removeAttribute('hidden');
+        input.setAttribute('aria-expanded', 'true');
+      };
+
+      input.addEventListener('focus', loadIndex);
+      input.addEventListener('input', () => {
+        if (!items) loadIndex();
+        render();
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          hide();
+          input.blur();
+        } else if (e.key === 'Enter') {
+          const first = panel.querySelector('a[role="option"]');
+          if (first) {
+            e.preventDefault();
+            window.location.href = first.getAttribute('href') || '/tools';
+          }
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!panel.contains(e.target) && e.target !== input) hide();
       });
     })();
   </script>

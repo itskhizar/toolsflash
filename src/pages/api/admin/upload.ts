@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import type { APIRoute } from 'astro';
 import { jsonResponse, requireSession } from '@/lib/server/auth';
+import { slugifyText } from '@/lib/directus';
 
 export const prerender = false;
 
@@ -29,7 +30,7 @@ export const POST: APIRoute = async ({ request }) => {
     const ext = ALLOWED_TYPES[file.type];
     if (!ext) {
       return jsonResponse(
-        { error: 'Unsupported file type. Allowed: JPG, PNG, WebP, GIF, SVG.' },
+        { error: 'Unsupported file type. Allowed: WebP (recommended), JPG, PNG, GIF, SVG.' },
         400
       );
     }
@@ -41,7 +42,10 @@ export const POST: APIRoute = async ({ request }) => {
     const uploadsDir = path.resolve(process.cwd(), 'uploads');
     fs.mkdirSync(uploadsDir, { recursive: true });
 
-    const safeName = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${ext}`;
+    // Preserve a descriptive SEO filename slug (e.g. merge-pdf-files-step-1-a1b2c3.webp)
+    const rawSlug = String(formData.get('slug') || file.name.replace(/\.[^/.]+$/, ''));
+    const descriptiveBase = slugifyText(rawSlug).slice(0, 60) || 'blog-image';
+    const safeName = `${descriptiveBase}-${crypto.randomBytes(3).toString('hex')}.${ext}`;
     const buffer = Buffer.from(await file.arrayBuffer());
     fs.writeFileSync(path.join(uploadsDir, safeName), buffer);
 

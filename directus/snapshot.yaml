@@ -1,0 +1,498 @@
+# Directus 11 Schema Snapshot for ToolsFlash Blog CMS (Part 12 complete)
+# Apply inside your Directus directory after `npx directus bootstrap`:
+#   npx directus schema apply --dry-run ./snapshot.yaml
+#   npx directus schema apply --yes ./snapshot.yaml
+version: 1
+directus: 11.12.0
+vendor: postgres
+
+collections:
+  - collection: categories
+    meta:
+      collection: categories
+      icon: folder
+      note: Blog categories for organizing ToolsFlash guides
+      display_template: '{{name}}'
+    schema:
+      name: categories
+
+  - collection: authors
+    meta:
+      collection: authors
+      icon: person
+      note: Named blog authors for E-E-A-T attribution
+      display_template: '{{name}}'
+    schema:
+      name: authors
+
+  - collection: posts
+    meta:
+      collection: posts
+      icon: article
+      note: WordPress-like SEO blog posts with keyword planning, FAQ block, and scheduling
+      display_template: '{{title}}'
+      archive_field: status
+      archive_value: archived
+      unarchive_value: draft
+    schema:
+      name: posts
+
+  - collection: redirects
+    meta:
+      collection: redirects
+      icon: alt_route
+      note: 301/302 URL redirects for renamed slugs
+      display_template: '{{source_path}} -> {{target_path}} ({{status_code}})'
+    schema:
+      name: redirects
+
+  - collection: contact_messages
+    meta:
+      collection: contact_messages
+      icon: mail
+      note: Contact form submissions from toolsflash.org/contact
+      display_template: '{{topic}} — {{email}}'
+    schema:
+      name: contact_messages
+
+fields:
+  # --- categories ---
+  - collection: categories
+    field: id
+    type: integer
+    schema:
+      is_primary_key: true
+      has_auto_increment: true
+    meta:
+      hidden: true
+  - collection: categories
+    field: name
+    type: string
+    schema:
+      is_nullable: false
+    meta:
+      interface: input
+      required: true
+  - collection: categories
+    field: slug
+    type: string
+    schema:
+      is_nullable: false
+      is_unique: true
+    meta:
+      interface: input
+      required: true
+  - collection: categories
+    field: description
+    type: text
+    schema:
+      is_nullable: true
+    meta:
+      interface: input-multiline
+
+  # --- authors ---
+  - collection: authors
+    field: id
+    type: integer
+    schema:
+      is_primary_key: true
+      has_auto_increment: true
+    meta:
+      hidden: true
+  - collection: authors
+    field: name
+    type: string
+    schema:
+      is_nullable: false
+    meta:
+      interface: input
+      required: true
+  - collection: authors
+    field: slug
+    type: string
+    schema:
+      is_nullable: false
+      is_unique: true
+    meta:
+      interface: input
+      required: true
+  - collection: authors
+    field: bio
+    type: text
+    schema:
+      is_nullable: true
+    meta:
+      interface: input-multiline
+  - collection: authors
+    field: avatar
+    type: uuid
+    schema:
+      is_nullable: true
+      foreign_key_table: directus_files
+      foreign_key_column: id
+    meta:
+      interface: file-image
+
+  # --- posts ---
+  - collection: posts
+    field: id
+    type: integer
+    schema:
+      is_primary_key: true
+      has_auto_increment: true
+    meta:
+      hidden: true
+  - collection: posts
+    field: status
+    type: string
+    schema:
+      default_value: draft
+      is_nullable: false
+    meta:
+      interface: select-dropdown
+      required: true
+      options:
+        choices:
+          - text: Draft
+            value: draft
+          - text: In Review
+            value: in_review
+          - text: Scheduled
+            value: scheduled
+          - text: Published
+            value: published
+          - text: Archived
+            value: archived
+  - collection: posts
+    field: title
+    type: string
+    schema:
+      is_nullable: false
+    meta:
+      interface: input
+      required: true
+  - collection: posts
+    field: slug
+    type: string
+    schema:
+      is_nullable: false
+      is_unique: true
+    meta:
+      interface: input
+      required: true
+  - collection: posts
+    field: excerpt
+    type: text
+    schema:
+      is_nullable: true
+    meta:
+      interface: input-multiline
+  - collection: posts
+    field: content
+    type: text
+    schema:
+      is_nullable: true
+    meta:
+      interface: input-rich-text-html
+  - collection: posts
+    field: cover_image
+    type: uuid
+    schema:
+      is_nullable: true
+      foreign_key_table: directus_files
+      foreign_key_column: id
+    meta:
+      interface: file-image
+  - collection: posts
+    field: cover_alt
+    type: string
+    schema:
+      is_nullable: true
+    meta:
+      interface: input
+  - collection: posts
+    field: cover_caption
+    type: string
+    schema:
+      is_nullable: true
+    meta:
+      interface: input
+  - collection: posts
+    field: category
+    type: integer
+    schema:
+      is_nullable: true
+      foreign_key_table: categories
+      foreign_key_column: id
+    meta:
+      interface: select-dropdown-m2o
+  - collection: posts
+    field: author
+    type: integer
+    schema:
+      is_nullable: true
+      foreign_key_table: authors
+      foreign_key_column: id
+    meta:
+      interface: select-dropdown-m2o
+  - collection: posts
+    field: tags
+    type: json
+    schema:
+      is_nullable: true
+    meta:
+      interface: tags
+  - collection: posts
+    field: primary_keyword
+    type: string
+    schema:
+      is_nullable: true
+    meta:
+      interface: input
+  - collection: posts
+    field: secondary_keywords
+    type: json
+    schema:
+      is_nullable: true
+    meta:
+      interface: tags
+  - collection: posts
+    field: search_intent
+    type: string
+    schema:
+      is_nullable: true
+    meta:
+      interface: select-dropdown
+      options:
+        choices:
+          - text: Informational
+            value: informational
+          - text: How-To
+            value: how-to
+          - text: Comparison
+            value: comparison
+  - collection: posts
+    field: related_tool
+    type: string
+    schema:
+      is_nullable: true
+    meta:
+      interface: input
+  - collection: posts
+    field: seo_title
+    type: string
+    schema:
+      is_nullable: true
+    meta:
+      interface: input
+  - collection: posts
+    field: seo_description
+    type: text
+    schema:
+      is_nullable: true
+    meta:
+      interface: input-multiline
+  - collection: posts
+    field: canonical_url
+    type: string
+    schema:
+      is_nullable: true
+    meta:
+      interface: input
+  - collection: posts
+    field: og_image
+    type: uuid
+    schema:
+      is_nullable: true
+      foreign_key_table: directus_files
+      foreign_key_column: id
+    meta:
+      interface: file-image
+  - collection: posts
+    field: noindex
+    type: boolean
+    schema:
+      default_value: false
+      is_nullable: false
+    meta:
+      interface: boolean
+  - collection: posts
+    field: faqs
+    type: json
+    schema:
+      is_nullable: true
+    meta:
+      interface: list
+  - collection: posts
+    field: word_count
+    type: integer
+    schema:
+      default_value: 0
+      is_nullable: false
+    meta:
+      interface: input
+      readonly: true
+  - collection: posts
+    field: reading_time
+    type: integer
+    schema:
+      default_value: 1
+      is_nullable: false
+    meta:
+      interface: input
+      readonly: true
+  - collection: posts
+    field: publish_date
+    type: timestamp
+    schema:
+      is_nullable: true
+    meta:
+      interface: datetime
+  - collection: posts
+    field: user_created
+    type: uuid
+    schema:
+      is_nullable: true
+      foreign_key_table: directus_users
+      foreign_key_column: id
+    meta:
+      special: [user-created]
+      readonly: true
+      hidden: true
+  - collection: posts
+    field: date_created
+    type: timestamp
+    schema:
+      is_nullable: true
+    meta:
+      special: [date-created]
+      readonly: true
+  - collection: posts
+    field: date_updated
+    type: timestamp
+    schema:
+      is_nullable: true
+    meta:
+      special: [date-updated]
+      readonly: true
+
+  # --- redirects ---
+  - collection: redirects
+    field: id
+    type: integer
+    schema:
+      is_primary_key: true
+      has_auto_increment: true
+    meta:
+      hidden: true
+  - collection: redirects
+    field: source_path
+    type: string
+    schema:
+      is_nullable: false
+      is_unique: true
+    meta:
+      interface: input
+      required: true
+  - collection: redirects
+    field: target_path
+    type: string
+    schema:
+      is_nullable: false
+    meta:
+      interface: input
+      required: true
+  - collection: redirects
+    field: status_code
+    type: integer
+    schema:
+      default_value: 301
+      is_nullable: false
+    meta:
+      interface: input
+  - collection: redirects
+    field: date_created
+    type: timestamp
+    schema:
+      is_nullable: true
+    meta:
+      special: [date-created]
+      readonly: true
+
+  # --- contact_messages ---
+  - collection: contact_messages
+    field: id
+    type: integer
+    schema:
+      is_primary_key: true
+      has_auto_increment: true
+    meta:
+      hidden: true
+  - collection: contact_messages
+    field: name
+    type: string
+    schema:
+      is_nullable: false
+    meta:
+      interface: input
+      required: true
+  - collection: contact_messages
+    field: email
+    type: string
+    schema:
+      is_nullable: false
+    meta:
+      interface: input
+      required: true
+  - collection: contact_messages
+    field: topic
+    type: string
+    schema:
+      default_value: General Support
+      is_nullable: false
+    meta:
+      interface: input
+  - collection: contact_messages
+    field: message
+    type: text
+    schema:
+      is_nullable: false
+    meta:
+      interface: input-multiline
+      required: true
+  - collection: contact_messages
+    field: status
+    type: string
+    schema:
+      default_value: new
+      is_nullable: false
+    meta:
+      interface: select-dropdown
+  - collection: contact_messages
+    field: date_created
+    type: timestamp
+    schema:
+      is_nullable: true
+    meta:
+      special: [date-created]
+      readonly: true
+
+relations:
+  - collection: posts
+    field: category
+    related_collection: categories
+  - collection: posts
+    field: author
+    related_collection: authors
+  - collection: posts
+    field: cover_image
+    related_collection: directus_files
+  - collection: posts
+    field: og_image
+    related_collection: directus_files
+  - collection: posts
+    field: user_created
+    related_collection: directus_users
+  - collection: authors
+    field: avatar
+    related_collection: directus_files

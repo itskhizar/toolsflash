@@ -2,8 +2,8 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import ToolCard from '@/components/shared/ToolCard.astro';
-import { getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
-import { buildBreadcrumbSchema } from '@/lib/seo';
+import { ALL_TOOL_CONFIGS, getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
+import { buildBreadcrumbSchema, buildItemListSchema } from '@/lib/seo';
 
 export const prerender = true;
 
@@ -12,57 +12,106 @@ const breadcrumbs = [
   { name: 'Home', url: '/' },
   { name: 'All Tools', url: '/tools' },
 ];
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildItemListSchema({
+    name: 'All ToolsFlash Online Tools',
+    description:
+      'Free browser tools across PDF Tools, Image Tools, Text Tools, Calculators, and Developer Tools.',
+    url: '/tools',
+    items: ALL_TOOL_CONFIGS.map((tool) => ({
+      name: tool.name,
+      url: `/${tool.slug}`,
+      description: tool.shortDescription,
+    })),
+  }),
+];
 ---
 
 <BaseLayout
-  title="All Free Online Tools — PDF, Image, QR & Text | ToolsFlash"
-  description="Browse every free browser-based utility on ToolsFlash. Merge PDF, split PDF, convert JPG or text to PDF, compress images, and generate QR codes locally."
+  title="All Free Online Tools | ToolsFlash"
+  description="Browse every free browser tool on ToolsFlash across PDF Tools, Image Tools, Text Tools, Calculators, and Developer Tools. No signup."
   canonicalPath="/tools"
-  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+  noAds
+  schemas={schemas}
 >
   <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
     <Breadcrumbs items={breadcrumbs} />
 
-    <header class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <header class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
           All Browser Tools
         </h1>
-        <p class="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
-          Every utility below executes locally inside your browser—no uploads, no sign-ups, and zero
-          file limits.
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+          Browse free, fast tools for PDFs, images, text, calculations, and development right in
+          your browser with no installs or signups. Filter by category or search for any task.
         </p>
       </div>
 
-      <div class="w-full sm:w-72">
-        <label for="tools-filter-input" class="sr-only">Filter tools</label>
+      <div class="w-full sm:w-80">
+        <label for="tools-filter-input" class="sr-only">Search tools</label>
         <input
           id="tools-filter-input"
           type="search"
-          placeholder="Filter tools..."
-          class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          placeholder="Search for a tool, e.g. merge, compress, convert"
+          class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
       </div>
     </header>
+
+    <!-- Category Filter Chips -->
+    <div
+      class="mb-10 flex flex-wrap gap-2"
+      id="tools-cat-chips"
+      role="group"
+      aria-label="Filter tools by category"
+    >
+      <button
+        type="button"
+        data-cat-chip="all"
+        aria-pressed="true"
+        class="min-h-[40px] cursor-pointer rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-white transition-colors"
+      >
+        All Categories
+      </button>
+      {
+        categories.map((cat) => (
+          <button
+            type="button"
+            data-cat-chip={cat.slug}
+            aria-pressed="false"
+            class="min-h-[40px] cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-primary/50 hover:text-primary"
+          >
+            {cat.name}
+          </button>
+        ))
+      }
+    </div>
 
     <div class="space-y-12" id="all-tools-sections">
       {
         categories.map((cat) => {
           const catTools = getToolsByCategory(cat.slug);
           return (
-            <section data-category-section aria-labelledby={`cat-${cat.slug}`}>
-              <div class="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
+            <section
+              data-category-section={cat.slug}
+              aria-labelledby={`cat-${cat.slug}`}
+            >
+              <div class="mb-5 flex flex-wrap items-end justify-between gap-2 border-b border-outline-variant pb-3">
                 <div>
-                  <h2 id={`cat-${cat.slug}`} class="text-xl font-bold text-slate-900">
-                    {cat.name}
+                  <h2 id={`cat-${cat.slug}`} class="text-xl font-bold text-slate-900 sm:text-2xl">
+                    <a href={`/${cat.urlSlug}`} class="hover:text-primary">
+                      {cat.name}
+                    </a>
                   </h2>
-                  <p class="text-xs text-slate-500 sm:text-sm">{cat.description}</p>
+                  <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">{cat.description}</p>
                 </div>
                 <a
-                  href={`/category/${cat.slug}`}
-                  class="shrink-0 text-xs font-semibold text-blue-600 hover:text-blue-700"
+                  href={`/${cat.urlSlug}`}
+                  class="shrink-0 text-xs font-semibold text-primary hover:underline"
                 >
-                  Category page &rarr;
+                  {cat.seeAllLabel} &rarr;
                 </a>
               </div>
 
@@ -77,23 +126,48 @@ const breadcrumbs = [
       }
     </div>
 
-    <p id="tools-no-results" class="mt-10 hidden text-center text-sm text-slate-500">
-      No tools matched your search query.
-    </p>
+    <div
+      id="tools-no-results"
+      class="mt-10 hidden rounded-2xl border border-outline-variant bg-surface p-8 text-center"
+    >
+      <p class="text-base font-semibold text-slate-900">No tools matched your search query.</p>
+      <p class="mt-1 text-sm text-slate-600">
+        Try searching for "merge PDF", "compress image", "JPG to PDF", "QR code", "loan", or "JSON".
+      </p>
+      <button
+        type="button"
+        id="tools-reset-filter"
+        class="mt-4 cursor-pointer rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+      >
+        Show All Tools
+      </button>
+    </div>
   </div>
 
   <script is:inline>
     (() => {
       const input = document.getElementById('tools-filter-input');
       const sections = document.querySelectorAll('#all-tools-sections [data-category-section]');
+      const chips = document.querySelectorAll('#tools-cat-chips [data-cat-chip]');
       const emptyMsg = document.getElementById('tools-no-results');
+      const resetBtn = document.getElementById('tools-reset-filter');
       if (!input) return;
 
-      const applyFilter = (query) => {
-        const q = query.trim().toLowerCase();
+      let activeCategory = 'all';
+
+      const applyFilter = () => {
+        const q = input.value.trim().toLowerCase();
+        const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
         let totalVisible = 0;
 
         sections.forEach((sec) => {
+          const secCat = sec.getAttribute('data-category-section') || '';
+          const catMatch = activeCategory === 'all' || secCat === activeCategory;
+          if (!catMatch) {
+            sec.style.display = 'none';
+            return;
+          }
+
           const cards = sec.querySelectorAll('[data-tool-card]');
           let secVisible = 0;
           cards.forEach((card) => {
@@ -103,7 +177,7 @@ const breadcrumbs = [
               (card.getAttribute('data-tool-category') || '') +
               ' ' +
               (card.getAttribute('data-tool-keywords') || '');
-            const match = !q || haystack.indexOf(q) !== -1;
+            const match = !tokens.length || tokens.every((t) => haystack.indexOf(t) !== -1);
             card.style.display = match ? '' : 'none';
             if (match) {
               secVisible++;
@@ -118,16 +192,42 @@ const breadcrumbs = [
         }
       };
 
+      const setActiveChip = (slug) => {
+        activeCategory = slug;
+        chips.forEach((btn) => {
+          const sel = btn.getAttribute('data-cat-chip') === slug;
+          btn.setAttribute('aria-pressed', String(sel));
+          btn.classList.toggle('bg-primary', sel);
+          btn.classList.toggle('text-white', sel);
+          btn.classList.toggle('bg-white', !sel);
+          btn.classList.toggle('text-slate-700', !sel);
+          btn.classList.toggle('border', !sel);
+          btn.classList.toggle('border-slate-200', !sel);
+        });
+        applyFilter();
+      };
+
+      chips.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActiveChip(btn.getAttribute('data-cat-chip') || 'all');
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          input.value = '';
+          setActiveChip('all');
+        });
+      }
+
       const params = new URLSearchParams(window.location.search);
       const initialQ = params.get('q');
       if (initialQ) {
         input.value = initialQ;
-        applyFilter(initialQ);
+        applyFilter();
       }
 
-      input.addEventListener('input', () => {
-        applyFilter(input.value);
-      });
+      input.addEventListener('input', applyFilter);
     })();
   </script>
 </BaseLayout>

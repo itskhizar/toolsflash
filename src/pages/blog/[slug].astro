@@ -1,25 +1,54 @@
 ---
 import BlogLayout from '@/layouts/BlogLayout.astro';
-import { getPostBySlug, getRelatedPosts, processHtmlWithToc } from '@/lib/directus';
+import NotFoundPage from '@/components/shared/NotFoundPage.astro';
+import {
+  getKeepReadingPosts,
+  getPostBySlug,
+  getRelatedPosts,
+  processHtmlWithToc,
+  type BlogPost,
+  type TocItem,
+} from '@/lib/directus';
 
 export const prerender = false;
 
 const { slug } = Astro.params;
 const post = slug ? await getPostBySlug(slug) : null;
 
+let html = '';
+let toc: TocItem[] = [];
+let relatedPosts: BlogPost[] = [];
+let keepReadingPosts: BlogPost[] = [];
+
 if (!post) {
-  return new Response(null, { status: 404, statusText: 'Not Found' });
+  Astro.response.status = 404;
+} else {
+  Astro.response.headers.set(
+    'Cache-Control',
+    'public, s-maxage=3600, stale-while-revalidate=86400'
+  );
+  const processed = processHtmlWithToc(post.content);
+  html = processed.html;
+  toc = processed.toc;
+  relatedPosts = await getRelatedPosts(post.slug, post.category?.slug, 3);
+  keepReadingPosts = await getKeepReadingPosts(
+    [post.slug, ...relatedPosts.map((p) => p.slug)],
+    4
+  );
 }
-
-Astro.response.headers.set(
-  'Cache-Control',
-  'public, s-maxage=3600, stale-while-revalidate=86400'
-);
-
-const { html, toc } = processHtmlWithToc(post.content);
-const relatedPosts = await getRelatedPosts(post.slug, post.category?.slug);
 ---
 
-<BlogLayout post={post} toc={toc} relatedPosts={relatedPosts}>
-  <Fragment set:html={html} />
-</BlogLayout>
+{
+  post ? (
+    <BlogLayout
+      post={post}
+      toc={toc}
+      relatedPosts={relatedPosts}
+      keepReadingPosts={keepReadingPosts}
+    >
+      <Fragment set:html={html} />
+    </BlogLayout>
+  ) : (
+    <NotFoundPage />
+  )
+}

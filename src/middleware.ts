@@ -1,0 +1,96 @@
+import { defineMiddleware } from 'astro:middleware';
+import { getRedirectTarget } from '@/lib/directus';
+
+/**
+ * Legacy / policy-removed routes that must permanently return HTTP 410 Gone.
+ * Video downloaders and unapproved high-abuse tools are permanently retired.
+ */
+const GONE_PATHS = new Set([
+  '/video-downloader',
+  '/youtube-downloader',
+  '/tiktok-downloader',
+  '/instagram-downloader',
+  '/facebook-downloader',
+  '/twitter-downloader',
+  '/x-downloader',
+  '/temp-mail',
+  '/url-shortener',
+  '/ai-image-generator',
+  '/voice-to-text',
+  '/ai-text-summarizer',
+  '/room-layout-planner',
+  '/receipt-splitter',
+]);
+
+function renderGoneHtml(pathname: string): string {
+  const safePath = pathname.replace(/[<>&"]/g, '');
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>410 Gone — Page Permanently Removed | ToolsFlash</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 3rem 1.25rem; }
+    .card { max-width: 36rem; margin: 4rem auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 2rem; text-align: center; }
+    h1 { margin: 0 0 0.75rem; font-size: 1.75rem; }
+    p { color: #475569; line-height: 1.6; margin: 0.5rem 0; }
+    a { display: inline-block; margin-top: 1.25rem; background: #be123c; color: #fff; text-decoration: none; font-weight: 600; padding: 0.7rem 1.25rem; border-radius: 0.75rem; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>410 — Page Permanently Removed</h1>
+    <p>The page <code>${safePath}</code> has been permanently retired and is no longer available on ToolsFlash.</p>
+    <p>Explore our fast, private browser utilities for everyday tasks instead.</p>
+    <a href="/tools">Browse All Live Tools &rarr;</a>
+  </main>
+</body>
+</html>`;
+}
+
+export const onRequest = defineMiddleware(async (context, next) => {
+  const { url } = context;
+  const rawPath = url.pathname;
+  const normalized = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
+  const lower = normalized.toLowerCase();
+
+  // 1. Permanently retired routes -> HTTP 410 Gone
+  if (GONE_PATHS.has(lower)) {
+    return new Response(renderGoneHtml(normalized), {
+      status: 410,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Cache-Control': 'public, max-age=86400',
+      },
+    });
+  }
+
+  // 2. Skip redirect lookup during static prerender or for static/API assets
+  if (
+    !context.isPrerendered &&
+    !lower.startsWith('/_astro/') &&
+    !lower.startsWith('/api/') &&
+    !lower.startsWith('/images/') &&
+    !lower.includes('.')
+  ) {
+    // 2a. Enforce single non-trailing-slash URL policy via 301
+    if (rawPath.length > 1 && rawPath.endsWith('/')) {
+      return context.redirect(`${normalized}${url.search}`, 301);
+    }
+
+    // 2b. Directus redirects collection lookup (301/302 for renamed blog slugs)
+    try {
+      const redirectRule = await getRedirectTarget(normalized);
+      if (redirectRule && redirectRule.target && redirectRule.target !== normalized) {
+        return context.redirect(redirectRule.target, redirectRule.status_code === 302 ? 302 : 301);
+      }
+    } catch {
+      // Never block requests if CMS redirect lookup fails
+    }
+  }
+
+  return next();
+});

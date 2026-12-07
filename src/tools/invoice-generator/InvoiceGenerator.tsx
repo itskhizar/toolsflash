@@ -49,8 +49,8 @@ export const InvoiceGenerator: React.FC = () => {
     });
   };
 
-  const handleDownload = () => {
-    const bytes = buildInvoicePdfBytes(data);
+  const handleDownload = async () => {
+    const bytes = await buildInvoicePdfBytes(data);
     const blob = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
     downloadBlob(blob, `${sanitizeFilename(data.invoiceNumber || 'invoice', 'invoice')}.pdf`);
   };

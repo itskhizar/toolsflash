@@ -1,78 +1,96 @@
 ---
+import { SITE_SHORT_MISSION, SITE_TAGLINE } from '@/lib/seo';
+
 const year = new Date().getFullYear();
 ---
 
-<footer class="mt-16 border-t border-slate-200 bg-white">
+<footer class="mt-16 border-t border-outline-variant bg-surface pb-20 md:pb-0">
   <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-    <div class="grid gap-10 md:grid-cols-4">
-      <!-- Brand & Privacy statement -->
-      <div class="md:col-span-1">
-        <a href="/" class="inline-flex items-center gap-2 text-slate-900">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      <!-- Brand, Tagline & Short Mission -->
+      <div>
+        <a href="/" class="inline-flex items-center gap-2.5 text-on-surface">
           <img src="/favicon.svg?v=2" alt="" class="h-8 w-8 rounded-lg" width="32" height="32" />
-          <span class="font-headline text-base font-extrabold tracking-tight">
-            Tools<span class="text-primary">Flash</span>
+          <span class="flex flex-col leading-none">
+            <span class="font-headline text-base font-extrabold tracking-tight">
+              Tools<span class="text-primary">Flash</span>
+            </span>
+            <span class="mt-0.5 text-[11px] font-medium text-on-surface-variant">
+              {SITE_TAGLINE}
+            </span>
           </span>
         </a>
-        <p class="mt-3 text-sm leading-relaxed text-slate-600">
-          Fast, free everyday online utilities that run directly inside your browser. Your files are
-          never uploaded to any server.
+        <p class="mt-3 text-sm leading-relaxed text-on-surface-variant">
+          {SITE_SHORT_MISSION}
         </p>
         <div
           class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700"
         >
-          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg
+            class="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
               d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
             ></path>
           </svg>
-          Zero File Uploads
+          Fast, Free &amp; Browser-Based
         </div>
       </div>
 
-      <!-- Tools -->
+      <!-- Popular Tools -->
       <div>
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-900">Popular Tools</h3>
-        <ul class="mt-3 space-y-2 text-sm text-slate-600">
-          <li><a href="/compress-pdf" class="hover:text-blue-600">Compress PDF</a></li>
-          <li><a href="/merge-pdf" class="hover:text-blue-600">Merge PDF</a></li>
-          <li><a href="/pdf-to-word" class="hover:text-blue-600">PDF to Word</a></li>
-          <li><a href="/compress-image" class="hover:text-blue-600">Compress Image</a></li>
-          <li><a href="/loan-emi-calculator" class="hover:text-blue-600">Loan &amp; EMI Calculator</a></li>
-          <li><a href="/invoice-generator" class="hover:text-blue-600">Invoice Generator</a></li>
-          <li><a href="/resume-builder" class="hover:text-blue-600">Resume Builder</a></li>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-on-surface">Popular Tools</h3>
+        <ul class="mt-3 space-y-2 text-sm text-on-surface-variant">
+          <li><a href="/merge-pdf" class="hover:text-primary">Merge PDF</a></li>
+          <li><a href="/split-pdf" class="hover:text-primary">Split PDF</a></li>
+          <li><a href="/jpg-to-pdf" class="hover:text-primary">JPG to PDF</a></li>
+          <li><a href="/compress-image" class="hover:text-primary">Compress Image</a></li>
+          <li><a href="/word-counter" class="hover:text-primary">Word Counter</a></li>
+          <li><a href="/qr-code-generator" class="hover:text-primary">QR Code Generator</a></li>
+          <li><a href="/loan-emi-calculator" class="hover:text-primary">Loan &amp; EMI Calculator</a></li>
+          <li><a href="/json-formatter" class="hover:text-primary">JSON Formatter</a></li>
         </ul>
       </div>
 
-      <!-- Categories & Resources -->
+      <!-- Categories & Blog -->
       <div>
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-900">Browse</h3>
-        <ul class="mt-3 space-y-2 text-sm text-slate-600">
-          <li><a href="/tools" class="hover:text-blue-600">All 28 Tools</a></li>
-          <li><a href="/category/pdf" class="hover:text-blue-600">PDF &amp; Document Tools</a></li>
-          <li><a href="/category/image" class="hover:text-blue-600">Image Tools</a></li>
-          <li><a href="/category/calculator" class="hover:text-blue-600">Finance &amp; Calculators</a></li>
-          <li><a href="/category/developer" class="hover:text-blue-600">Developer Tools</a></li>
-          <li><a href="/category/text" class="hover:text-blue-600">Text &amp; OCR Tools</a></li>
-          <li><a href="/blog" class="hover:text-blue-600">Guides &amp; Blog</a></li>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-on-surface">Categories</h3>
+        <ul class="mt-3 space-y-2 text-sm text-on-surface-variant">
+          <li><a href="/tools" class="hover:text-primary">All Tools</a></li>
+          <li><a href="/pdf-tools" class="hover:text-primary">PDF Tools</a></li>
+          <li><a href="/image-tools" class="hover:text-primary">Image Tools</a></li>
+          <li><a href="/text-tools" class="hover:text-primary">Text Tools</a></li>
+          <li><a href="/calculators" class="hover:text-primary">Calculators</a></li>
+          <li><a href="/developer-tools" class="hover:text-primary">Developer Tools</a></li>
+          <li><a href="/blog" class="hover:text-primary">Blog</a></li>
         </ul>
       </div>
 
       <!-- Company & Legal -->
       <div>
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-900">Company &amp; Legal</h3>
-        <ul class="mt-3 space-y-2 text-sm text-slate-600">
-          <li><a href="/about" class="hover:text-blue-600">About ToolsFlash</a></li>
-          <li><a href="/privacy-policy" class="hover:text-blue-600">Privacy Policy</a></li>
-          <li><a href="/terms" class="hover:text-blue-600">Terms of Service</a></li>
-          <li><a href="/contact" class="hover:text-blue-600">Contact Us</a></li>
-          <li><a href="/admin" class="hover:text-blue-600">Blog Admin Dashboard</a></li>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-on-surface">
+          Company &amp; Legal
+        </h3>
+        <ul class="mt-3 space-y-2 text-sm text-on-surface-variant">
+          <li><a href="/about" class="hover:text-primary">About ToolsFlash</a></li>
+          <li><a href="/contact" class="hover:text-primary">Contact Us</a></li>
+          <li><a href="/privacy-policy" class="hover:text-primary">Privacy Policy</a></li>
+          <li><a href="/terms" class="hover:text-primary">Terms of Service</a></li>
+          <li><a href="/cookie-policy" class="hover:text-primary">Cookie Policy</a></li>
+          <li><a href="/disclaimer" class="hover:text-primary">Disclaimer &amp; DMCA</a></li>
+          <li><a href="/rss.xml" class="hover:text-primary">Blog RSS Feed</a></li>
           <li>
             <button
               type="button"
               data-open-cookie-settings
-              class="cursor-pointer text-left hover:text-blue-600"
+              class="cursor-pointer text-left hover:text-primary"
             >
               Cookie Settings
             </button>
@@ -82,10 +100,10 @@ const year = new Date().getFullYear();
     </div>
 
     <div
-      class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row"
+      class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-outline-variant pt-6 text-xs text-on-surface-variant sm:flex-row"
     >
       <p>&copy; {year} ToolsFlash (toolsflash.org). All rights reserved.</p>
-      <p>Built for speed, privacy, and zero clutter.</p>
+      <p>{SITE_TAGLINE}</p>
     </div>
   </div>
 </footer>

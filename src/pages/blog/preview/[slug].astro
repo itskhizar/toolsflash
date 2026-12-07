@@ -1,0 +1,36 @@
+---
+import BlogLayout from '@/layouts/BlogLayout.astro';
+import NotFoundPage from '@/components/shared/NotFoundPage.astro';
+import { getPostPreviewBySlug, processHtmlWithToc } from '@/lib/directus';
+
+export const prerender = false;
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+
+const { slug } = Astro.params;
+const previewToken = Astro.url.searchParams.get('token') || '';
+const post = slug && previewToken ? await getPostPreviewBySlug(slug, previewToken) : null;
+
+if (!post) {
+  Astro.response.status = 404;
+}
+
+const processed = post ? processHtmlWithToc(post.content || '') : { html: '', toc: [] };
+---
+
+{
+  post ? (
+    <BlogLayout
+      post={post}
+      toc={processed.toc}
+      relatedPosts={[]}
+      keepReadingPosts={[]}
+      isPreview={true}
+    >
+      <Fragment set:html={processed.html} />
+    </BlogLayout>
+  ) : (
+    <NotFoundPage />
+  )
+}

@@ -1,0 +1,119 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+export const prerender = true;
+
+const LAST_UPDATED = 'December 6, 2026';
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Cookie Policy', url: '/cookie-policy' },
+];
+---
+
+<BaseLayout
+  title="Cookie Policy — ToolsFlash"
+  description="Learn how ToolsFlash uses essential browser storage, consent preferences, optional analytics, and Google AdSense cookies, and how to control them."
+  canonicalPath="/cookie-policy"
+  noAds
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <article class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs sm:p-10">
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        Cookie Policy
+      </h1>
+      <p class="mt-2 text-xs font-medium text-slate-500">Last updated: {LAST_UPDATED}</p>
+
+      <div class="prose-content mt-6">
+        <p>
+          This Cookie Policy explains what cookies and local browser storage mechanisms{' '}
+          <strong>ToolsFlash</strong> (<code>toolsflash.org</code>) uses, why we use them, and how
+          you can manage or revoke your preferences at any time.
+        </p>
+
+        <h2>1. Strictly Necessary Storage</h2>
+        <p>
+          These small browser entries are required for basic site preferences and do not track you
+          across other websites:
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Purpose</th>
+              <th>Retention</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>tf_theme</code></td>
+              <td>localStorage</td>
+              <td>Remembers whether you chose Light or Dark mode</td>
+              <td>Until cleared</td>
+            </tr>
+            <tr>
+              <td><code>tf_cookie_consent</code></td>
+              <td>Cookie &amp; localStorage</td>
+              <td>Saves your consent decision (<code>essential</code> or <code>all</code>)</td>
+              <td>12 months</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>2. Analytics Cookies (Consent-Gated)</h2>
+        <p>
+          We may use privacy-friendly traffic measurement (such as cookieless Cloudflare Web
+          Analytics, or Plausible / Google Analytics 4 strictly behind your consent) to understand
+          which tools are most helpful and spot technical errors. Consent-gated analytics scripts do
+          not load if you select <strong>Essential Only</strong>.
+        </p>
+
+        <h2>3. Advertising Cookies (Google AdSense)</h2>
+        <p>
+          When advertising is enabled on ToolsFlash, third-party vendors including Google may use
+          cookies (such as the DoubleClick/AdSense cookies) to serve ads based on your prior visits
+          to this website or other websites, limit ad repetition, and measure ad performance.
+        </p>
+        <ul>
+          <li>
+            Manage Google ad personalization via{' '}
+            <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">
+              Google Ads Settings
+            </a>
+            .
+          </li>
+          <li>
+            Opt out of participating third-party ad networks at{' '}
+            <a href="https://optout.aboutads.info/" target="_blank" rel="noopener noreferrer">
+              aboutads.info
+            </a>
+            .
+          </li>
+        </ul>
+
+        <h2>4. Manage Your Preferences</h2>
+        <p>
+          You can update your ToolsFlash cookie preference at any time by clicking the button below,
+          or by adjusting cookie settings directly in your browser (Chrome, Firefox, Safari, or
+          Edge).
+        </p>
+      </div>
+
+      <div class="mt-6">
+        <button
+          type="button"
+          data-open-cookie-settings
+          class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          Open Cookie Preferences
+        </button>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

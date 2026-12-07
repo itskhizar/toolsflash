@@ -1,0 +1,11 @@
+# Shared Security Headers Snippet for ToolsFlash Nginx Locations
+# Install at: /etc/nginx/snippets/toolsflash-security-headers.conf
+# Included in server {} and in every location {} that sets add_header,
+# because Nginx drops inherited server-level add_header directives whenever a location defines its own.
+
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://pagead2.googlesyndication.com https://partner.googleadservices.com https://tpc.googlesyndication.com https://fundingchoicesmessages.google.com https://static.cloudflareinsights.com https://www.googletagmanager.com https://plausible.io https://challenges.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://toolsflash.org https://admin.toolsflash.org https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com; font-src 'self' data:; connect-src 'self' blob: https://open.er-api.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://cloudflareinsights.com https://www.google-analytics.com https://plausible.io https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net; worker-src 'self' blob:; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://challenges.cloudflare.com https://fundingchoicesmessages.google.com; object-src 'none'; base-uri 'self';" always;

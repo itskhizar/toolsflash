@@ -1,0 +1,91 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getToolConfigBySlug } from '@/lib/tools-registry';
+import type { ToolConfig } from '@/lib/tool-types';
+
+const POPULAR_SLUGS = [
+  'merge-pdf',
+  'split-pdf',
+  'jpg-to-pdf',
+  'compress-image',
+  'qr-code-generator',
+  'text-to-pdf',
+  'loan-emi-calculator',
+  'json-formatter',
+];
+
+const popularTools = POPULAR_SLUGS.map((slug) => getToolConfigBySlug(slug)).filter(
+  (t): t is ToolConfig => Boolean(t)
+);
+---
+
+<BaseLayout
+  title="Page Not Found (404) — ToolsFlash"
+  description="The page you requested could not be found on ToolsFlash. Search for a tool or browse our most popular free browser utilities."
+  canonicalPath="/404"
+  noindex
+  noAds
+>
+  <div class="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
+    <p class="text-sm font-extrabold uppercase tracking-widest text-primary">404 Error</p>
+    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+      Page not found
+    </h1>
+    <p class="mt-4 text-base leading-relaxed text-slate-600">
+      Sorry, we couldn’t find the page you requested. Try searching for a utility or jump straight
+      to one of our popular browser tools below.
+    </p>
+
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <button
+        type="button"
+        data-open-search
+        class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+      >
+        <svg
+          class="h-4 w-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+          ></path>
+        </svg>
+        Search Tools
+      </button>
+      <a
+        href="/"
+        class="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+      >
+        Back to Home
+      </a>
+      <a
+        href="/tools"
+        class="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+      >
+        Browse All Tools
+      </a>
+    </div>
+
+    <div class="mt-10">
+      <p class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Popular Tools</p>
+      <div class="flex flex-wrap justify-center gap-2">
+        {
+          popularTools.map((tool) => (
+            <a
+              href={`/${tool.slug}`}
+              class="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary"
+            >
+              {tool.name}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</BaseLayout>

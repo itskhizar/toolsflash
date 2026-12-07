@@ -5,52 +5,57 @@ export const compressPdfConfig: ToolConfig = {
   name: 'Compress PDF',
   category: 'pdf',
   badge: 'Popular',
-  seoTitle: 'Compress PDF Free Online — Reduce PDF Size | ToolsFlash',
+  privacyBadge: 'Processed in your browser - no uploads',
+  seoTitle: 'Compress PDF Free Online - Reduce PDF Size | ToolsFlash',
   seoDescription:
-    'Shrink PDF file size directly in your browser without uploading private documents. Choose Low, Recommended, or Extreme compression with instant download.',
+    'Shrink PDF file size directly in your browser without uploading private documents. Choose lossless, balanced, or maximum compression with instant download.',
   h1: 'Compress PDF Online Free',
   intro:
-    'Reduce PDF file sizes in seconds for email attachments, job portals, and government uploads. Choose lossless structural optimization or aggressive image re-encoding—100% locally inside your browser.',
+    'Compress PDF reduces the file size of large PDF documents for email attachments and portal uploads, right in your browser.',
   shortDescription: 'Reduce PDF size for email and uploads without leaving your browser.',
   icon: 'pdf-compress',
   howTo: [
-    'Drag and drop your PDF file into the upload zone or click to browse from your device.',
-    'Select a compression level: Lossless Structure (preserves selectable text), Balanced (150 DPI JPEG), or Maximum Compression (110 DPI JPEG).',
-    'Click "Compress PDF" to optimize your document locally inside your browser.',
-    'Review the exact before-and-after file size reduction and click "Download Compressed PDF".',
+    'Drag and drop your PDF file into the workspace or click to browse from your device.',
+    'Choose a compression level: Lossless Structure (keeps selectable text), Balanced (150 DPI JPEG), or Maximum Compression (110 DPI JPEG).',
+    'Click "Compress PDF" to optimize the file locally in your browser.',
+    'Review the before-and-after file size reduction and click "Download Compressed PDF".',
+  ],
+  whyUse: [
+    'Keeps contracts, tax records, and ID scans strictly on your device with zero server uploads.',
+    'Shows exact original size, compressed size, and percentage saved before you download.',
+    'Offers both lossless structural cleanup for text PDFs and image re-encoding for heavy scans.',
+    'Free to use with no account signup, daily file limits, or added watermarks.',
+  ],
+  tips: [
+    'Use Lossless Structure for digital resumes, invoices, and reports where crisp vector text and clickable links must stay intact.',
+    'Use Balanced mode (150 DPI) for scanned contracts or slide decks that need a 40% to 70% size reduction while staying clear to read.',
+    'Switch to Maximum Compression (110 DPI) when you need to fit multi-page mobile scans beneath strict 2 MB or 5 MB upload caps.',
+  ],
+  privacyNote:
+    'Compress PDF runs locally in your browser using pdf-lib and PDF.js. Your PDF file is never uploaded to ToolsFlash servers or stored online.',
+  limitations: [
+    'Very small, text-only PDFs are already compact and may not shrink further in image-based modes; use Lossless Structure for those.',
+    'Balanced and Maximum modes rasterize pages into optimized JPEG images, which removes selectable text and interactive hyperlinks.',
+    'Password-protected PDFs that require an open password must be unlocked before compressing; keep batches under 100 MB for smooth browser memory usage.',
   ],
   faq: [
     {
       q: 'Are my PDF documents uploaded to a server during compression?',
-      a: 'No. Every byte of compression runs inside your own browser tab using pdf-lib and PDF.js. Confidential contracts, tax forms, and ID scans never leave your device.',
+      a: 'No. Every step of compression runs inside your own browser tab using pdf-lib and PDF.js. Confidential contracts, tax forms, and ID scans stay on your device.',
     },
     {
-      q: 'What is the difference between Lossless Structure and Balanced / Maximum compression?',
-      a: 'Lossless Structure strips unused metadata and optimizes PDF object streams while keeping selectable vector text intact. Balanced and Maximum compression re-render heavy scanned or photo-rich pages at optimized JPEG quality for dramatic size drops (often 50%–85% smaller).',
+      q: 'What is the difference between Lossless Structure and Balanced or Maximum compression?',
+      a: 'Lossless Structure strips unused metadata and optimizes PDF object streams while preserving selectable vector text. Balanced and Maximum modes re-render photo-heavy or scanned pages at lower JPEG resolution for much smaller file sizes.',
     },
     {
       q: 'Why did a tiny text-only PDF not shrink much in Balanced mode?',
-      a: 'Pure text PDFs are already very compact, so converting text to raster images can make them larger. ToolsFlash automatically warns you and offers Lossless Structure optimization for text-heavy files.',
+      a: 'Pure text PDFs are already tiny, so converting vector text to raster images can increase size. ToolsFlash warns you and recommends Lossless Structure for text-heavy files.',
     },
     {
-      q: 'Can I compress PDFs for US/UK/Canada email attachment limits (e.g. under 10 MB or 2 MB)?',
-      a: 'Yes. Choosing Maximum Compression shrinks large scanned packets and multi-page receipts cleanly below strict portal and email size caps.',
+      q: 'Can I compress PDFs to fit under 2 MB, 5 MB, or 10 MB portal limits?',
+      a: 'Yes. Choosing Balanced or Maximum Compression shrinks scanned packets and photo-rich PDFs cleanly below common email and portal attachment limits.',
     },
   ],
   related: ['merge-pdf', 'split-pdf', 'pdf-to-jpg'],
   keywords: ['compress pdf', 'pdf compressor', 'reduce pdf file size', 'shrink pdf free'],
-  sections: [
-    {
-      heading: 'Why Compressing PDFs Privately Matters',
-      body: 'PDF compressor searches exceed hundreds of thousands every month because scanned contracts, mortgage paperwork, academic transcripts, and visa packets routinely exceed 10 MB portal limits. Uploading those sensitive files to remote cloud compressors exposes personal data to third-party servers. ToolsFlash performs the entire compression workflow inside your browser so your documents stay strictly on your computer or phone.',
-    },
-    {
-      heading: 'Pick the Ideal Mode for Your Document Type',
-      body: 'Use Lossless Structure mode when compressing digital reports, resumes, or invoices where crisp selectable text and links matter most. Switch to Balanced or Maximum Compression when shrinking photo-heavy portfolios, mobile camera scans, or slide decks that contain oversized embedded bitmaps.',
-    },
-    {
-      heading: 'Built for Fast Email and Portal Uploads',
-      body: 'Before you download, ToolsFlash displays the original file size, compressed size, and exact percentage saved so you can immediately verify whether your file fits beneath 2 MB, 5 MB, or 10 MB attachment caps.',
-    },
-  ],
 };

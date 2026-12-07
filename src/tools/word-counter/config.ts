@@ -4,52 +4,57 @@ export const wordCounterConfig: ToolConfig = {
   slug: 'word-counter',
   name: 'Word Counter',
   category: 'text',
+  privacyBadge: 'Processed in your browser - no uploads',
   seoTitle: 'Free Word Counter & Character Count Online | ToolsFlash',
   seoDescription:
     'Count words, characters (with and without spaces), sentences, paragraphs, reading time, and top keyword density instantaneously in your browser.',
   h1: 'Free Online Word & Character Counter',
   intro:
-    'Instantly count words, characters, sentences, paragraphs, reading time, and top SEO keywords as you type or paste—100% locally in your browser so private essays and drafts stay completely yours.',
-  shortDescription: 'Real-time word count, character count, reading time & keywords.',
+    'Word Counter calculates exact words, characters, sentences, reading time, and top keywords as you type, right in your browser.',
+  shortDescription: 'Real-time word count, character count, reading time, and keywords.',
   icon: 'word-count',
   howTo: [
-    'Type directly into the editor or paste your article, essay, cover letter, or social media caption.',
-    'Watch words, characters (with and without spaces), sentences, and paragraphs update instantaneously.',
-    'Check estimated reading time (200 WPM) and speaking time (130 WPM) for presentations.',
-    'Review the Top Keyword Density table to spot repetitive phrasing or optimize SEO articles.',
+    'Type directly into the editor or paste your essay, blog draft, cover letter, or social post.',
+    'Review live counts for words, characters with spaces, characters without spaces, sentences, and paragraphs.',
+    'Check estimated silent reading time (200 WPM) and speaking time (130 WPM) for scripts and talks.',
+    'Inspect the Top Keyword Density table to catch repetitive phrasing or balance SEO terms.',
+  ],
+  whyUse: [
+    'Updates every writing metric instantaneously on each keystroke with zero page reloads or lag.',
+    'Tracks characters with and without spaces side by side for strict essay, title, meta description, and social limits.',
+    'Highlights recurring content words while filtering out common stop words so you can spot repetition fast.',
+    'Keeps unpublished manuscripts, client drafts, and personal essays private inside your browser tab.',
+  ],
+  tips: [
+    'Keep SEO title tags at or under 60 characters and meta descriptions at or under 155 characters using the live character counter.',
+    'Use the speaking time estimate (130 words per minute) when rehearsing presentations, podcasts, or wedding speeches.',
+    'After checking word count, copy your text into Text Case Converter to standardize headings or Text to PDF to export a clean handout.',
+  ],
+  privacyNote:
+    'Word Counter runs 100% in JavaScript inside your browser tab. Nothing you type or paste is transmitted to or stored on ToolsFlash servers.',
+  limitations: [
+    'Counts words using standard whitespace and punctuation boundaries, which may differ slightly from word processors on hyphenated compounds or CJK scripts without spaces.',
+    'Plain text mode does not preserve rich formatting such as bold text, footnotes, or Word comment balloons.',
+    'Does not auto-save text after closing or refreshing the tab; keep your main draft in a document editor.',
   ],
   faq: [
     {
       q: 'Is my essay, article, or client draft sent to a server?',
-      a: 'Never. All text analysis executes locally inside your browser tab in real time—nothing you type or paste leaves your device.',
+      a: 'No. All text counting and keyword analysis execute locally inside your browser tab in real time, so nothing you write leaves your device.',
     },
     {
       q: 'How is reading time calculated?',
-      a: 'Reading time uses an average silent adult reading pace of 200 words per minute (WPM), while speaking time uses a comfortable presentation pace of 130 WPM.',
+      a: 'Reading time uses an average silent adult reading speed of 200 words per minute (WPM), while speaking time uses a steady presentation pace of 130 WPM.',
     },
     {
       q: 'Does the character counter show counts both with and without spaces?',
-      a: 'Yes! Both metrics are displayed side by side—essential for SEO meta descriptions (155 chars), Google titles (60 chars), X/Twitter posts, and university essay limits.',
+      a: 'Yes. Both metrics update side by side, making it easy to meet SEO metadata caps, form field limits, and academic assignment guidelines.',
     },
     {
       q: 'What is the Keyword Density section used for?',
-      a: 'Writers and SEO specialists check keyword density to verify that target topics appear naturally without accidental keyword stuffing or repetitive words.',
+      a: 'Writers and editors check keyword density to make sure main topics appear naturally without accidental repetition or keyword stuffing.',
     },
   ],
-  related: ['text-case-converter', 'text-to-pdf', 'ocr-image-to-text'],
+  related: ['text-case-converter', 'text-to-pdf', 'ocr-image-to-text', 'resume-builder'],
   keywords: ['word counter', 'character counter', 'essay word count', 'reading time calculator'],
-  sections: [
-    {
-      heading: 'Essential Writing Metrics for Students, Bloggers, and Marketers',
-      body: 'Whether you are hitting a 1,500-word college assignment target, keeping a meta description under 155 characters, or timing a 5-minute wedding speech, accurate live counts save constant switching between apps. ToolsFlash calculates every metric on every keystroke with zero lag.',
-    },
-    {
-      heading: 'Built-In Keyword Density Analysis',
-      body: 'Beyond raw totals, ToolsFlash filters out common English stop words ("the", "and", "is") and lists your top recurring content words alongside their exact percentage density so you can polish tone and SEO clarity effortlessly.',
-    },
-    {
-      heading: 'Completely Private Writing Scratchpad',
-      body: 'Confidential emails, unpublished manuscripts, and job applications stay strictly inside your local browser session.',
-    },
-  ],
 };

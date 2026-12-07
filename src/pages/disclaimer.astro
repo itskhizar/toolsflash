@@ -1,0 +1,80 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+export const prerender = true;
+
+const LAST_UPDATED = 'December 6, 2026';
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Disclaimer & DMCA', url: '/disclaimer' },
+];
+---
+
+<BaseLayout
+  title="Disclaimer & DMCA Notice — ToolsFlash"
+  description="General, financial, and health calculator disclaimers plus DMCA copyright contact procedures for ToolsFlash (toolsflash.org)."
+  canonicalPath="/disclaimer"
+  noAds
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <article class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs sm:p-10">
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        Disclaimer &amp; DMCA
+      </h1>
+      <p class="mt-2 text-xs font-medium text-slate-500">Last updated: {LAST_UPDATED}</p>
+
+      <div class="prose-content mt-6">
+        <h2>1. General Utility &amp; File Accuracy</h2>
+        <p>
+          ToolsFlash provides free browser-based file, text, and developer tools for everyday
+          convenience. While we test our utilities carefully, browser rendering engines, custom PDF
+          fonts, and malformed source files can vary across devices. Always inspect your downloaded
+          output before submitting important documents and keep original backups.
+        </p>
+
+        <h2>2. Financial &amp; Health Calculators</h2>
+        <p>
+          Results from the <a href="/loan-emi-calculator">Loan &amp; EMI Calculator</a>,{' '}
+          <a href="/currency-converter">Currency Converter</a>,{' '}
+          <a href="/percentage-calculator">Percentage Calculator</a>, and{' '}
+          <a href="/bmi-calculator">BMI Calculator</a> are mathematical estimates for informational
+          purposes only. They do not constitute financial, lending, investment, tax, or medical
+          advice. Lender fees, compounding rules, live bank spreads, and clinical health
+          assessments may differ from simplified online formulas.
+        </p>
+
+        <h2>3. External Links</h2>
+        <p>
+          Articles on the <a href="/blog">ToolsFlash Blog</a> may reference external documentation
+          or official resources. We are not responsible for the content, availability, or privacy
+          practices of third-party websites.
+        </p>
+
+        <h2>4. Copyright &amp; DMCA Takedown Requests</h2>
+        <p>
+          ToolsFlash respects intellectual property rights and does not host user-uploaded files.
+          If you believe any original page or blog media hosted on <code>toolsflash.org</code>{' '}
+          infringes your copyright, please email{' '}
+          <a href="mailto:privacy@toolsflash.org">privacy@toolsflash.org</a> with the subject line{' '}
+          <code>DMCA Notice</code> and include:
+        </p>
+        <ul>
+          <li>Your full name and contact information (email and/or mailing address).</li>
+          <li>Identification of the copyrighted work you claim has been infringed.</li>
+          <li>The exact ToolsFlash URL where the material appears.</li>
+          <li>
+            A good-faith statement that the disputed use is not authorized by the copyright owner,
+            its agent, or the law, and a statement under penalty of perjury that your notice is
+            accurate.
+          </li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

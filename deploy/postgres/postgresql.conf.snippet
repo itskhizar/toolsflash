@@ -1,0 +1,30 @@
+# PostgreSQL 16 Low-Memory Tuning Snippet for Shared 2 GB RAM AlmaLinux 9 VPS
+# Append or place in /var/lib/pgsql/16/data/conf.d/toolsflash.conf
+# (Ensure `include_dir = 'conf.d'` is uncommented in /var/lib/pgsql/16/data/postgresql.conf)
+# Then restart: sudo systemctl restart postgresql-16
+
+# Security: listen strictly on localhost (never expose 5432 publicly)
+listen_addresses = '127.0.0.1'
+port = 5432
+
+# Conservative memory limits for a 2 GB VPS shared with Directus + Astro + Nginx.
+# Note: General PostgreSQL guides often suggest shared_buffers = ~25% of RAM (~512MB),
+# which leaves too little headroom on a 2 GB box running Node services.
+# Start at 128MB (or raise to 192MB only after measuring real RAM with `free -m`).
+shared_buffers = 128MB
+effective_cache_size = 512MB
+work_mem = 4MB
+maintenance_work_mem = 64MB
+wal_buffers = 4MB
+
+# Cap concurrent connections to match Directus (max 5) + Astro (max 5) + admin/backup tools
+max_connections = 20
+
+# SSD-friendly planner & checkpoint tuning
+random_page_cost = 1.1
+checkpoint_completion_target = 0.9
+effective_io_concurrency = 200
+
+# Logging (kept concise to save 40 GB disk space)
+log_min_duration_statement = 1000
+log_checkpoints = on

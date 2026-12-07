@@ -1,8 +1,16 @@
 @import "tailwindcss";
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/600.css";
+@import "@fontsource/dm-sans/700.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Stitch Brand & Surface Palette (Light Defaults) */
+  /* Refined Neutral + Confident Crimson Accent Palette (Light Mode Default) */
   --color-primary: #be123c;
   --color-on-primary: #ffffff;
   --color-primary-container: #fff1f2;
@@ -31,11 +39,11 @@
   --color-on-surface: #18181b;
   --color-on-surface-variant: #52525b;
   --color-outline: #71717a;
-  --color-outline-variant: #d4d4d8;
+  --color-outline-variant: #e4e4e7;
   --color-inverse-surface: #18181b;
   --color-inverse-on-surface: #fafafa;
 
-  /* Map standard utility shades seamlessly to Stitch tokens */
+  /* Map utility shades seamlessly to design tokens */
   --color-blue-50: #fff1f2;
   --color-blue-100: #ffe4e6;
   --color-blue-200: #fecdd3;
@@ -53,16 +61,16 @@
   --color-emerald-700: #115e59;
   --color-slate-50: #f8f7f7;
   --color-slate-100: #f1efef;
-  --color-slate-200: #d4d4d8;
+  --color-slate-200: #e4e4e7;
   --color-slate-300: #d4d4d8;
   --color-slate-400: #71717a;
-  --color-slate-500: #71717a;
+  --color-slate-500: #63636e;
   --color-slate-600: #52525b;
   --color-slate-700: #3f3f46;
   --color-slate-800: #27272a;
   --color-slate-900: #18181b;
 
-  /* Stitch Typography */
+  /* Self-Hosted Typography */
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-headline: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -124,7 +132,7 @@ html.dark {
   --color-slate-100: #1f1f26;
   --color-slate-200: #2e2e38;
   --color-slate-300: #3f3f4d;
-  --color-slate-400: #71717a;
+  --color-slate-400: #8c8c99;
   --color-slate-500: #a1a1aa;
   --color-slate-600: #c4c4cc;
   --color-slate-700: #e4e4e7;
@@ -144,7 +152,6 @@ html.dark .bg-white\/95 {
 
 html.dark .bg-rose-50,
 html.dark .bg-violet-50,
-html.dark .bg-amber-50,
 html.dark .bg-red-50 {
   background-color: #271a22 !important;
   color: #fecdd3 !important;
@@ -154,7 +161,6 @@ html.dark .bg-red-50 {
 html.dark .text-rose-700,
 html.dark .text-violet-700,
 html.dark .text-amber-700,
-html.dark .text-amber-800,
 html.dark .text-red-700,
 html.dark .text-red-800 {
   color: #fda4af !important;
@@ -189,8 +195,8 @@ html.dark select {
     background-color: var(--color-surface);
     color: var(--color-on-surface);
     font-family: var(--font-body);
-    line-height: 1.6;
-    transition: background-color 150ms ease-out, color 150ms ease-out;
+    line-height: 1.65;
+    transition: background-color 180ms ease-out, color 180ms ease-out;
   }
 
   h1,
@@ -206,14 +212,65 @@ html.dark select {
   }
 }
 
-/* Rich prose styles for blog posts and tool guides */
+/* Premium layered card elevation & hover states */
+.tf-card {
+  border-radius: 1rem;
+  border: 1px solid var(--color-outline-variant);
+  background-color: var(--color-surface-container-lowest);
+  box-shadow: 0 1px 2px rgb(24 24 27 / 0.04), 0 4px 12px rgb(24 24 27 / 0.03);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
+}
+
+.tf-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-blue-300);
+  box-shadow: 0 8px 24px rgb(24 24 27 / 0.08), 0 2px 6px rgb(190 18 60 / 0.06);
+}
+
+html.dark .tf-card {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+
+html.dark .tf-card:hover {
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(244 63 94 / 0.25);
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .tf-card:hover {
+    transform: none;
+  }
+}
+
+/* Readable blog & documentation typography (65-75ch, 17-18px body, 1.75 line height) */
+.prose-content {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--color-on-surface-variant);
+  max-width: 72ch;
+}
+
 .prose-content h2 {
   font-family: var(--font-headline);
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   font-weight: 700;
   color: var(--color-on-surface);
-  margin-top: 2rem;
-  margin-bottom: 0.75rem;
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
   line-height: 1.3;
   letter-spacing: -0.015em;
   scroll-margin-top: 5.5rem;
@@ -221,23 +278,29 @@ html.dark select {
 
 .prose-content h3 {
   font-family: var(--font-headline);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 600;
   color: var(--color-on-surface);
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
+  margin-top: 1.65rem;
+  margin-bottom: 0.6rem;
+  line-height: 1.4;
   scroll-margin-top: 5.5rem;
 }
 
 .prose-content p {
   color: var(--color-on-surface-variant);
-  margin-bottom: 1rem;
+  margin-bottom: 1.15rem;
   line-height: 1.75;
+}
+
+.prose-content strong {
+  color: var(--color-on-surface);
+  font-weight: 600;
 }
 
 .prose-content ul,
 .prose-content ol {
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
   padding-left: 1.5rem;
   color: var(--color-on-surface-variant);
 }
@@ -251,7 +314,7 @@ html.dark select {
 }
 
 .prose-content li {
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.5rem;
   line-height: 1.7;
 }
 
@@ -269,17 +332,81 @@ html.dark select {
 .prose-content code {
   background-color: var(--color-surface-container);
   padding: 0.15rem 0.4rem;
-  border-radius: 0.25rem;
+  border-radius: 0.3rem;
   font-size: 0.875em;
   font-family: var(--font-mono);
   color: var(--color-on-surface);
 }
 
+.prose-content pre {
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.prose-content pre code {
+  background: transparent;
+  padding: 0;
+}
+
 .prose-content blockquote {
   border-left: 4px solid var(--color-primary);
-  padding: 0.75rem 1rem;
-  margin: 1.25rem 0;
+  padding: 0.9rem 1.15rem;
+  margin: 1.5rem 0;
   background-color: var(--color-primary-container);
-  border-radius: 0 0.5rem 0.5rem 0;
+  border-radius: 0 0.75rem 0.75rem 0;
   color: var(--color-on-primary-container);
+}
+
+.prose-content blockquote p:last-child {
+  margin-bottom: 0;
+  color: inherit;
+}
+
+.prose-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.9375rem;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose-content th,
+.prose-content td {
+  padding: 0.7rem 0.95rem;
+  border-bottom: 1px solid var(--color-outline-variant);
+  text-align: left;
+}
+
+.prose-content th {
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
+  font-weight: 700;
+}
+
+.prose-content figure {
+  margin: 1.75rem 0;
+}
+
+.prose-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.875rem;
+  border: 1px solid var(--color-outline-variant);
+}
+
+.prose-content figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--color-outline);
+  text-align: center;
 }

@@ -1,83 +1,55 @@
 # ToolsFlash (`toolsflash.org`)
 
-Fast, free, privacy-first multi-tool web application (**28 browser-side Phase 1 & Phase 2 tools**) paired with a built-in **Blog Admin Dashboard (`/admin`)**, **PostgreSQL / SQLite CMS backend**, optional **Directus** support, **Light & Dark Mode**, and **Cloudflare cache purge**.
+Free, fast, privacy-first browser multi-tool website paired with an SEO-optimized **Blog** (Directus + PostgreSQL production backend, plus built-in PostgreSQL/SQLite CMS option), Light-first theme with dark toggle, instant `/` & `Ctrl+K` tool search, Google Images SEO, AdSense-ready consent controls (`PUBLIC_ADS_ENABLED=false` by default), and low-memory 2 GB VPS deployment configs.
 
-All browser utilities run **100% locally in the visitor's browser**—no files are ever uploaded to a server.
+Every browser file utility runs **locally inside the visitor's browser**—no files are uploaded to ToolsFlash servers.
 
-## Included Tools (28 Total)
+## Key Capabilities
 
-### Phase 1 — PDF, Image & Quick Utilities (17 Tools)
-| Category | Tool | Route |
-|---|---|---|
-| PDF | Compress PDF | `/compress-pdf` |
-| PDF | Merge PDF | `/merge-pdf` |
-| PDF | Split PDF | `/split-pdf` |
-| PDF | PDF to Word (`.docx`) | `/pdf-to-word` |
-| PDF | PDF to JPG / PNG (+ ZIP) | `/pdf-to-jpg` |
-| PDF | JPG to PDF | `/jpg-to-pdf` |
-| PDF | Word (`.docx`) to PDF | `/word-to-pdf` |
-| Image | Compress Image (Web Worker) | `/compress-image` |
-| Image | Image Converter (PNG/JPG/WebP) | `/image-converter` |
-| Image | Resize Image | `/resize-image` |
-| Image | HEIC to JPG (iPhone Photos) | `/heic-to-jpg` |
-| Image | Background Remover (PNG) | `/background-remover` |
-| QR | QR Code Generator (PNG & SVG) | `/qr-code-generator` |
-| Text & OCR | OCR (Image to Text — Tesseract.js) | `/ocr-image-to-text` |
-| Text & OCR | Word Counter & Keyword Density | `/word-counter` |
-| Text & OCR | Text Case Converter | `/text-case-converter` |
-| Text & OCR | Text to PDF | `/text-to-pdf` |
+- **Browser-Side Utilities**: PDF tools (`/pdf-tools`), Image tools (`/image-tools`), Text & OCR (`/text-tools`), QR Code tools (`/qr-tools`), Finance & Everyday Calculators (`/calculators`), and Developer & Security tools (`/developer-tools`), all statically pre-rendered so Nginx serves them with zero Node memory.
+- **Instant Discovery**: Build-time JSON search index (`/search-index.json`) with fuzzy & synonym matching (`/` or `Ctrl+K`), neutral search placeholder, category hubs, and zero tool-count clutter.
+- **Blog Module (`/blog`)**:
+  - Clean routes: `/blog`, `/blog/page/[page]`, `/blog/[slug]`, `/blog/category/[slug]`, `/blog/author/[slug]`, `/rss.xml`, `/sitemap-index.xml`, `/sitemap-pages.xml`, `/sitemap-blog.xml`, and `/sitemap-images.xml`.
+  - Directus 11 schema snapshot (`directus/schema-snapshot.yaml`) + automated role/policy/webhook/draft-seed script (`directus/setup-roles-and-seed.mjs`).
+  - Built-in CMS fallback (`/admin`) with TOTP 2FA support, required `cover_alt` validation, HTML sanitization, external `rel="noopener noreferrer"` enforcement, and Cloudflare cache purge on publish.
+  - Seeds **3 sample posts strictly as `draft`**—never auto-publishes filler articles.
+- **AdSense Readiness**:
+  - Complete About (`/about`), working Contact form (`/contact` + `/api/contact`), Privacy Policy (`/privacy-policy` with Google/third-party cookie & opt-out disclosures), Terms (`/terms`), Cookie Policy (`/cookie-policy`), and Disclaimer/DMCA (`/disclaimer`).
+  - Ads disabled by default via `PUBLIC_ADS_ENABLED=false`; env-driven `/ads.txt`; Google Consent Mode v2 cookie banner; zero ads on 404, empty, contact, or admin pages.
+- **Image SEO for Google Images**:
+  - Real `<img>` tags with descriptive WebP filenames, required `cover_alt`, explicit `width`/`height`, responsive `srcset`/`sizes`, `fetchpriority="high"` on LCP images, `BlogPosting` JSON-LD with multi-ratio images (16:9, 4:3, 1:1), upload-time optimizer (`deploy/scripts/optimize-images.mjs`), and `/sitemap-images.xml`.
+- **Low-Memory 2 GB VPS Ready (`deploy/`)**:
+  - Native PostgreSQL snippet (`shared_buffers=128MB`, `max_connections=20`, localhost-only), Directus PM2 + memory-pressure caps (no Redis), Nginx static serving + `proxy_cache` + rate limiting + CSP headers, 2 GB swap script, daily `pg_dump` backup script with 30-day retention, and GitHub Actions CI/CD with Lighthouse CI.
 
-### Phase 2 — High-RPM Calculators, Developer & Document Builders (11 Tools)
-| Category | Tool | Route |
-|---|---|---|
-| Calculators (Finance) | Loan & EMI Calculator (+ Amortization CSV) | `/loan-emi-calculator` |
-| Calculators (Finance) | Percentage Calculator | `/percentage-calculator` |
-| Calculators (Finance) | Live Currency Converter | `/currency-converter` |
-| Calculators | BMI Calculator (US Imperial & Metric) | `/bmi-calculator` |
-| Calculators | Exact Age Calculator | `/age-calculator` |
-| Calculators | Unit Converter (7 Categories) | `/unit-converter` |
-| Developer | JSON Formatter & Validator | `/json-formatter` |
-| Developer | Base64 Encoder / Decoder (UTF-8 & Files) | `/base64-encoder-decoder` |
-| Developer | Cryptographic Password Generator | `/password-generator` |
-| Document Builders | ATS Resume Builder (PDF Export) | `/resume-builder` |
-| Document Builders | PDF Invoice Generator (Multi-Currency) | `/invoice-generator` |
-
-## Blog Backend & Admin Dashboard (`/admin`)
-
-- **Zero-config local database**: Uses Node's built-in `node:sqlite` (`data/toolsflash.db`) automatically when `DATABASE_URL` is unset, pre-seeded with **10 original SEO guides**, categories, authors, and default Admin/Editor roles.
-- **Production PostgreSQL**: Set `DATABASE_URL=postgresql://...` in `.env` on your VPS—tables (`users`, `categories`, `authors`, `posts`) auto-migrate on startup.
-- **Role-Based Access Control (RBAC)**:
-  - **Admin**: Full access (posts, categories, authors, media uploads, user management, Cloudflare edge cache purge).
-  - **Editor**: Create/edit posts and upload cover images; no user management or Cloudflare settings access.
-  - **Public**: Read-only access to published posts (`status = 'published' AND publish_date <= now`) via `/blog`, `/blog/[slug]`, `/blog/category/[slug]`, `/rss.xml`, and `/api/blog/posts`.
-- **Optional Directus CMS**: `docker-compose.yml` and `directus/schema-snapshot.yaml` are also included. Set `BLOG_SOURCE=directus` and `DIRECTUS_URL` to switch to Directus anytime.
-
-### Default Local Dev Accounts (`/admin`)
-- **Admin**: `admin@toolsflash.org` / `ToolsFlash2026!`
-- **Editor**: `editor@toolsflash.org` / `Editor2026!`
-*(Override via `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `EDITOR_PASSWORD`, and `ADMIN_SECRET` in `.env` before deploying to production.)*
-
-## Getting Started Locally
+## Local Quick Start
 
 ```bash
 npm install
 cp .env.example .env
+# Edit .env and set ADMIN_EMAIL, a strong 16+ char ADMIN_PASSWORD, and ADMIN_SECRET
 npm run dev
 ```
 
-Open `http://localhost:4321` in your browser (or `http://localhost:4321/admin` for the Blog CMS).
+Open `http://localhost:4321` in your browser.
 
 ### Scripts
 
 | Command | Description |
 |---|---|
 | `npm run dev` | Start Astro dev server (`http://localhost:4321`) |
-| `npm run build` | Build production static pages + Node SSR server into `dist/` |
-| `npm start` | Run the production Node server (`node ./dist/server/entry.mjs`) |
-| `npm test` | Run Vitest unit tests across tool logic & backend auth |
-| `npm run typecheck` | Run `astro check` and `tsc --noEmit` |
-| `npm run lint` | Run ESLint across `.ts`, `.tsx`, and `.astro` files |
+| `npm run build` | Build static tool pages + Node SSR blog server into `dist/` |
+| `npm start` | Start production Node server (`node ./dist/server/entry.mjs`) |
+| `npm test` | Run Vitest unit tests (tool logic, HTML sanitizer, TOTP 2FA, auth) |
+| `npm run typecheck` | Run `astro check && tsc --noEmit` |
+| `npm run lint` | Run ESLint across `.ts`, `.tsx`, and `.astro` |
 
-## VPS Production Deployment
+## Documentation
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the complete AlmaLinux 9 (2 GB RAM) VPS setup guide, Nginx reverse proxy, PostgreSQL tuning, Cloudflare cache rules, and GitHub Actions CI/CD (`.github/workflows/deploy.yml`).
+| Guide | Purpose |
+|---|---|
+| [docs/ADMIN.md](docs/ADMIN.md) | Admin login, password setup, enabling 2FA, writing & publishing blog posts, cover image alt text, scheduling, and cache purge |
+| [docs/CONTENT-GUIDE.md](docs/CONTENT-GUIDE.md) | Editorial standards (800+ words, original experience, 20-post AdSense community target, starter post ideas) |
+| [docs/SEO-CHECKLIST.md](docs/SEO-CHECKLIST.md) | Google Search Console, Bing Webmaster Tools, sitemaps, Rich Results validation, Google Images, and post-launch roadmap |
+| [docs/RUNBOOK.md](docs/RUNBOOK.md) | AlmaLinux 9 2 GB VPS operations, measured RAM tracking, restarts, backups, restores, and troubleshooting |
+| [docs/LEGAL-REVIEW.md](docs/LEGAL-REVIEW.md) | Jurisdiction review checklist for About, Contact, Privacy Policy, Terms, Cookie Policy, and Disclaimer |
+| [deploy/SECURITY-CHECKLIST.md](deploy/SECURITY-CHECKLIST.md) | Firewalld, SSH hardening, localhost-only bindings, Cloudflare SSL Full (strict), and Zero Trust Access |

@@ -14,8 +14,9 @@ sudo chmod 600 /swapfile
 sudo mkswap /swapfile
 sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
-sudo sysctl vm.swappiness=20
-echo 'vm.swappiness=20' | sudo tee -a /etc/sysctl.d/99-swap.conf
+sudo sysctl vm.swappiness=10
+echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-toolsflash-swap.conf
+# Or simply run: sudo bash /var/www/toolsflash/deploy/scripts/setup-swap.sh
 free -h
 ```
 
@@ -67,13 +68,14 @@ sudo systemctl enable --now postgresql-16
 
 ## 4. Tune PostgreSQL Memory & Create Database
 
-Edit `/var/lib/pgsql/16/data/postgresql.conf`:
+Use `deploy/postgres/postgresql.conf.snippet` (conservative settings for a shared 2 GB VPS—verify against real `free -m` measurements):
 ```conf
-shared_buffers = 256MB
+listen_addresses = '127.0.0.1'
+shared_buffers = 128MB
 effective_cache_size = 512MB
 work_mem = 4MB
 maintenance_work_mem = 64MB
-max_connections = 50
+max_connections = 20
 ```
 Restart PostgreSQL and create the Directus database:
 ```bash
@@ -99,30 +101,15 @@ npm init -y
 npm install directus pg
 ```
 
-Create `/var/www/directus/.env`:
-```env
-HOST=127.0.0.1
-PORT=8055
-SECRET=REPLACE_WITH_64_CHAR_RANDOM_HEX
-DB_CLIENT=pg
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=toolsflash_cms
-DB_USER=toolsflash
-DB_PASSWORD=STRONG_DB_PASSWORD
-ADMIN_EMAIL=admin@toolsflash.org
-ADMIN_PASSWORD=STRONG_ADMIN_PASSWORD
-PUBLIC_URL=https://admin.toolsflash.org
-WEBSOCKETS_ENABLED=false
-```
-
-Bootstrap and apply the schema snapshot from this repo (`directus/schema-snapshot.yaml`):
+Copy `/var/www/toolsflash/deploy/directus/.env.example` to `/var/www/directus/.env` (`chmod 600`) and set your own strong secrets + 16+ char `ADMIN_PASSWORD`. Then run:
 ```bash
 npx directus bootstrap
 npx directus schema apply /var/www/toolsflash/directus/schema-snapshot.yaml --yes
-pm2 start npx --name directus -- directus start
+pm2 start /var/www/toolsflash/deploy/pm2/ecosystem.config.cjs
 pm2 save
+node /var/www/toolsflash/directus/setup-roles-and-seed.mjs
 ```
+Enable 2FA (TFA) immediately on first admin login. See [RUNBOOK.md](RUNBOOK.md) and [ADMIN.md](ADMIN.md) for complete instructions.
 
 Configure Directus Roles in the admin UI:
 - **Admin**: full access.

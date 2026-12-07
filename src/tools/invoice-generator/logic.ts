@@ -1,5 +1,3 @@
-import { jsPDF } from 'jspdf';
-
 export interface InvoiceLineItem {
   id: string;
   description: string;
@@ -46,7 +44,8 @@ export function calculateInvoiceTotals(
   return { subtotal, discountAmount, taxableAmount, taxAmount, grandTotal };
 }
 
-export function buildInvoicePdfBytes(data: InvoiceData): Uint8Array {
+export async function buildInvoicePdfBytes(data: InvoiceData): Promise<Uint8Array> {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'letter', orientation: 'portrait' });
   const pageW = doc.internal.pageSize.getWidth();
   const margin = 16;

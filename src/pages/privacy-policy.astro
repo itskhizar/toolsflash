@@ -5,6 +5,8 @@ import { buildBreadcrumbSchema } from '@/lib/seo';
 
 export const prerender = true;
 
+const LAST_UPDATED = 'December 6, 2026';
+
 const breadcrumbs = [
   { name: 'Home', url: '/' },
   { name: 'Privacy Policy', url: '/privacy-policy' },
@@ -13,74 +15,156 @@ const breadcrumbs = [
 
 <BaseLayout
   title="Privacy Policy — ToolsFlash"
-  description="Read ToolsFlash's Privacy Policy. All browser tools process files strictly locally on your device with zero server uploads."
+  description="Read ToolsFlash's Privacy Policy covering local browser file processing, cookies, Google AdSense advertising disclosures, and GDPR/CCPA user rights."
   canonicalPath="/privacy-policy"
+  noAds
   schemas={[buildBreadcrumbSchema(breadcrumbs)]}
 >
   <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
     <Breadcrumbs items={breadcrumbs} />
 
-    <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
+    <article class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs sm:p-10">
       <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
         Privacy Policy
       </h1>
-      <p class="mt-2 text-xs text-slate-500">Last updated: April 2026</p>
+      <p class="mt-2 text-xs font-medium text-slate-500">Last updated: {LAST_UPDATED}</p>
 
       <div class="prose-content mt-6">
         <blockquote>
-          <strong>Key Privacy Guarantee:</strong> All ToolsFlash browser utilities (Merge PDF, Split
-          PDF, JPG to PDF, Compress Image, QR Code Generator, and Text to PDF) execute 100% locally
-          in your web browser. <strong>Your files are never uploaded to our servers.</strong>
+          <p>
+            <strong>Core Privacy Commitment:</strong> ToolsFlash browser tools process your PDFs,
+            images, text, QR codes, passwords, resumes, and invoices locally inside your web
+            browser. <strong>Your files are never uploaded to ToolsFlash servers.</strong>
+          </p>
         </blockquote>
 
-        <h2>1. Local File Processing</h2>
+        <h2>1. Who We Are</h2>
         <p>
-          When you drop or select files in any ToolsFlash browser tool, your browser reads the file
-          directly into local memory, performs the requested conversion or edit on your device, and
-          generates the downloadable result locally. ToolsFlash does not receive, inspect, store, or
-          transmit your files.
+          This Privacy Policy explains how <strong>ToolsFlash</strong> (<code>https://toolsflash.org</code>)
+          handles information when you visit our website, use our browser-based utilities, read our
+          blog, or contact our team.
         </p>
 
-        <h2>2. Information Collected Automatically</h2>
+        <h2>2. Local Browser File Processing</h2>
         <p>
-          When you visit <code>toolsflash.org</code>, standard web server and CDN logs (such as IP
-          address, browser user-agent, and requested URL) may be processed temporarily by our
-          hosting infrastructure and Cloudflare CDN to protect against abuse and deliver pages
-          reliably.
+          When you select or drop files into any ToolsFlash document, image, OCR, text, or developer
+          utility, your browser reads the data into local device memory, executes the conversion on
+          your own device, and creates the downloadable file locally. ToolsFlash does not receive,
+          inspect, copy, or retain your files.
+        </p>
+        <p>
+          Two utilities make optional read-only requests directly from your browser to public
+          resources: the <a href="/currency-converter">Currency Converter</a> retrieves public daily
+          exchange rates from <code>open.er-api.com</code> (without sending your typed amounts), and
+          the <a href="/ocr-image-to-text">OCR Image to Text</a> tool downloads open-source language
+          models on demand while keeping your image strictly on your device.
+        </p>
+        <p>
+          ToolsFlash does not currently publish any third-party AI API tools that transmit user
+          prompts or files to external AI providers. If we ever introduce an optional server-assisted
+          or third-party AI tool in the future (such as cloud-based office document conversion), it
+          will be explicitly labeled with an on-page disclosure before you submit any input, will
+          not log user content, will delete temporary files automatically, and this Privacy Policy
+          will be updated prior to launch.
         </p>
 
-        <h2>3. Cookies, Analytics, and Advertising</h2>
+        <h2>3. Information Collected Automatically</h2>
         <p>
-          To keep ToolsFlash free for everyone, we may use privacy-respecting analytics and display
-          advertisements through Google AdSense. Third-party vendors, including Google, may use
-          cookies to serve ads based on your prior visits to this website or other websites.
+          Like most websites, standard technical request logs (such as IP address, timestamp,
+          requested URL, HTTP status code, and browser user-agent) are processed temporarily by our
+          web server and Cloudflare CDN to defend against abuse, mitigate DDoS attacks, and ensure
+          fast delivery. Server access logs are automatically rotated and deleted on a rolling
+          14-day schedule.
+        </p>
+
+        <h2>4. Cookies, Analytics, and Third-Party Advertising (Google AdSense)</h2>
+        <p>
+          We use essential local browser storage (<code>localStorage</code> and a preference cookie)
+          to remember your light/dark theme choice and your cookie consent preference. For full
+          details, see our <a href="/cookie-policy">Cookie Policy</a>.
+        </p>
+        <p>
+          To keep ToolsFlash free to use, we may display advertisements through{' '}
+          <strong>Google AdSense</strong> and use privacy-respecting web analytics when enabled.
+          Please note the following mandatory disclosures:
         </p>
         <ul>
           <li>
-            You can manage your cookie preference at any time via our cookie consent banner
-            (choosing <strong>Essential Only</strong> or <strong>Accept All</strong>).
+            <strong>Third-party vendors, including Google, use cookies to serve ads based on a
+            user’s prior visits to this website or other websites.</strong>
           </li>
           <li>
-            You may opt out of personalized advertising by visiting Google’s Ads Settings.
+            Google’s use of advertising cookies enables it and its partners to serve ads to you
+            based on your visit to <code>toolsflash.org</code> and/or other sites on the Internet.
+          </li>
+          <li>
+            You may opt out of personalized advertising by visiting{' '}
+            <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">
+              Google Ads Settings
+            </a>
+            .
+          </li>
+          <li>
+            Alternatively, you may opt out of a third-party vendor’s use of cookies for personalized
+            advertising by visiting{' '}
+            <a href="https://optout.aboutads.info/" target="_blank" rel="noopener noreferrer">
+              aboutads.info
+            </a>{' '}
+            (Digital Advertising Alliance).
+          </li>
+          <li>
+            Visitors in the EEA, UK, and Switzerland can choose <strong>Essential Only</strong> or{' '}
+            <strong>Accept All</strong> at any time using our cookie consent banner (re-openable via{' '}
+            <button
+              type="button"
+              data-open-cookie-settings
+              class="cursor-pointer font-semibold text-primary underline"
+            >
+              Cookie Settings
+            </button>
+            ). Non-essential analytics and ad personalization scripts remain blocked unless you
+            consent.
           </li>
         </ul>
 
-        <h2>4. Contact Messages</h2>
+        <h2>5. Contact Form &amp; Email Communications</h2>
         <p>
-          If you contact us by email, we use your email address solely to reply to your inquiry and
-          do not sell or share it with third parties.
+          When you submit our <a href="/contact">Contact form</a> or email{' '}
+          <code>support@toolsflash.org</code> or <code>privacy@toolsflash.org</code>, we collect
+          your name, email address, topic, and message solely to respond to your request. Contact
+          submissions are never sold or shared for marketing and are deleted once resolved or within
+          12 months unless retention is required by law.
         </p>
 
-        <h2>5. Changes to This Policy</h2>
+        <h2>6. Your Privacy Rights (GDPR / UK GDPR &amp; CCPA / CPRA)</h2>
         <p>
-          We may update this Privacy Policy as we introduce new features (for example, any future
-          optional server-assisted document conversions will be clearly labeled before you use
-          them). Any updates will be posted on this page with a revised date.
+          Depending on your location, you may have the right to access, correct, export, or request
+          deletion of personal data you have submitted to us (such as contact messages), withdraw
+          cookie consent at any time, or opt out of personalized advertising. ToolsFlash does not
+          sell your personal information. To exercise any right, email{' '}
+          <a href="mailto:privacy@toolsflash.org">privacy@toolsflash.org</a>.
         </p>
 
-        <h2>6. Contact Us</h2>
+        <h2>7. Children’s Privacy</h2>
         <p>
-          Questions regarding privacy? Please reach out via our <a href="/contact">Contact page</a>.
+          ToolsFlash is a general-audience productivity site and is not directed to children under
+          the age of 13 (or 16 in the EEA/UK). We do not knowingly collect personal information from
+          children. If you believe a child has submitted personal details through our contact form,
+          please email <a href="mailto:privacy@toolsflash.org">privacy@toolsflash.org</a> so we can
+          promptly remove it.
+        </p>
+
+        <h2>8. Changes to This Policy</h2>
+        <p>
+          We may update this Privacy Policy periodically to reflect new tools, regulatory changes,
+          or advertising partners. Every revision will be posted on this page with an updated date
+          at the top.
+        </p>
+
+        <h2>9. Contact Us</h2>
+        <p>
+          Questions or privacy requests? Use our <a href="/contact">Contact page</a> or write to{' '}
+          <a href="mailto:privacy@toolsflash.org">privacy@toolsflash.org</a>.
         </p>
       </div>
     </article>

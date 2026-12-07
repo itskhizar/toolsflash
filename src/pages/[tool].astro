@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { ALL_TOOL_CONFIGS, getRelatedTools } from '@/lib/tools-registry';
-import type { ToolConfig } from '@/lib/tool-types';
+import { CATEGORIES, type ToolConfig } from '@/lib/tool-types';
+import { getAllPublishedPosts, type BlogPost } from '@/lib/directus';
 
-// Static top-level imports ensure Astro statically resolves every `client:load` React island cleanly.
+// Static top-level imports ensure Astro statically resolves every React island cleanly.
 // Phase 1 — PDF
 import CompressPdf from '@/tools/compress-pdf/CompressPdf';
 import MergePdf from '@/tools/merge-pdf/MergePdf';
@@ -46,22 +47,61 @@ import InvoiceGenerator from '@/tools/invoice-generator/InvoiceGenerator';
 
 export const prerender = true;
 
-export function getStaticPaths() {
-  return ALL_TOOL_CONFIGS.map((config) => ({
-    params: { tool: config.slug },
-    props: { config },
-  }));
+export async function getStaticPaths() {
+  let allPublished: BlogPost[] = [];
+  try {
+    allPublished = await getAllPublishedPosts();
+  } catch {
+    allPublished = [];
+  }
+
+  return ALL_TOOL_CONFIGS.map((config) => {
+    const catMeta = CATEGORIES[config.category];
+    const catBlogSlugs = new Set(catMeta.blogCategorySlugs.map((s) => s.toLowerCase()));
+
+    const scored = allPublished
+      .map((p) => {
+        let score = 0;
+        if (p.related_tool === config.slug) score += 10;
+        if (p.category?.slug && catBlogSlugs.has(p.category.slug.toLowerCase())) score += 6;
+        if (
+          (p.tags || []).some(
+            (t) => t.toLowerCase() === config.slug || t.toLowerCase() === config.category
+          )
+        ) {
+          score += 4;
+        }
+        return { post: p, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.post);
+
+    const relatedPosts = [...scored];
+    for (const p of allPublished) {
+      if (relatedPosts.length >= 3) break;
+      if (!relatedPosts.some((r) => r.slug === p.slug)) {
+        relatedPosts.push(p);
+      }
+    }
+
+    return {
+      params: { tool: config.slug },
+      props: { config, relatedPosts: relatedPosts.slice(0, 3) },
+    };
+  });
 }
 
 interface Props {
   config: ToolConfig;
+  relatedPosts: BlogPost[];
 }
 
-const { config } = Astro.props;
+const { config, relatedPosts } = Astro.props;
 const relatedTools = getRelatedTools(config.related);
 ---
 
-<ToolLayout config={config} relatedTools={relatedTools}>
+<ToolLayout config={config} relatedTools={relatedTools} relatedPosts={relatedPosts}>
   {config.slug === 'compress-pdf' && <CompressPdf client:load />}
   {config.slug === 'merge-pdf' && <MergePdf client:load />}
   {config.slug === 'split-pdf' && <SplitPdf client:load />}

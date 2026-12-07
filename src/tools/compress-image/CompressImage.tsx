@@ -162,17 +162,40 @@ export const CompressImage: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="img-max-size" className="block text-xs font-semibold text-slate-700">
-                  Target Max Size (MB)
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="img-max-size" className="block text-xs font-semibold text-slate-700">
+                    Target Max Size (MB)
+                  </label>
+                  <div className="flex flex-wrap gap-1" role="group" aria-label="Target file size presets">
+                    {[
+                      { label: '100 KB', mb: 0.1 },
+                      { label: '200 KB', mb: 0.2 },
+                      { label: '500 KB', mb: 0.5 },
+                      { label: '1 MB', mb: 1 },
+                    ].map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => setMaxSizeMB(preset.mb)}
+                        className={`cursor-pointer rounded-md border px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                          Math.abs(maxSizeMB - preset.mb) < 0.001
+                            ? 'border-blue-600 bg-blue-600 text-white'
+                            : 'border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-600'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <input
                   id="img-max-size"
                   type="number"
                   min={0.05}
                   max={50}
-                  step={0.1}
+                  step={0.05}
                   value={maxSizeMB}
-                  onChange={(e) => setMaxSizeMB(Number(e.target.value) || 1)}
+                  onChange={(e) => setMaxSizeMB(Number(e.target.value) || 0.2)}
                   className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
                 />
               </div>

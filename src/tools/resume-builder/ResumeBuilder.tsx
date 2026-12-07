@@ -25,8 +25,8 @@ export const ResumeBuilder: React.FC = () => {
     }
   }, [data]);
 
-  const handleDownloadPdf = () => {
-    const bytes = buildResumePdfBytes(data);
+  const handleDownloadPdf = async () => {
+    const bytes = await buildResumePdfBytes(data);
     const blob = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
     downloadBlob(blob, `${sanitizeFilename(data.fullName || 'resume', 'resume')}-resume.pdf`);
   };

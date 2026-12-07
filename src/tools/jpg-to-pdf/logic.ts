@@ -1,5 +1,3 @@
-import { PDFDocument, PageSizes } from 'pdf-lib';
-
 export type PdfPageSizeOption = 'a4' | 'letter' | 'fit';
 export type PdfOrientationOption = 'auto' | 'portrait' | 'landscape';
 export type PdfMarginOption = 'none' | 'small' | 'medium' | 'large';
@@ -35,6 +33,7 @@ export async function imagesToPdf(
     throw new Error('Please add at least one image to convert.');
   }
 
+  const { PDFDocument, PageSizes } = await import('pdf-lib');
   const pdfDoc = await PDFDocument.create();
   const margin = MARGIN_PT[options.margin] ?? 24;
 

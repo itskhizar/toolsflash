@@ -2,16 +2,21 @@
   id="tf-cookie-banner"
   role="dialog"
   aria-live="polite"
-  aria-label="Cookie consent"
+  aria-label="Cookie and privacy consent"
   hidden
-  class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-2xl rounded-xl border border-outline-variant bg-surface p-4 shadow-xl sm:p-5"
+  class="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-2xl rounded-2xl border border-outline-variant bg-surface p-4 shadow-2xl sm:p-5 md:bottom-4"
 >
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
     <p class="text-xs leading-relaxed text-on-surface-variant sm:text-sm">
-      ToolsFlash processes your files locally in your browser (zero uploads). We use cookies only
-      for analytics and ad personalization where enabled. See our{' '}
-      <a href="/privacy-policy" class="font-semibold text-primary underline hover:text-on-primary-container">
+      ToolsFlash processes files locally in your browser with zero uploads. We use essential
+      storage for theme and consent settings, and optional cookies for analytics and ads (when
+      enabled). Review our{' '}
+      <a href="/privacy-policy" class="font-semibold text-primary underline hover:opacity-80">
         Privacy Policy
+      </a>{' '}
+      and{' '}
+      <a href="/cookie-policy" class="font-semibold text-primary underline hover:opacity-80">
+        Cookie Policy
       </a>
       .
     </p>
@@ -19,14 +24,14 @@
       <button
         id="tf-cookie-essential"
         type="button"
-        class="cursor-pointer rounded-md border border-outline-variant bg-surface px-3 py-2 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container"
+        class="min-h-[44px] cursor-pointer rounded-xl border border-outline-variant bg-surface px-3.5 py-2 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container"
       >
         Essential Only
       </button>
       <button
         id="tf-cookie-accept"
         type="button"
-        class="cursor-pointer rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary transition-colors hover:bg-on-primary-container"
+        class="min-h-[44px] cursor-pointer rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary transition-opacity hover:opacity-90"
       >
         Accept All
       </button>
@@ -52,6 +57,18 @@
       return match ? decodeURIComponent(match[1]) : null;
     };
 
+    const syncConsentMode = (value) => {
+      const state = value === 'all' ? 'granted' : 'denied';
+      if (typeof window.gtag === 'function') {
+        window.gtag('consent', 'update', {
+          ad_storage: state,
+          ad_user_data: state,
+          ad_personalization: state,
+          analytics_storage: state,
+        });
+      }
+    };
+
     const saveConsent = (value) => {
       try {
         localStorage.setItem(STORAGE_KEY, value);
@@ -68,6 +85,7 @@
         '; SameSite=Lax';
       banner.setAttribute('hidden', '');
       banner.style.display = 'none';
+      syncConsentMode(value);
       window.dispatchEvent(new CustomEvent('tf:cookie-consent', { detail: { consent: value } }));
     };
 
@@ -76,7 +94,8 @@
       banner.style.display = 'block';
     };
 
-    if (!readConsent()) {
+    const current = readConsent();
+    if (!current) {
       showBanner();
     } else {
       banner.setAttribute('hidden', '');

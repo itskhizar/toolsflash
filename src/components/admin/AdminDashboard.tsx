@@ -28,6 +28,7 @@ interface AuthUser {
   email: string;
   name: string;
   role: 'admin' | 'editor';
+  tfa_enabled?: boolean;
 }
 
 interface CmsUserItem extends AuthUser {
@@ -54,12 +55,17 @@ interface PostFormState {
   excerpt: string;
   content: string;
   cover_image: string;
+  cover_alt: string;
+  cover_caption: string;
   category_id: string;
   author_id: string;
+  related_tool: string;
   tagsInput: string;
   seo_title: string;
   seo_description: string;
-  status: 'draft' | 'scheduled' | 'published';
+  canonical_url: string;
+  noindex: boolean;
+  status: 'draft' | 'review' | 'scheduled' | 'published' | 'archived';
   publish_date: string;
 }
 
@@ -67,13 +73,18 @@ const EMPTY_FORM: PostFormState = {
   title: '',
   slug: '',
   excerpt: '',
-  content: '<h2>Introduction</h2>\n<p>Write your helpful guide here...</p>',
+  content: '<h2>Introduction</h2>\n<p>Write your original, helpful blog post here...</p>',
   cover_image: '',
+  cover_alt: '',
+  cover_caption: '',
   category_id: '',
   author_id: '',
+  related_tool: '',
   tagsInput: '',
   seo_title: '',
   seo_description: '',
+  canonical_url: '',
+  noindex: false,
   status: 'draft',
   publish_date: new Date().toISOString().slice(0, 16),
 };
@@ -96,10 +107,16 @@ export const AdminDashboard: React.FC = () => {
   const [isDark, setIsDark] = useState(false);
 
   // Auth login form
-  const [loginEmail, setLoginEmail] = useState('admin@toolsflash.org');
+  const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [loginTotp, setLoginTotp] = useState('');
+  const [needsTfa, setNeedsTfa] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginBusy, setLoginBusy] = useState(false);
+
+  // 2FA setup state
+  const [tfaSetup, setTfaSetup] = useState<{ secret: string; otpauthUri: string } | null>(null);
+  const [tfaVerifyCode, setTfaVerifyCode] = useState('');
 
   // CMS Data
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -200,7 +217,7 @@ export const AdminDashboard: React.FC = () => {
       .finally(() => setLoading(false));
   }, [loadCmsData]);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoginError(null);
     setLoginBusy(true);
@@ -208,15 +225,22 @@ export const AdminDashboard: React.FC = () => {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+        body: JSON.stringify({
+          email: loginEmail,
+          password: loginPassword,
+          ...(loginTotp ? { totpCode: loginTotp } : {}),
+        }),
       });
-      const data = (await res.json()) as { user?: AuthUser; error?: string };
+      const data = (await res.json()) as { user?: AuthUser; error?: string; requiresTfa?: boolean };
       if (!res.ok || !data.user) {
+        if (data.requiresTfa) setNeedsTfa(true);
         setLoginError(data.error || 'Login failed.');
         return;
       }
       setUser(data.user);
       setLoginPassword('');
+      setLoginTotp('');
+      setNeedsTfa(false);
       await loadCmsData(data.user);
     } catch {
       setLoginError('Network error during login.');
@@ -251,11 +275,16 @@ export const AdminDashboard: React.FC = () => {
       excerpt: post.excerpt,
       content: post.content,
       cover_image: post.cover_image || '',
+      cover_alt: post.cover_alt || '',
+      cover_caption: post.cover_caption || '',
       category_id: post.category ? String(post.category.id) : '',
       author_id: post.author ? String(post.author.id) : '',
+      related_tool: post.related_tool || '',
       tagsInput: (post.tags || []).join(', '),
       seo_title: post.seo_title || '',
       seo_description: post.seo_description || '',
+      canonical_url: post.canonical_url || '',
+      noindex: Boolean(post.noindex),
       status: post.status,
       publish_date: post.publish_date
         ? new Date(post.publish_date).toISOString().slice(0, 16)
@@ -286,7 +315,7 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleSavePost = async (e: React.FormEvent) => {
+  const handleSavePost = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editingPost || !user) return;
     setSavingPost(true);
@@ -297,14 +326,19 @@ export const AdminDashboard: React.FC = () => {
         excerpt: editingPost.excerpt,
         content: editingPost.content,
         cover_image: editingPost.cover_image,
+        cover_alt: editingPost.cover_alt,
+        cover_caption: editingPost.cover_caption,
         category_id: editingPost.category_id ? Number(editingPost.category_id) : null,
         author_id: editingPost.author_id ? Number(editingPost.author_id) : null,
+        related_tool: editingPost.related_tool,
         tags: editingPost.tagsInput
           .split(',')
           .map((t) => t.trim())
           .filter(Boolean),
         seo_title: editingPost.seo_title,
         seo_description: editingPost.seo_description,
+        canonical_url: editingPost.canonical_url,
+        noindex: editingPost.noindex,
         status: editingPost.status,
         publish_date: new Date(editingPost.publish_date).toISOString(),
       };
@@ -343,7 +377,7 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleCreateCategory = async (e: React.FormEvent) => {
+  const handleCreateCategory = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!user || !newCatName.trim()) return;
     const res = await fetch('/api/admin/categories', {
@@ -374,7 +408,7 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleCreateAuthor = async (e: React.FormEvent) => {
+  const handleCreateAuthor = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!user || !newAuthorName.trim()) return;
     const res = await fetch('/api/admin/authors', {
@@ -405,7 +439,7 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleCreateUser = async (e: React.FormEvent) => {
+  const handleCreateUser = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!user) return;
     const res = await fetch('/api/admin/users', {
@@ -439,6 +473,38 @@ export const AdminDashboard: React.FC = () => {
       await loadCmsData(user);
     } else {
       notify('error', data.error || 'Cannot remove user.');
+    }
+  };
+
+  const handleStartTfa = async () => {
+    const res = await fetch('/api/auth/tfa', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'setup' }),
+    });
+    const data = (await res.json()) as { secret?: string; otpauthUri?: string; error?: string };
+    if (res.ok && data.secret && data.otpauthUri) {
+      setTfaSetup({ secret: data.secret, otpauthUri: data.otpauthUri });
+    } else {
+      notify('error', data.error || 'Could not initialize 2FA.');
+    }
+  };
+
+  const handleEnableTfa = async (e: React.SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const res = await fetch('/api/auth/tfa', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'enable', code: tfaVerifyCode }),
+    });
+    const data = (await res.json()) as { tfa_enabled?: boolean; message?: string; error?: string };
+    if (res.ok && data.tfa_enabled && user) {
+      setUser({ ...user, tfa_enabled: true });
+      setTfaSetup(null);
+      setTfaVerifyCode('');
+      notify('success', data.message || 'Two-factor authentication enabled!');
+    } else {
+      notify('error', data.error || 'Invalid verification code.');
     }
   };
 
@@ -512,7 +578,7 @@ export const AdminDashboard: React.FC = () => {
 
           <h1 className="font-headline text-2xl font-bold text-on-surface">Blog CMS Sign In</h1>
           <p className="mt-1 text-sm text-on-surface-variant">
-            Manage guides, categories, authors, and SEO metadata.
+            Manage blog posts, categories, authors, and SEO metadata.
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
@@ -524,6 +590,7 @@ export const AdminDashboard: React.FC = () => {
                 id="admin-email"
                 type="email"
                 required
+                placeholder="owner@example.com"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none"
@@ -544,6 +611,26 @@ export const AdminDashboard: React.FC = () => {
                 className="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none"
               />
             </div>
+
+            {needsTfa && (
+              <div>
+                <label htmlFor="admin-totp" className="block text-xs font-semibold text-on-surface">
+                  2FA Authenticator Code (6 digits)
+                </label>
+                <input
+                  id="admin-totp"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  value={loginTotp}
+                  onChange={(e) => setLoginTotp(e.target.value)}
+                  placeholder="123456"
+                  className="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 font-mono text-sm tracking-widest text-on-surface focus:border-primary focus:outline-none"
+                />
+              </div>
+            )}
 
             {loginError && (
               <div
@@ -566,12 +653,11 @@ export const AdminDashboard: React.FC = () => {
           </form>
 
           <div className="mt-6 rounded-xl border border-outline-variant bg-surface-container-low p-3.5 text-xs text-on-surface-variant">
-            <p className="font-semibold text-on-surface">Default Local Dev Accounts:</p>
-            <p className="mt-1 font-mono">
-              Admin: admin@toolsflash.org / ToolsFlash2026!
-            </p>
-            <p className="font-mono">
-              Editor: editor@toolsflash.org / Editor2026!
+            <p className="font-semibold text-on-surface">First-boot Admin Account:</p>
+            <p className="mt-1 leading-relaxed">
+              Configure <code>ADMIN_EMAIL</code> and a strong 16+ character{' '}
+              <code>ADMIN_PASSWORD</code> in your server <code>.env</code> file before first start,
+              then enable Two-Factor Authentication (2FA) under Settings immediately.
             </p>
           </div>
         </div>
@@ -659,7 +745,7 @@ export const AdminDashboard: React.FC = () => {
         {stats && !editingPost && (
           <div className="mb-7 grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div className="rounded-xl border border-outline-variant bg-surface p-4">
-              <p className="text-xs font-semibold text-on-surface-variant">Published Guides</p>
+              <p className="text-xs font-semibold text-on-surface-variant">Published Posts</p>
               <p className="mt-1 font-headline text-2xl font-bold text-tertiary">
                 {stats.publishedPosts}
               </p>
@@ -878,8 +964,10 @@ export const AdminDashboard: React.FC = () => {
                     className="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3 py-2 text-sm"
                   >
                     <option value="draft">Draft</option>
+                    <option value="review">In Review</option>
                     <option value="scheduled">Scheduled</option>
                     <option value="published">Published</option>
+                    <option value="archived">Archived</option>
                   </select>
                 </div>
 
@@ -931,8 +1019,19 @@ export const AdminDashboard: React.FC = () => {
                     type="text"
                     value={editingPost.tagsInput}
                     onChange={(e) => setEditingPost({ ...editingPost, tagsInput: e.target.value })}
-                    placeholder="pdf, privacy, guide"
+                    placeholder="pdf, privacy, tutorial"
                     className="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3 py-2 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold">Related Tool Slug (optional)</label>
+                  <input
+                    type="text"
+                    value={editingPost.related_tool}
+                    onChange={(e) => setEditingPost({ ...editingPost, related_tool: e.target.value })}
+                    placeholder="merge-pdf, compress-image..."
+                    className="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3 py-2 font-mono text-xs"
                   />
                 </div>
 
@@ -967,10 +1066,35 @@ export const AdminDashboard: React.FC = () => {
                   {editingPost.cover_image && (
                     <img
                       src={editingPost.cover_image}
-                      alt="Cover preview"
+                      alt={editingPost.cover_alt || 'Cover preview'}
                       className="mt-2 aspect-video w-full rounded-lg border border-outline-variant object-cover"
                     />
                   )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold">
+                    Cover Alt Text {editingPost.cover_image ? '(Required)' : ''}
+                  </label>
+                  <input
+                    type="text"
+                    required={Boolean(editingPost.cover_image)}
+                    value={editingPost.cover_alt}
+                    onChange={(e) => setEditingPost({ ...editingPost, cover_alt: e.target.value })}
+                    placeholder="Specific description for Google Images & screen readers"
+                    className="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3 py-2 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold">Cover Caption (optional)</label>
+                  <input
+                    type="text"
+                    value={editingPost.cover_caption}
+                    onChange={(e) => setEditingPost({ ...editingPost, cover_caption: e.target.value })}
+                    placeholder="Visible caption beneath cover image"
+                    className="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3 py-2 text-xs"
+                  />
                 </div>
 
                 {/* SEO Meta */}
@@ -1012,6 +1136,26 @@ export const AdminDashboard: React.FC = () => {
                     }
                     className="mt-1 w-full rounded-lg border border-outline-variant bg-surface px-3 py-1.5 text-xs"
                   />
+
+                  <label className="mt-3 block text-xs font-semibold">Canonical URL (optional)</label>
+                  <input
+                    type="url"
+                    value={editingPost.canonical_url}
+                    onChange={(e) =>
+                      setEditingPost({ ...editingPost, canonical_url: e.target.value })
+                    }
+                    placeholder="Leave blank for default self-canonical"
+                    className="mt-1 w-full rounded-lg border border-outline-variant bg-surface px-3 py-1.5 font-mono text-xs"
+                  />
+
+                  <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs font-semibold">
+                    <input
+                      type="checkbox"
+                      checked={editingPost.noindex}
+                      onChange={(e) => setEditingPost({ ...editingPost, noindex: e.target.checked })}
+                    />
+                    <span>Exclude from search engines (noindex)</span>
+                  </label>
                 </div>
               </div>
             </div>
@@ -1023,7 +1167,7 @@ export const AdminDashboard: React.FC = () => {
           <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap gap-1.5">
-                {(['all', 'published', 'draft', 'scheduled'] as const).map((st) => (
+                {(['all', 'published', 'draft', 'review', 'scheduled', 'archived'] as const).map((st) => (
                   <button
                     key={st}
                     type="button"
@@ -1267,6 +1411,69 @@ export const AdminDashboard: React.FC = () => {
         {/* USERS & SETTINGS TAB (Admin Only) */}
         {!editingPost && activeTab === 'settings' && user.role === 'admin' && (
           <div className="space-y-6">
+            {/* Two-Factor Authentication (2FA) Card */}
+            <div className="rounded-2xl border border-outline-variant bg-surface p-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="font-headline text-base font-bold">
+                    Two-Factor Authentication (TOTP 2FA)
+                  </h3>
+                  <p className="mt-1 text-xs text-on-surface-variant">
+                    Status:{' '}
+                    <strong className={user.tfa_enabled ? 'text-tertiary' : 'text-error'}>
+                      {user.tfa_enabled ? 'Enabled' : 'Not Enabled (Recommended immediately)'}
+                    </strong>
+                  </p>
+                </div>
+                {!user.tfa_enabled && !tfaSetup && (
+                  <button
+                    type="button"
+                    onClick={handleStartTfa}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-on-primary"
+                  >
+                    <Lock className="h-3.5 w-3.5" />
+                    Enable 2FA
+                  </button>
+                )}
+              </div>
+
+              {tfaSetup && (
+                <form onSubmit={handleEnableTfa} className="mt-4 space-y-3 border-t border-outline-variant pt-4">
+                  <p className="text-xs text-on-surface-variant">
+                    Add this secret key to Google Authenticator, Authy, or 1Password, then enter the
+                    6-digit code to activate 2FA:
+                  </p>
+                  <div className="rounded-lg border border-outline-variant bg-surface-container-low p-3 font-mono text-xs break-all">
+                    <div>
+                      <strong>Secret:</strong> {tfaSetup.secret}
+                    </div>
+                    <div className="mt-1 text-[11px] text-on-surface-variant">
+                      <strong>URI:</strong> {tfaSetup.otpauthUri}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      required
+                      value={tfaVerifyCode}
+                      onChange={(e) => setTfaVerifyCode(e.target.value)}
+                      placeholder="6-digit code"
+                      className="w-40 rounded-lg border border-outline-variant bg-surface px-3 py-2 font-mono text-sm"
+                    />
+                    <button
+                      type="submit"
+                      className="cursor-pointer rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-on-primary"
+                    >
+                      Verify &amp; Activate 2FA
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+
             {/* Cloudflare Cache Purge Card */}
             <div className="flex flex-col gap-4 rounded-2xl border border-outline-variant bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>

@@ -6,7 +6,19 @@ export interface Props {
 }
 
 const { slotId = 'auto', format = 'leaderboard', label = 'Advertisement' } = Astro.props;
-const adsenseClient = import.meta.env.PUBLIC_ADSENSE_CLIENT;
+
+// Ads stay completely disabled by default until AdSense approval (PUBLIC_ADS_ENABLED=true)
+const adsEnabled =
+  String(
+    process.env.PUBLIC_ADS_ENABLED ??
+      (typeof import.meta !== 'undefined' ? import.meta.env.PUBLIC_ADS_ENABLED : 'false')
+  ).toLowerCase() === 'true';
+
+const adsenseClient =
+  process.env.PUBLIC_ADSENSE_CLIENT ??
+  (typeof import.meta !== 'undefined' ? import.meta.env.PUBLIC_ADSENSE_CLIENT : '');
+
+const shouldRenderAd = adsEnabled && Boolean(adsenseClient && adsenseClient.trim().length > 0);
 
 const sizeClasses: Record<typeof format, string> = {
   leaderboard: 'min-h-[90px] sm:min-h-[100px]',
@@ -15,18 +27,19 @@ const sizeClasses: Record<typeof format, string> = {
 };
 ---
 
-<aside
-  class:list={[
-    'my-6 flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3 text-center',
-    sizeClasses[format],
-  ]}
-  aria-label={label}
->
-  <span class="mb-1 text-[10px] font-medium uppercase tracking-widest text-slate-400">
-    {label}
-  </span>
-  {
-    adsenseClient ? (
+{
+  shouldRenderAd && (
+    <aside
+      class:list={[
+        'my-6 flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low/60 px-4 py-3 text-center',
+        sizeClasses[format],
+      ]}
+      aria-label={label}
+      data-ad-slot-wrapper={slotId}
+    >
+      <span class="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-outline">
+        {label}
+      </span>
       <ins
         class="adsbygoogle block w-full"
         style="display:block"
@@ -35,10 +48,6 @@ const sizeClasses: Record<typeof format, string> = {
         data-ad-format="auto"
         data-full-width-responsive="true"
       />
-    ) : (
-      <div class="text-xs text-slate-400">
-        Reserved ad container ({format}) — zero layout shift
-      </div>
-    )
-  }
-</aside>
+    </aside>
+  )
+}

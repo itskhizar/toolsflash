@@ -1,0 +1,81 @@
+---
+import NotFoundPage from '@/components/shared/NotFoundPage.astro';
+import { getRedirectTarget } from '@/lib/directus';
+
+export const prerender = false;
+
+const GONE_PATHS = new Set([
+  '/video-downloader',
+  '/youtube-downloader',
+  '/tiktok-downloader',
+  '/instagram-downloader',
+  '/facebook-downloader',
+  '/twitter-downloader',
+  '/x-downloader',
+  '/temp-mail',
+  '/url-shortener',
+  '/ai-image-generator',
+  '/voice-to-text',
+  '/ai-text-summarizer',
+  '/room-layout-planner',
+  '/receipt-splitter',
+]);
+
+const rawPath = Astro.url.pathname;
+const normalized = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
+const lower = normalized.toLowerCase();
+
+if (GONE_PATHS.has(lower)) {
+  const safePath = normalized.replace(/[<>&"]/g, '');
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>410 Gone — Page Permanently Removed | ToolsFlash</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 3rem 1.25rem; }
+    .card { max-width: 36rem; margin: 4rem auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 2rem; text-align: center; }
+    h1 { margin: 0 0 0.75rem; font-size: 1.75rem; }
+    p { color: #475569; line-height: 1.6; margin: 0.5rem 0; }
+    a { display: inline-block; margin-top: 1.25rem; background: #be123c; color: #fff; text-decoration: none; font-weight: 600; padding: 0.7rem 1.25rem; border-radius: 0.75rem; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>410 — Page Permanently Removed</h1>
+    <p>The page <code>${safePath}</code> has been permanently retired and is no longer available on ToolsFlash.</p>
+    <p>Explore our fast, private browser utilities for everyday tasks instead.</p>
+    <a href="/tools">Browse All Live Tools &rarr;</a>
+  </main>
+</body>
+</html>`;
+  return new Response(html, {
+    status: 410,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'Cache-Control': 'public, max-age=86400',
+    },
+  });
+}
+
+if (rawPath.length > 1 && rawPath.endsWith('/')) {
+  return Astro.redirect(`${normalized}${Astro.url.search}`, 301);
+}
+
+try {
+  const rule = await getRedirectTarget(normalized);
+  if (rule && rule.target && rule.target !== normalized) {
+    return Astro.redirect(rule.target, rule.status_code === 302 ? 302 : 301);
+  }
+} catch {
+  // Ignore redirect lookup errors and render 404 cleanly
+}
+
+Astro.response.status = 404;
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+---
+
+<NotFoundPage />

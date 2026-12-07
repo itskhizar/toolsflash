@@ -9,7 +9,10 @@ export const GET: APIRoute = async ({ request }) => {
   if (!session) {
     return jsonResponse({ authenticated: false, user: null }, 200);
   }
-  const stats = await cmsDb.getStats();
+  const [stats, dbUser] = await Promise.all([
+    cmsDb.getStats(),
+    cmsDb.findUserById(session.userId),
+  ]);
   return jsonResponse({
     authenticated: true,
     user: {
@@ -17,6 +20,7 @@ export const GET: APIRoute = async ({ request }) => {
       email: session.email,
       name: session.name,
       role: session.role,
+      tfa_enabled: Boolean(dbUser?.tfa_enabled),
     },
     stats,
   });

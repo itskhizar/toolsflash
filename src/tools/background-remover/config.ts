@@ -5,36 +5,55 @@ export const backgroundRemoverConfig: ToolConfig = {
   name: 'Background Remover',
   category: 'image',
   badge: 'Popular',
-  seoTitle: 'Free Background Remover — Transparent PNG Online | ToolsFlash',
+  privacyBadge: 'Processed in your browser - no uploads',
+  seoTitle: 'Background Remover Free - Transparent PNG | ToolsFlash',
   seoDescription:
-    'Remove solid, white, or studio backgrounds from logos, signatures, and product photos right in your browser. Instant transparent PNG export with zero uploads.',
+    'Remove solid or studio backgrounds from logos, signatures, and photos directly in your browser. Instant transparent PNG export with zero uploads.',
   h1: 'Free Online Background Remover',
   intro:
-    'Make logos, signatures, product photos, and studio shots transparent in seconds. Automatically samples the backdrop or lets you click any color to erase—exporting crisp transparent PNGs 100% inside your browser.',
-  shortDescription: 'Remove image backgrounds and export transparent PNGs locally.',
+    'Background Remover strips solid or studio backdrops from logos, signatures, and product photos to export transparent PNGs in your browser.',
+  shortDescription: 'Remove solid image backgrounds and export transparent PNGs locally.',
   icon: 'bg-remove',
   howTo: [
-    'Upload a JPG, PNG, or WebP logo, signature, icon, or product photo.',
-    'ToolsFlash automatically detects the outer edge background color—or click anywhere on the original preview to pick the exact color to remove.',
-    'Fine-tune the Tolerance and Edge Softness sliders while watching the live checkerboard preview update.',
-    'Click "Download Transparent PNG" to save your clean cutout immediately.',
+    'Upload a JPG, PNG, or WebP logo, handwritten signature, icon, or product photo.',
+    'Let ToolsFlash auto-sample the outer background color, or click anywhere on the original preview to pick the exact color to erase.',
+    'Choose Edge Flood Fill or Global Color Remove and tune the Tolerance and Edge Softness sliders with the live preview.',
+    'Click "Download Transparent PNG" to save your full-resolution cutout immediately.',
+  ],
+  whyUse: [
+    'Creates crisp transparent PNGs for handwritten contract signatures, brand logos, icons, and studio product shots in milliseconds.',
+    'Exports full original image resolution with zero watermarks, signup traps, or paid HD download paywalls.',
+    'Protects sensitive signatures and unpublished branding by running pixel math locally inside your browser.',
+    'Includes smooth alpha feathering so edges blend cleanly onto both light and dark designs.',
+  ],
+  tips: [
+    'Use Edge Flood Fill for logos or subjects that contain white interior details (such as white lettering or eyes) so inner pixels stay untouched.',
+    'Switch to Global Color Remove for signatures or text logos with enclosed loops (like "O", "A", or "B") so inner background holes become transparent too.',
+    'Start with Tolerance around 25 to 40 and add slight Edge Softness (1 to 3) to eliminate crisp white halo fringes.',
+  ],
+  privacyNote:
+    'Background Remover analyzes pixels strictly inside your browser HTML5 Canvas memory. Your signatures, logos, and product photos are never uploaded to external servers.',
+  limitations: [
+    'Uses color-distance and edge flood-fill algorithms rather than cloud AI segmentation, so busy multicolored backgrounds behind complex hair or outdoor scenes will not separate cleanly.',
+    'Works best when the subject has clear contrast against a relatively uniform solid, white, green-screen, or studio backdrop.',
+    'Outputs transparent 32-bit PNG files, which are naturally larger in kilobytes than lossy JPGs.',
   ],
   faq: [
     {
-      q: 'What types of images work best with this instant browser background remover?',
-      a: 'Logos, scanned handwritten signatures, e-commerce product shots on white/light backdrops, icons, and studio portraits with consistent backgrounds produce razor-sharp transparent cutouts instantly.',
+      q: 'What types of images work best with this background remover?',
+      a: 'Logos, scanned handwritten signatures, icons, and product photos shot on white, light gray, or uniform colored backdrops produce clean cutouts immediately.',
     },
     {
       q: 'What is the difference between Edge Flood Fill and Global Color Remove?',
-      a: 'Edge Flood Fill only removes background pixels connected to the outside borders—so white text or eyes inside your subject stay untouched! Global Color Remove erases matching pixels everywhere (great for letters with enclosed holes like "O" or "A").',
+      a: 'Edge Flood Fill removes only background pixels connected to the outside border, keeping interior matching colors safe. Global Color Remove erases matching colors everywhere, including enclosed letters.',
     },
     {
-      q: 'Are my photos or signatures uploaded to an AI server?',
-      a: 'Never. Pixel analysis runs strictly inside your browser Canvas memory with zero network transfers.',
+      q: 'Are my photos or handwritten signatures uploaded to a server?',
+      a: 'No. Every pixel operation runs locally in your browser Canvas with zero network requests.',
     },
     {
       q: 'Does it output a real transparent PNG?',
-      a: 'Yes! Your download is a full 32-bit RGBA PNG file with smooth feathered alpha edges ready for Canva, Photoshop, Figma, or websites.',
+      a: 'Yes. The download is a standard 32-bit RGBA PNG file with feathered alpha edges ready for Canva, Figma, PowerPoint, or web pages.',
     },
   ],
   related: ['image-converter', 'resize-image', 'compress-image'],
@@ -43,19 +62,5 @@ export const backgroundRemoverConfig: ToolConfig = {
     'remove white background',
     'transparent png maker',
     'signature background remover',
-  ],
-  sections: [
-    {
-      heading: 'Instant Transparent PNGs for Logos, Signatures, and Product Listings',
-      body: 'Need to place a scanned handwritten signature onto a PDF contract, strip the white box behind a company logo, or prep clean product photos for Shopify, Etsy, or Amazon? ToolsFlash removes solid and studio backdrops in milliseconds right inside your browser—with zero signup walls or blurry low-resolution download traps.',
-    },
-    {
-      heading: 'Smart Edge Flood Fill + Smooth Alpha Feathering',
-      body: 'Unlike naive threshold filters that accidentally punch holes inside your subject, Edge Flood Fill walks inward from the image perimeter and softly feathers semi-transparent edge pixels so curves look smooth against both light and dark designs.',
-    },
-    {
-      heading: 'Click-to-Sample Any Background Color',
-      body: 'Working with a green screen, light gray studio paper, or colored backdrop? Simply click the background area on the original preview to sample its exact RGB value and dial the tolerance slider until the cutout looks spotless.',
-    },
   ],
 };

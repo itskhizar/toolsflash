@@ -1,3 +1,8 @@
+# Local development Docker Compose (PostgreSQL 16 + Directus 11)
+# Production 2 GB VPS MUST run PostgreSQL and Directus natively (see deploy/ & docs/RUNBOOK.md)
+# Before running `docker compose up`, set POSTGRES_PASSWORD, DIRECTUS_SECRET, DIRECTUS_ADMIN_EMAIL,
+# and DIRECTUS_ADMIN_PASSWORD in your local .env file (never commit real passwords).
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -5,10 +10,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-toolsflash}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-toolsflash_dev_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-toolsflash_cms}
     ports:
-      - '5432:5432'
+      - '127.0.0.1:5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -25,21 +30,33 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - '8055:8055'
+      - '127.0.0.1:8055:8055'
     environment:
-      SECRET: ${DIRECTUS_SECRET:-replace-with-random-64-char-secret-in-production}
+      SECRET: ${DIRECTUS_SECRET:?Set DIRECTUS_SECRET in .env}
       DB_CLIENT: pg
       DB_HOST: postgres
       DB_PORT: 5432
       DB_DATABASE: ${POSTGRES_DB:-toolsflash_cms}
       DB_USER: ${POSTGRES_USER:-toolsflash}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-toolsflash_dev_password}
-      ADMIN_EMAIL: ${DIRECTUS_ADMIN_EMAIL:-admin@toolsflash.org}
-      ADMIN_PASSWORD: ${DIRECTUS_ADMIN_PASSWORD:-ChangeMe123!}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      DB_POOL__MIN: '0'
+      DB_POOL__MAX: '5'
+      ADMIN_EMAIL: ${DIRECTUS_ADMIN_EMAIL:-owner@example.com}
+      ADMIN_PASSWORD: ${DIRECTUS_ADMIN_PASSWORD:?Set DIRECTUS_ADMIN_PASSWORD in .env (16+ chars)}
       PUBLIC_URL: ${DIRECTUS_URL:-http://localhost:8055}
+      CACHE_ENABLED: 'true'
+      CACHE_STORE: memory
+      CACHE_AUTO_PURGE: 'true'
+      CACHE_TTL: 10m
+      PRESSURE_LIMITER_ENABLED: 'true'
+      PRESSURE_LIMITER_MAX_MEMORY_RSS: '536870912'
+      PRESSURE_LIMITER_MAX_MEMORY_HEAP_USED: '268435456'
+      ASSETS_TRANSFORM_MAX_CONCURRENT: '2'
+      ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION: '2400'
       CORS_ENABLED: 'true'
       CORS_ORIGIN: 'true'
       WEBSOCKETS_ENABLED: 'false'
+      TELEMETRY: 'false'
     volumes:
       - ./directus/uploads:/directus/uploads
       - ./directus/schema-snapshot.yaml:/directus/schema-snapshot.yaml:ro

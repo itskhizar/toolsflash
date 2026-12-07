@@ -4,14 +4,20 @@ import Seo from '@/components/shared/Seo.astro';
 import Header from '@/components/shared/Header.astro';
 import Footer from '@/components/shared/Footer.astro';
 import CookieBanner from '@/components/shared/CookieBanner.astro';
+import SearchModal from '@/components/shared/SearchModal.astro';
 
 export interface Props {
   title: string;
   description: string;
   canonicalPath?: string;
+  canonicalUrl?: string;
   ogType?: 'website' | 'article';
   ogImage?: string;
   noindex?: boolean;
+  noindexFollow?: boolean;
+  noAds?: boolean;
+  prevUrl?: string;
+  nextUrl?: string;
   publishedTime?: string;
   modifiedTime?: string;
   schemas?: Record<string, unknown>[];
@@ -19,6 +25,7 @@ export interface Props {
 }
 
 const { hideChrome = false, ...seoProps } = Astro.props;
+const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
@@ -26,26 +33,18 @@ const { hideChrome = false, ...seoProps } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Apply saved or system Light/Dark theme before first paint (zero FOUC) -->
+    <!-- Light mode is always the default; dark mode activates only if the user explicitly toggled it -->
     <script is:inline>
       (() => {
         try {
           const saved = localStorage.getItem('tf_theme');
-          const prefersDark =
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          const isDark = saved === 'dark' || (!saved && prefersDark);
+          const isDark = saved === 'dark';
           document.documentElement.classList.toggle('dark', isDark);
         } catch {
           // Ignore storage errors
         }
       })();
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap"
-      rel="stylesheet"
-    />
     <Seo {...seoProps} />
   </head>
   <body class="flex min-h-screen flex-col bg-surface text-on-surface font-body antialiased">
@@ -58,11 +57,121 @@ const { hideChrome = false, ...seoProps } = Astro.props;
 
     {!hideChrome && <Header />}
 
-    <main id="main-content" class="flex-1 bg-surface-container-low/40">
+    <main id="main-content" tabindex="-1" class="flex-1 bg-surface-container-low/40 focus:outline-none">
       <slot />
     </main>
 
     {!hideChrome && <Footer />}
+
+    {/* Mobile bottom-friendly quick navigation bar */}
+    {
+      !hideChrome && (
+        <nav
+          aria-label="Mobile quick navigation"
+          class="fixed inset-x-0 bottom-0 z-30 border-t border-outline-variant bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        >
+          <div class="mx-auto grid max-w-md grid-cols-4">
+            <a
+              href="/"
+              class:list={[
+                'flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors',
+                currentPath === '/' ? 'text-primary' : 'text-on-surface-variant',
+              ]}
+            >
+              <svg
+                class="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11v10a1 1 0 01-1 1h-3m-6 0v-6h6v6"
+                />
+              </svg>
+              <span>Home</span>
+            </a>
+
+            <a
+              href="/tools"
+              class:list={[
+                'flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors',
+                currentPath === '/tools' ? 'text-primary' : 'text-on-surface-variant',
+              ]}
+            >
+              <svg
+                class="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
+                />
+              </svg>
+              <span>Tools</span>
+            </a>
+
+            <button
+              type="button"
+              data-open-search
+              class="flex min-h-[52px] cursor-pointer flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-on-surface-variant transition-colors hover:text-primary"
+            >
+              <svg
+                class="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+                />
+              </svg>
+              <span>Search</span>
+            </button>
+
+            <a
+              href="/blog"
+              class:list={[
+                'flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors',
+                currentPath === '/blog' || currentPath.startsWith('/blog/')
+                  ? 'text-primary'
+                  : 'text-on-surface-variant',
+              ]}
+            >
+              <svg
+                class="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 12h6"
+                />
+              </svg>
+              <span>Blog</span>
+            </a>
+          </div>
+        </nav>
+      )
+    }
+
+    {!hideChrome && <SearchModal />}
     {!hideChrome && <CookieBanner />}
   </body>
 </html>

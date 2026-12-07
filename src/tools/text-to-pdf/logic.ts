@@ -1,5 +1,3 @@
-import { jsPDF } from 'jspdf';
-
 export type TextPdfFont = 'helvetica' | 'times' | 'courier';
 export type TextPdfPageSize = 'a4' | 'letter';
 
@@ -21,11 +19,16 @@ export interface TextToPdfResult {
  * Pure function that converts plain text into a paginated PDF using jsPDF.
  * Works cleanly in both browser and Node/Vitest environments.
  */
-export function textToPdfBytes(text: string, options: TextToPdfOptions = {}): TextToPdfResult {
+export async function textToPdfBytes(
+  text: string,
+  options: TextToPdfOptions = {}
+): Promise<TextToPdfResult> {
   const normalizedText = text.replace(/\r\n/g, '\n');
   if (!normalizedText.trim() && !options.title?.trim()) {
     throw new Error('Please enter some text before generating a PDF.');
   }
+
+  const { jsPDF } = await import('jspdf');
 
   const font = options.font ?? 'helvetica';
   const fontSize = Math.min(24, Math.max(8, options.fontSize ?? 11));
@@ -118,7 +121,7 @@ export function textToPdfBytes(text: string, options: TextToPdfOptions = {}): Te
 /**
  * Convenience Blob wrapper matching the project requirements helper signature.
  */
-export function textToPdf(text: string, options: TextToPdfOptions = {}): Blob {
-  const { bytes } = textToPdfBytes(text, options);
+export async function textToPdf(text: string, options: TextToPdfOptions = {}): Promise<Blob> {
+  const { bytes } = await textToPdfBytes(text, options);
   return new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
 }
