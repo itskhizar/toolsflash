@@ -37,7 +37,7 @@ Thumbs.db
 directus/data/
 directus/uploads/
 pgdata/
-data/
+/data/
 uploads/
 .tmp/
 test-results/

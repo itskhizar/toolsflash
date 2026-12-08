@@ -74,6 +74,8 @@ jobs:
           curl -fsS -o /dev/null -w "GET /video-tools/video-converter -> %{http_code}\n" http://127.0.0.1:4321/video-tools/video-converter
           curl -fsS -o /dev/null -w "GET /data-tools/csv-to-excel -> %{http_code}\n" http://127.0.0.1:4321/data-tools/csv-to-excel
           curl -fsS -o /dev/null -w "GET /blog -> %{http_code}\n" http://127.0.0.1:4321/blog
+          curl -fsS -o /dev/null -w "GET /sitemap-index.xml -> %{http_code}\n" http://127.0.0.1:4321/sitemap-index.xml
+          curl -fsS -o /dev/null -w "GET /sitemap-pages.xml -> %{http_code}\n" http://127.0.0.1:4321/sitemap-pages.xml
           curl -fsS -o /dev/null -w "GET /api/health -> %{http_code}\n" http://127.0.0.1:4321/api/health
 
           # Verify legacy flat URL returns 301 to category-scoped URL
