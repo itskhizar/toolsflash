@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:smtp": "node --env-file-if-exists=.env ./scripts/test-smtp.mjs",
     "check:local": "node ./scripts/check-local.mjs",
     "lint": "eslint .",
     "format": "prettier --write ."

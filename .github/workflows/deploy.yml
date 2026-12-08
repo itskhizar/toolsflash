@@ -96,6 +96,7 @@ jobs:
             package.json
             package-lock.json
             ecosystem.config.cjs
+            scripts/test-smtp.mjs
             !dist/**/.env*
           retention-days: 3
 
@@ -146,6 +147,41 @@ jobs:
             deploy_bundle/package-lock.json \
             deploy_bundle/ecosystem.config.cjs \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/toolsflash/"
+
+          ssh -p "${{ secrets.VPS_PORT || 22 }}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "mkdir -p /var/www/toolsflash/scripts"
+          scp -P "${{ secrets.VPS_PORT || 22 }}" \
+            deploy_bundle/scripts/test-smtp.mjs \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/toolsflash/scripts/"
+
+      - name: Sync optional SMTP secrets into /var/www/toolsflash/.env (if configured in GitHub Secrets)
+        if: ${{ secrets.SMTP_PASS != '' }}
+        env:
+          SMTP_HOST_VAL: ${{ secrets.SMTP_HOST || 'smtp.gmail.com' }}
+          SMTP_PORT_VAL: ${{ secrets.SMTP_PORT || '587' }}
+          SMTP_USER_VAL: ${{ secrets.SMTP_USER || 'azamwaseem44@gmail.com' }}
+          SMTP_PASS_VAL: ${{ secrets.SMTP_PASS }}
+          CONTACT_TO_VAL: ${{ secrets.CONTACT_TO_EMAIL || 'azamwaseem44@gmail.com' }}
+        run: |
+          set -euo pipefail
+          node -e '
+            process.stdout.write(JSON.stringify({
+              SMTP_HOST: process.env.SMTP_HOST_VAL,
+              SMTP_PORT: process.env.SMTP_PORT_VAL,
+              SMTP_USER: process.env.SMTP_USER_VAL,
+              SMTP_PASS: process.env.SMTP_PASS_VAL,
+              CONTACT_TO_EMAIL: process.env.CONTACT_TO_VAL,
+            }));
+          ' | ssh -p "${{ secrets.VPS_PORT || 22 }}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
+            'node -e "
+              const fs = require(\"fs\");
+              const p = \"/var/www/toolsflash/.env\";
+              const incoming = JSON.parse(fs.readFileSync(0, \"utf8\"));
+              const lines = fs.existsSync(p) ? fs.readFileSync(p, \"utf8\").split(/\r?\n/) : [];
+              const keys = Object.keys(incoming);
+              const filtered = lines.filter((l) => l.trim() !== \"\" && !keys.some((k) => l.startsWith(k + \"=\")));
+              for (const k of keys) filtered.push(k + \"=\" + incoming[k]);
+              fs.writeFileSync(p, filtered.join(\"\n\") + \"\n\", { mode: 0o600 });
+            "'
 
       - name: Install production runtime deps, reload PM2 & verify (auto-rollback on failure)
         run: |

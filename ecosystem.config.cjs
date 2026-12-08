@@ -3,7 +3,7 @@ module.exports = {
     {
       name: 'toolsflash-web',
       script: './dist/server/entry.mjs',
-      node_args: '--env-file=/var/www/toolsflash/.env',
+      node_args: '--env-file-if-exists=/var/www/toolsflash/.env',
       cwd: '/var/www/toolsflash',
       instances: 1,
       exec_mode: 'fork',

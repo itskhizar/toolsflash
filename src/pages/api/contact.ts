@@ -155,13 +155,15 @@ export const POST: APIRoute = async ({ request }) => {
       }).catch(() => ({ ok: false as const })),
     ]);
 
+    if (!mailResult.sent && mailResult.error) {
+      console.error('[contact] SMTP delivery error:', mailResult.error);
+    }
+
     if (!mailResult.sent && !directusResult.ok) {
-      return jsonResponse(
-        {
-          error: `Our contact form delivery is not active right now. Please email ${CONTACT_EMAIL} or call ${CONTACT_PHONE} directly.`,
-        },
-        503
-      );
+      const reason = mailResult.configured
+        ? `We could not deliver your message via email right now. Please email ${CONTACT_EMAIL} or call ${CONTACT_PHONE} directly.`
+        : `Contact form email delivery is waiting for SMTP_PASS configuration on the server. Please email ${CONTACT_EMAIL} or call ${CONTACT_PHONE} directly.`;
+      return jsonResponse({ error: reason }, 503);
     }
 
     return jsonResponse(

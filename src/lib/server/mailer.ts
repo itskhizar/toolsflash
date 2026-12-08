@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 import { CONTACT_EMAIL, SITE_NAME } from '@/lib/seo';
 
 export interface SmtpConfig {
@@ -27,6 +27,12 @@ export interface SendMailResult {
   error?: string;
 }
 
+const DEFAULT_SMTP_HOST = 'smtp.gmail.com';
+const DEFAULT_SMTP_PORT = 587;
+
+let cachedTransporter: Transporter | null = null;
+let cachedTransportKey = '';
+
 function envVal(key: string): string {
   const fromProcess = typeof process !== 'undefined' ? process.env[key] : undefined;
   if (typeof fromProcess === 'string' && fromProcess.trim().length > 0) {
@@ -39,16 +45,23 @@ function envVal(key: string): string {
   return typeof fromMeta === 'string' ? fromMeta.trim() : '';
 }
 
+/**
+ * Reads lightweight SMTP settings from environment variables.
+ * Defaults host to `smtp.gmail.com:587` and sender/recipient to `azamwaseem44@gmail.com`
+ * so setting `SMTP_PASS` (or `GMAIL_APP_PASSWORD`) is enough to activate delivery,
+ * while custom SMTP providers (Brevo, Zoho, Postmark, Mailgun, cPanel) can override
+ * `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and `SMTP_USER`.
+ */
 export function getSmtpConfig(): SmtpConfig {
-  const host = envVal('SMTP_HOST');
-  const rawPort = Number(envVal('SMTP_PORT') || '587');
-  const port = Number.isFinite(rawPort) && rawPort > 0 ? rawPort : 587;
+  const pass = (envVal('SMTP_PASS') || envVal('GMAIL_APP_PASSWORD')).replace(/\s+/g, '');
+  const host = envVal('SMTP_HOST') || DEFAULT_SMTP_HOST;
+  const rawPort = Number(envVal('SMTP_PORT') || String(DEFAULT_SMTP_PORT));
+  const port = Number.isFinite(rawPort) && rawPort > 0 ? rawPort : DEFAULT_SMTP_PORT;
   const secureEnv = envVal('SMTP_SECURE').toLowerCase();
   const secure = secureEnv ? secureEnv === 'true' : port === 465;
-  const user = envVal('SMTP_USER');
-  const pass = envVal('SMTP_PASS');
+  const user = envVal('SMTP_USER') || CONTACT_EMAIL;
   const to = envVal('CONTACT_TO_EMAIL') || CONTACT_EMAIL;
-  const from = envVal('SMTP_FROM') || `"${SITE_NAME}" <${user || to}>`;
+  const from = envVal('SMTP_FROM') || `"${SITE_NAME}" <${user}>`;
   const sendAutoReply = envVal('SMTP_SEND_AUTOREPLY').toLowerCase() === 'true';
 
   return { host, port, secure, user, pass, from, to, sendAutoReply };
@@ -56,6 +69,31 @@ export function getSmtpConfig(): SmtpConfig {
 
 export function isSmtpConfigured(cfg: SmtpConfig = getSmtpConfig()): boolean {
   return Boolean(cfg.host && cfg.user && cfg.pass);
+}
+
+function getPooledTransporter(cfg: SmtpConfig): Transporter {
+  const key = `${cfg.host}|${cfg.port}|${cfg.secure}|${cfg.user}|${cfg.pass.length}`;
+  if (cachedTransporter && cachedTransportKey === key) {
+    return cachedTransporter;
+  }
+
+  cachedTransporter = nodemailer.createTransport({
+    host: cfg.host,
+    port: cfg.port,
+    secure: cfg.secure,
+    pool: true,
+    maxConnections: 2,
+    maxMessages: 50,
+    auth: {
+      user: cfg.user,
+      pass: cfg.pass,
+    },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
+  cachedTransportKey = key;
+  return cachedTransporter;
 }
 
 export function escapeEmailHtml(value: string): string {
@@ -73,7 +111,6 @@ export function buildContactEmailBodies(payload: ContactEmailPayload): {
   html: string;
 } {
   const subject = `[${SITE_NAME}] ${payload.topic} — from ${payload.name}`;
-  const phoneLine = payload.phone ? `Phone: ${payload.phone}\n` : '';
   const text = [
     `New contact message submitted on ${SITE_NAME}`,
     `----------------------------------------`,
@@ -95,8 +132,8 @@ export function buildContactEmailBodies(payload: ContactEmailPayload): {
       <tr><td style="padding:6px 0;font-weight:700;width:90px;">Name:</td><td style="padding:6px 0;">${escapeEmailHtml(payload.name)}</td></tr>
       <tr><td style="padding:6px 0;font-weight:700;">Email:</td><td style="padding:6px 0;"><a href="mailto:${escapeEmailHtml(payload.email)}">${escapeEmailHtml(payload.email)}</a></td></tr>
       ${
-        phoneLine
-          ? `<tr><td style="padding:6px 0;font-weight:700;">Phone:</td><td style="padding:6px 0;">${escapeEmailHtml(payload.phone || '')}</td></tr>`
+        payload.phone
+          ? `<tr><td style="padding:6px 0;font-weight:700;">Phone:</td><td style="padding:6px 0;">${escapeEmailHtml(payload.phone)}</td></tr>`
           : ''
       }
       <tr><td style="padding:6px 0;font-weight:700;">Topic:</td><td style="padding:6px 0;">${escapeEmailHtml(payload.topic)}</td></tr>
@@ -112,6 +149,23 @@ export function buildContactEmailBodies(payload: ContactEmailPayload): {
   return { subject, text, html };
 }
 
+export async function verifySmtpConnection(): Promise<{ ok: boolean; error?: string }> {
+  const cfg = getSmtpConfig();
+  if (!isSmtpConfigured(cfg)) {
+    return { ok: false, error: 'SMTP_PASS is not configured in environment.' };
+  }
+  try {
+    const transporter = getPooledTransporter(cfg);
+    await transporter.verify();
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'SMTP verification failed',
+    };
+  }
+}
+
 export async function sendContactNotificationEmail(
   payload: ContactEmailPayload
 ): Promise<SendMailResult> {
@@ -121,20 +175,9 @@ export async function sendContactNotificationEmail(
   }
 
   try {
-    const transporter = nodemailer.createTransport({
-      host: cfg.host,
-      port: cfg.port,
-      secure: cfg.secure,
-      auth: {
-        user: cfg.user,
-        pass: cfg.pass,
-      },
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 15_000,
-    });
-
+    const transporter = getPooledTransporter(cfg);
     const { subject, text, html } = buildContactEmailBodies(payload);
+
     const info = await transporter.sendMail({
       from: cfg.from,
       to: cfg.to,
@@ -153,12 +196,15 @@ export async function sendContactNotificationEmail(
           text: `Hi ${payload.name},\n\nThank you for contacting ${SITE_NAME}. We have received your message regarding "${payload.topic}" and typically respond within 1-2 business days.\n\nBest regards,\n${SITE_NAME} Support`,
         })
         .catch(() => {
-          // Never fail the main submission if optional auto-reply fails
+          // Never fail main submission if optional auto-reply fails
         });
     }
 
     return { sent: true, configured: true, messageId: info.messageId };
   } catch (err) {
+    // Reset cached transporter on failure so next attempt opens a fresh socket
+    cachedTransporter = null;
+    cachedTransportKey = '';
     return {
       sent: false,
       configured: true,

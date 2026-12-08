@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { checkDirectusHealth } from '@/lib/directus';
+import { isSmtpConfigured } from '@/lib/server/mailer';
 
 export const prerender = false;
 
@@ -15,6 +16,9 @@ export const GET: APIRoute = async () => {
         provider: 'directus',
         configured: cms.configured,
         reachable: cms.reachable,
+      },
+      smtp: {
+        configured: isSmtpConfigured(),
       },
       memoryMB: {
         rss: Math.round((mem.rss / 1024 / 1024) * 10) / 10,
