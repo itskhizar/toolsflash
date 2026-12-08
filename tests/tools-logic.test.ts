@@ -426,7 +426,7 @@ describe('Utility, Directus & Admin Auth', () => {
       'Text Tools',
       'Calculators',
       'Developer Tools',
-      'Data & Spreadsheet',
+      'File Tools',
     ];
     expect(Object.values(CATEGORIES).map((c) => c.name)).toEqual(expectedCategories);
     expect(new Set(Object.values(CATEGORIES).map((c) => c.longIntro)).size).toBe(7);

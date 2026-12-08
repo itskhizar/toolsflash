@@ -13,10 +13,10 @@ Every file utility runs **100% locally inside the visitor's browser**—no user 
   - **Text Tools (`/text-tools`)**: Word Counter, Text Case Converter, Text Diff, Remove Duplicate Lines, Text to PDF, OCR (Image to Text) — plus built `planned` tools: Lorem Ipsum, Find & Replace, Slug Generator.
   - **Calculators (`/calculators`)**: Loan & EMI, Percentage, GPA, Date Difference, BMI, Age, Currency Converter, Unit Converter.
   - **Developer Tools (`/developer-tools`)**: JSON Formatter, CSV to JSON, Regex Tester, Base64, Password Generator, QR Code Generator — plus built `planned` tools: URL Encode/Decode, Hash Generator (MD5/SHA), UUID v4/v7, Color Converter & WCAG Contrast, JSON to XML, XML to JSON, XML to CSV.
-  - **Data & Spreadsheet (`/data-tools`)** *(SheetJS + PapaParse)*: CSV to Excel, Excel to CSV, Split CSV — plus built `planned` tool: Split Excel. *(Excel to PDF is intentionally deferred to a later release.)*
+  - **File Tools (`/file-tools`)** *(SheetJS + PapaParse)*: CSV to Excel, Excel to CSV, Split CSV — plus built `planned` tool: Split Excel. *(Excel to PDF is intentionally deferred to a later release.)*
 - **Single Typed Registry & Clean URLs**:
   - `src/data/tools.ts` is the single source of truth (`slug`, `category`, `status: 'live' | 'planned'`, `tier: 'free' | 'premium'`, `library`, `applicationCategory`, `howTo`, `whyUse`, `tips`, `privacyNote`, `limitations`, `faq`, `related`).
-  - Category-scoped URLs: `/<category>/<slug>` (e.g. `/pdf-tools/merge-pdf`, `/image-tools/compress-image`, `/video-tools/video-converter`, `/data-tools/csv-to-excel`).
+  - Category-scoped URLs: `/<category>/<slug>` (e.g. `/pdf-tools/merge-pdf`, `/image-tools/compress-image`, `/video-tools/video-converter`, `/file-tools/csv-to-excel`).
   - Automatic HTTP **301 permanent redirects** from all legacy flat URLs (e.g. `/merge-pdf` → `/pdf-tools/merge-pdf`, `/privacy` → `/privacy-policy`), and HTTP **410 Gone** for permanently retired disallowed routes.
   - Only `status: 'live'` tools are routed, included in `/sitemap-pages.xml`, searchable, or linked internally.
 - **SEO & AdSense First**:
@@ -86,7 +86,7 @@ SMTP_SEND_AUTOREPLY=false
 
 Pushing to `main` runs `.github/workflows/deploy.yml`:
 1. `npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run build`.
-2. Verifies built static routes (`/pdf-tools/merge-pdf`, `/video-tools/video-converter`, `/data-tools/csv-to-excel`), verifies planned tools are excluded, and tests HTTP `301` redirect on legacy `/merge-pdf`.
+2. Verifies built static routes (`/pdf-tools/merge-pdf`, `/video-tools/video-converter`, `/file-tools/csv-to-excel`), verifies planned tools are excluded, and tests HTTP `301` redirect on legacy `/merge-pdf`.
 3. When `vars.ENABLE_VPS_DEPLOY == 'true'`, backs up `/var/www/toolsflash/dist` to `dist.prev`, syncs the new build over SSH/`rsync`, reloads PM2 (`toolsflash-web`), runs a post-deploy health check, and automatically rolls back to `dist.prev` if the health check fails.
 
 See [docs/TOOLS-ROADMAP.md](docs/TOOLS-ROADMAP.md) for the complete 87-tool status checklist and [docs/RUNBOOK.md](docs/RUNBOOK.md) for VPS operations.

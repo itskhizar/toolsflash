@@ -18,7 +18,7 @@ const schemas = [
   buildItemListSchema({
     name: 'All ToolsFlash Online Tools',
     description:
-      'Free browser tools across PDF Tools, Image Tools, Video & Audio, Text Tools, Calculators, Developer Tools, and Data & Spreadsheet.',
+      'Free browser tools across PDF Tools, Image Tools, Video & Audio, Text Tools, Calculators, Developer Tools, and File Tools.',
     url: '/tools',
     items: LIVE_TOOL_CONFIGS.map((tool) => ({
       name: tool.name,
@@ -31,7 +31,7 @@ const schemas = [
 
 <BaseLayout
   title="All Free Online Tools | ToolsFlash"
-  description="Browse every free browser tool on ToolsFlash across PDF, Image, Video & Audio, Text, Calculator, Developer, and Data tools. No signup."
+  description="Browse every free browser tool on ToolsFlash across PDF, Image, Video & Audio, Text, Calculator, Developer, and File tools. No signup."
   canonicalPath="/tools"
   noAds
   schemas={schemas}

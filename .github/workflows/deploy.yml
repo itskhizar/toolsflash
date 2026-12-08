@@ -52,7 +52,7 @@ jobs:
           test -f dist/client/pdf-tools/merge-pdf/index.html
           test -f dist/client/image-tools/crop-image/index.html
           test -f dist/client/video-tools/video-converter/index.html
-          test -f dist/client/data-tools/csv-to-excel/index.html
+          test -f dist/client/file-tools/csv-to-excel/index.html
           test ! -f dist/client/pdf-tools/crop-pdf/index.html
           test ! -f data/toolsflash.db
 
@@ -72,7 +72,7 @@ jobs:
           curl -fsSL -o /dev/null -w "GET /tools -> %{http_code}\n" http://127.0.0.1:4321/tools
           curl -fsS -o /dev/null -w "GET /pdf-tools/merge-pdf -> %{http_code}\n" http://127.0.0.1:4321/pdf-tools/merge-pdf
           curl -fsS -o /dev/null -w "GET /video-tools/video-converter -> %{http_code}\n" http://127.0.0.1:4321/video-tools/video-converter
-          curl -fsS -o /dev/null -w "GET /data-tools/csv-to-excel -> %{http_code}\n" http://127.0.0.1:4321/data-tools/csv-to-excel
+          curl -fsS -o /dev/null -w "GET /file-tools/csv-to-excel -> %{http_code}\n" http://127.0.0.1:4321/file-tools/csv-to-excel
           curl -fsS -o /dev/null -w "GET /blog -> %{http_code}\n" http://127.0.0.1:4321/blog
           curl -fsS -o /dev/null -w "GET /sitemap-index.xml -> %{http_code}\n" http://127.0.0.1:4321/sitemap-index.xml
           curl -fsS -o /dev/null -w "GET /sitemap-pages.xml -> %{http_code}\n" http://127.0.0.1:4321/sitemap-pages.xml

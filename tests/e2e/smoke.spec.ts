@@ -15,7 +15,7 @@ test.describe('ToolsFlash Route, SEO & Redirect Smoke Tests', () => {
       '/text-tools',
       '/calculators',
       '/developer-tools',
-      '/data-tools',
+      '/file-tools',
       '/blog',
       '/about',
       '/contact',
@@ -44,7 +44,7 @@ test.describe('ToolsFlash Route, SEO & Redirect Smoke Tests', () => {
     expect(pricingHtml).toContain('noindex');
 
     const homeHtml = await (await request.get('/')).text();
-    expect(homeHtml).toContain('href="/data-tools"');
+    expect(homeHtml).toContain('href="/file-tools"');
     expect(homeHtml).toMatch(/>\s*File\s*</);
     expect(homeHtml).toContain('azamwaseem44@gmail.com');
     expect(homeHtml).toContain('03125818173');
@@ -120,6 +120,8 @@ test.describe('ToolsFlash Route, SEO & Redirect Smoke Tests', () => {
       ['/word-counter', '/text-tools/word-counter'],
       ['/loan-emi-calculator', '/calculators/loan-emi-calculator'],
       ['/json-formatter', '/developer-tools/json-formatter'],
+      ['/data-tools', '/file-tools'],
+      ['/data-tools/csv-to-excel', '/file-tools/csv-to-excel'],
       ['/privacy', '/privacy-policy'],
     ];
 
@@ -149,7 +151,7 @@ test.describe('ToolsFlash Route, SEO & Redirect Smoke Tests', () => {
       '/text-tools/text-diff',
       '/calculators/gpa-calculator',
       '/developer-tools/regex-tester',
-      '/data-tools/csv-to-excel',
+      '/file-tools/csv-to-excel',
     ];
 
     for (const route of sampleRoutes) {

@@ -66,7 +66,7 @@ const CATEGORY_URL_MAP = {
   text: 'text-tools',
   calculator: 'calculators',
   developer: 'developer-tools',
-  data: 'data-tools',
+  data: 'file-tools',
 };
 
 // Extract LIVE tool routes dynamically from src/tools/*/config.ts

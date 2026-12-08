@@ -14,7 +14,7 @@ Every tool runs **100% client-side in the browser** with zero file uploads. To p
 | Text Tools | `/text-tools` | 6 | 3 | 0 | 9 |
 | Calculators | `/calculators` | 8 | 0 | 0 | 8 |
 | Developer Tools | `/developer-tools` | 6 | 7 | 0 | 13 |
-| Data & Spreadsheet | `/data-tools` | 3 | 1 | 1 (`excel-to-pdf`) | 4 |
+| File Tools | `/file-tools` | 3 | 1 | 1 (`excel-to-pdf`) | 4 |
 | **Total** | — | **47** | **40** | **1** | **87** |
 
 ---
@@ -134,14 +134,14 @@ Every tool runs **100% client-side in the browser** with zero file uploads. To p
 | XML to JSON | `/developer-tools/xml-to-json` | Built (`planned`) | Pure TypeScript |
 | XML to CSV | `/developer-tools/xml-to-csv` | Built (`planned`) | Pure TypeScript |
 
-## 7. Data & Spreadsheet (`/data-tools`)
+## 7. File Tools (`/file-tools`)
 
 | Tool | Canonical URL | Status | Library |
 |---|---|---|---|
-| CSV to Excel | `/data-tools/csv-to-excel` | **Live** | `PapaParse` + SheetJS (`xlsx`) |
-| Excel to CSV | `/data-tools/excel-to-csv` | **Live** | SheetJS (`xlsx`) + `jszip` |
-| Split CSV | `/data-tools/split-csv` | **Live** | `PapaParse` + `jszip` |
-| Split Excel | `/data-tools/split-excel` | Built (`planned`) | SheetJS (`xlsx`) + `jszip` |
+| CSV to Excel | `/file-tools/csv-to-excel` | **Live** | `PapaParse` + SheetJS (`xlsx`) |
+| Excel to CSV | `/file-tools/excel-to-csv` | **Live** | SheetJS (`xlsx`) + `jszip` |
+| Split CSV | `/file-tools/split-csv` | **Live** | `PapaParse` + `jszip` |
+| Split Excel | `/file-tools/split-excel` | Built (`planned`) | SheetJS (`xlsx`) + `jszip` |
 | Excel to PDF | — | **Deferred** | Deferred to later release (complex browser pagination) |
 
 ## Permanently Excluded / Disallowed

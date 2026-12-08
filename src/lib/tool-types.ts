@@ -259,22 +259,22 @@ export const CATEGORIES: Record<ToolCategory, CategoryMeta> = {
   },
   data: {
     slug: 'data',
-    urlSlug: 'data-tools',
-    name: 'Data & Spreadsheet',
-    shortName: 'Data Tools',
-    seeAllLabel: 'See all Data tools',
+    urlSlug: 'file-tools',
+    name: 'File Tools',
+    shortName: 'File Tools',
+    seeAllLabel: 'See all File tools',
     description:
-      'Convert and split CSV and Excel spreadsheets cleanly in your browser with zero uploads.',
+      'Convert and split CSV and Excel spreadsheet files cleanly in your browser with zero uploads.',
     longIntro:
-      'Customer exports, inventory sheets, accounting ledgers, and CRM imports often contain sensitive records that should never be uploaded to third-party conversion servers. ToolsFlash Data & Spreadsheet tools parse and generate real Excel (.xlsx) and RFC-4180 CSV files directly inside your browser using SheetJS and PapaParse. Convert raw CSV downloads into formatted Excel workbooks, export single or multi-sheet Excel workbooks to UTF-8 CSV archives, and split oversized CSV datasets into manageable chunks with repeated header rows so imports succeed smoothly across analytics, email, and database platforms.',
+      'Customer exports, inventory sheets, accounting ledgers, and CRM imports often contain sensitive records that should never be uploaded to third-party conversion servers. ToolsFlash File Tools parse and generate real Excel (.xlsx) and RFC-4180 CSV files directly inside your browser using SheetJS and PapaParse. Convert raw CSV downloads into formatted Excel workbooks, export single or multi-sheet Excel workbooks to UTF-8 CSV archives, and split oversized CSV datasets into manageable chunks with repeated header rows so imports succeed smoothly across analytics, email, and database platforms.',
     coverImage: '/images/categories/data-spreadsheet-tools-browser.webp',
-    coverAlt: 'ToolsFlash browser-based Data and Spreadsheet tools for CSV and Excel conversion and splitting',
-    seoTitle: 'Data & Spreadsheet Tools - CSV & Excel Online | ToolsFlash',
+    coverAlt: 'ToolsFlash browser-based File Tools for CSV and Excel conversion and splitting',
+    seoTitle: 'File Tools - CSV & Excel Spreadsheet Online | ToolsFlash',
     seoDescription:
       'Convert CSV to Excel, export Excel to CSV, and split large CSV files into clean chunks directly in your browser. Zero uploads and free.',
     accentClass: 'from-cyan-600 to-sky-600',
     badgeClass: 'bg-cyan-50 text-cyan-800 border-cyan-200',
-    blogCategorySlugs: ['data-tools', 'spreadsheets', 'productivity'],
+    blogCategorySlugs: ['file-tools', 'data-tools', 'spreadsheets', 'productivity'],
   },
 };
 

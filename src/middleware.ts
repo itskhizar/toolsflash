@@ -5,6 +5,7 @@ import { getLegacyToolRedirect } from '@/lib/tools-registry';
 const STATIC_REDIRECTS: Record<string, string> = {
   '/privacy': '/privacy-policy',
   '/qr-tools': '/developer-tools',
+  '/data-tools': '/file-tools',
 };
 
 /**
@@ -87,10 +88,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return context.redirect(`${normalized}${url.search}`, 301);
     }
 
-    // 2b. Static alias redirects (e.g. /privacy -> /privacy-policy)
+    // 2b. Static alias redirects (e.g. /privacy -> /privacy-policy, /data-tools -> /file-tools)
     const staticTarget = STATIC_REDIRECTS[lower];
     if (staticTarget) {
       return context.redirect(`${staticTarget}${url.search}`, 301);
+    }
+    if (lower.startsWith('/data-tools/')) {
+      return context.redirect(`/file-tools/${lower.slice('/data-tools/'.length)}${url.search}`, 301);
     }
 
     // 2c. Legacy flat tool URL -> category-scoped tool URL (301 permanent redirect)
