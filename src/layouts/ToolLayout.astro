@@ -4,8 +4,9 @@ import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import AdSlot from '@/components/shared/AdSlot.astro';
 import Faq from '@/components/shared/Faq.astro';
 import RelatedTools from '@/components/shared/RelatedTools.astro';
-import { CATEGORIES, type ToolConfig } from '@/lib/tool-types';
-import { buildCoverSrcSet, type BlogPost } from '@/lib/directus';
+import { FEATURES } from '@/config/features';
+import { CATEGORIES, getToolUrl, type ToolConfig } from '@/lib/tool-types';
+import { buildCoverSrcSet, type BlogPost } from '@/lib/content';
 import {
   buildBreadcrumbSchema,
   buildCanonicalUrl,
@@ -22,7 +23,7 @@ export interface Props {
 
 const { config, relatedTools, relatedPosts = [] } = Astro.props;
 const category = CATEGORIES[config.category];
-const pagePath = `/${config.slug}`;
+const pagePath = getToolUrl(config);
 const pageUrl = buildCanonicalUrl(pagePath);
 
 const privacyBadge = config.privacyBadge || 'Processed in your browser — zero uploads';
@@ -40,20 +41,25 @@ const breadcrumbs = [
   { name: config.name, url: pagePath },
 ];
 
-const schemas = [
+const schemas: Record<string, unknown>[] = [
   buildSoftwareApplicationSchema({
     name: config.name,
     description: config.seoDescription,
     url: pageUrl,
     category: category.name,
+    applicationCategory: config.applicationCategory,
     image: category.coverImage,
   }),
-  buildHowToSchema({
-    name: config.name,
-    description: config.intro,
-    steps: config.howTo,
-  }),
-  buildFaqSchema(config.faq),
+  ...(FEATURES.enableHowToSchema && config.howTo.length > 0
+    ? [
+        buildHowToSchema({
+          name: config.name,
+          description: config.intro,
+          steps: config.howTo,
+        }),
+      ]
+    : []),
+  ...(FEATURES.enableFaqSchema && config.faq.length > 0 ? [buildFaqSchema(config.faq)] : []),
   buildBreadcrumbSchema(breadcrumbs),
 ];
 ---
@@ -65,12 +71,13 @@ const schemas = [
   ogImage={category.coverImage}
   schemas={schemas}
 >
-  <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+  <div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+    <!-- 1. Breadcrumb (BreadcrumbList schema) -->
     <Breadcrumbs items={breadcrumbs} />
 
-    <!-- 1. One-sentence purpose + primary keyword in H1 -->
-    <header class="mb-6">
-      <div class="mb-3 flex flex-wrap items-center gap-2">
+    <!-- 2. Descriptive H1 immediately above the tool (Main Content First — no intro wall) -->
+    <header class="mb-5">
+      <div class="mb-2.5 flex flex-wrap items-center gap-2">
         <a
           href={`/${category.urlSlug}`}
           class:list={[
@@ -88,18 +95,12 @@ const schemas = [
         </span>
       </div>
 
-      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
         {config.h1}
       </h1>
-      <p class="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
-        {config.intro}
-      </p>
-      <p class="mt-2 text-xs font-medium text-slate-500">
-        Last updated: December 7, 2026 &bull; Verified by ToolsFlash
-      </p>
     </header>
 
-    <!-- 2. Interactive Tool UI -->
+    <!-- 3. Interactive Tool Island (Main Content immediately below H1, zero ads above) -->
     <section
       class="rounded-2xl border border-outline-variant bg-surface p-5 shadow-sm sm:p-7"
       aria-label={`${config.name} workspace`}
@@ -107,10 +108,10 @@ const schemas = [
       <slot />
     </section>
 
-    <!-- Reserved ad slot below tool controls (disabled by default until AdSense approval) -->
+    <!-- 4. Fixed-height reserved ad slot below tool & result area (zero CLS, lazy-loaded) -->
     <AdSlot format="leaderboard" slotId={`tool-${config.slug}-below`} />
 
-    <!-- 3. How to use (3-5 numbered steps matching HowTo JSON-LD) -->
+    <!-- 5. How to use (numbered steps matching HowTo JSON-LD) -->
     <section
       class="mt-10 rounded-2xl border border-outline-variant bg-surface p-6 sm:p-8"
       aria-labelledby="how-to-heading"
@@ -118,6 +119,9 @@ const schemas = [
       <h2 id="how-to-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
         How to use {config.name}
       </h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+        {config.intro}
+      </p>
       <ol class="mt-5 space-y-4">
         {
           config.howTo.map((step, idx) => (
@@ -132,7 +136,7 @@ const schemas = [
       </ol>
     </section>
 
-    <!-- 4. Why use this tool (3-4 honest benefits) -->
+    <!-- 6. Original explanatory sections: Why use, Tips, Privacy, Limitations -->
     {
       whyUseItems.length > 0 && (
         <section
@@ -140,7 +144,7 @@ const schemas = [
           aria-labelledby="why-use-heading"
         >
           <h2 id="why-use-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
-            Why use this tool
+            What {config.name} does well
           </h2>
           <ul class="mt-4 grid gap-3 sm:grid-cols-2">
             {whyUseItems.map((benefit) => (
@@ -163,7 +167,6 @@ const schemas = [
       )
     }
 
-    <!-- 5. Tips & best settings -->
     {
       tipItems.length > 0 && (
         <section
@@ -188,18 +191,16 @@ const schemas = [
       )
     }
 
-    <!-- 6. Accurate Privacy Statement -->
     <section
       class="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 sm:p-6"
       aria-labelledby="privacy-heading"
     >
       <h2 id="privacy-heading" class="text-sm font-bold uppercase tracking-wider text-emerald-700">
-        Privacy
+        Privacy — Your files stay on your device
       </h2>
       <p class="mt-1.5 text-sm leading-relaxed text-slate-700 sm:text-base">{privacyStatement}</p>
     </section>
 
-    <!-- 7. Limitations (file size, formats, technical caveats) -->
     {
       limitationItems.length > 0 && (
         <section
@@ -207,7 +208,7 @@ const schemas = [
           aria-labelledby="limitations-heading"
         >
           <h2 id="limitations-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
-            Limitations
+            Limits and compatibility
           </h2>
           <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
             {limitationItems.map((item) => (
@@ -224,7 +225,6 @@ const schemas = [
       )
     }
 
-    {/* Optional additional educational sections (backward compatible) */}
     {
       extraSections.length > 0 && (
         <article class="mt-8 space-y-6 rounded-2xl border border-outline-variant bg-surface p-6 sm:p-8">
@@ -238,10 +238,10 @@ const schemas = [
       )
     }
 
-    <!-- 8. FAQ (4-6 real questions matching FAQPage JSON-LD) -->
+    <!-- 7. FAQ (content stays in DOM and accessible) -->
     <Faq items={config.faq} />
 
-    <!-- 9. Related tools + category hub link -->
+    <!-- 8. Related tools + category hub link -->
     <RelatedTools
       tools={relatedTools}
       heading="Related Tools"

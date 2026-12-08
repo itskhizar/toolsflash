@@ -40,3 +40,5 @@ pgdata/
 data/
 uploads/
 .tmp/
+test-results/
+playwright-report/

@@ -1,6 +1,7 @@
 ---
 import NotFoundPage from '@/components/shared/NotFoundPage.astro';
-import { getRedirectTarget } from '@/lib/directus';
+import { getRedirectTarget } from '@/lib/content';
+import { getLegacyToolRedirect } from '@/lib/tools-registry';
 
 export const prerender = false;
 
@@ -63,6 +64,15 @@ if (GONE_PATHS.has(lower)) {
 
 if (rawPath.length > 1 && rawPath.endsWith('/')) {
   return Astro.redirect(`${normalized}${Astro.url.search}`, 301);
+}
+
+if (lower === '/privacy') {
+  return Astro.redirect(`/privacy-policy${Astro.url.search}`, 301);
+}
+
+const legacyToolTarget = getLegacyToolRedirect(lower);
+if (legacyToolTarget) {
+  return Astro.redirect(`${legacyToolTarget}${Astro.url.search}`, 301);
 }
 
 try {

@@ -2,9 +2,9 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import ToolCard from '@/components/shared/ToolCard.astro';
-import { CATEGORIES, type ToolCategory } from '@/lib/tool-types';
+import { CATEGORIES, getToolUrl, type ToolCategory } from '@/lib/tool-types';
 import { getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
-import { buildCoverSrcSet, getGuidesForToolCategory } from '@/lib/directus';
+import { buildCoverSrcSet, getGuidesForToolCategory } from '@/lib/content';
 import { buildBreadcrumbSchema, buildItemListSchema } from '@/lib/seo';
 
 export interface Props {
@@ -25,7 +25,10 @@ const relatedGuides = await getGuidesForToolCategory({
 });
 
 const isStrictZeroUploadCategory =
-  categorySlug === 'pdf' || categorySlug === 'image' || categorySlug === 'developer';
+  categorySlug === 'pdf' ||
+  categorySlug === 'image' ||
+  categorySlug === 'developer' ||
+  categorySlug === 'data';
 
 const privacyBadgeText = isStrictZeroUploadCategory
   ? 'Processed in Your Browser • Zero Uploads'
@@ -44,7 +47,7 @@ const schemas = [
     url: pagePath,
     items: tools.map((tool) => ({
       name: tool.name,
-      url: `/${tool.slug}`,
+      url: getToolUrl(tool),
       description: tool.shortDescription,
     })),
   }),

@@ -1,55 +1,92 @@
 # ToolsFlash (`toolsflash.org`)
 
-Free, fast, privacy-first browser multi-tool website paired with an SEO-optimized **Blog** (Directus + PostgreSQL production backend, plus built-in PostgreSQL/SQLite CMS option), Light-first theme with dark toggle, instant `/` & `Ctrl+K` tool search, Google Images SEO, AdSense-ready consent controls (`PUBLIC_ADS_ENABLED=false` by default), and low-memory 2 GB VPS deployment configs.
+Free, fast, privacy-first browser multi-tool website built with **Astro + TypeScript + Tailwind CSS**, paired with a **Directus + PostgreSQL** SEO blog (abstracted in `src/lib/content.ts`), **Nodemailer SMTP** contact delivery, Light/Dark mode, instant `/` & `Ctrl+K` tool search, Google AdSense consent controls (`PUBLIC_ADS_ENABLED=false` by default), and AlmaLinux VPS CI/CD deployment with automatic rollback.
 
-Every browser file utility runs **locally inside the visitor's browser**—no files are uploaded to ToolsFlash servers.
+Every file utility runs **100% locally inside the visitor's browser**—no user files are ever uploaded to ToolsFlash servers.
 
 ## Key Capabilities
 
-- **Browser-Side Utilities**: PDF tools (`/pdf-tools`), Image tools (`/image-tools`), Text & OCR (`/text-tools`), QR Code tools (`/qr-tools`), Finance & Everyday Calculators (`/calculators`), and Developer & Security tools (`/developer-tools`), all statically pre-rendered so Nginx serves them with zero Node memory.
-- **Instant Discovery**: Build-time JSON search index (`/search-index.json`) with fuzzy & synonym matching (`/` or `Ctrl+K`), neutral search placeholder, category hubs, and zero tool-count clutter.
-- **Blog Module (`/blog`)**:
-  - Clean routes: `/blog`, `/blog/page/[page]`, `/blog/[slug]`, `/blog/category/[slug]`, `/blog/author/[slug]`, `/rss.xml`, `/sitemap-index.xml`, `/sitemap-pages.xml`, `/sitemap-blog.xml`, and `/sitemap-images.xml`.
-  - Directus 11 schema snapshot (`directus/schema-snapshot.yaml`) + automated role/policy/webhook/draft-seed script (`directus/setup-roles-and-seed.mjs`).
-  - Built-in CMS fallback (`/admin`) with TOTP 2FA support, required `cover_alt` validation, HTML sanitization, external `rel="noopener noreferrer"` enforcement, and Cloudflare cache purge on publish.
-  - Seeds **3 sample posts strictly as `draft`**—never auto-publishes filler articles.
-- **AdSense Readiness**:
-  - Complete About (`/about`), working Contact form (`/contact` + `/api/contact`), Privacy Policy (`/privacy-policy` with Google/third-party cookie & opt-out disclosures), Terms (`/terms`), Cookie Policy (`/cookie-policy`), and Disclaimer/DMCA (`/disclaimer`).
-  - Ads disabled by default via `PUBLIC_ADS_ENABLED=false`; env-driven `/ads.txt`; Google Consent Mode v2 cookie banner; zero ads on 404, empty, contact, or admin pages.
-- **Image SEO for Google Images**:
-  - Real `<img>` tags with descriptive WebP filenames, required `cover_alt`, explicit `width`/`height`, responsive `srcset`/`sizes`, `fetchpriority="high"` on LCP images, `BlogPosting` JSON-LD with multi-ratio images (16:9, 4:3, 1:1), upload-time optimizer (`deploy/scripts/optimize-images.mjs`), and `/sitemap-images.xml`.
-- **Low-Memory 2 GB VPS Ready (`deploy/`)**:
-  - Native PostgreSQL snippet (`shared_buffers=128MB`, `max_connections=20`, localhost-only), Directus PM2 + memory-pressure caps (no Redis), Nginx static serving + `proxy_cache` + rate limiting + CSP headers, 2 GB swap script, daily `pg_dump` backup script with 30-day retention, and GitHub Actions CI/CD with Lighthouse CI.
+- **87 Browser-Only Tools Across 7 Categories** (47 **Live** + 40 **Built & Tested as `planned`** for Google Helpful Content–safe phased publishing):
+  - **PDF Tools (`/pdf-tools`)**: Merge, Split, Compress, Rotate, Delete Pages, eSign, JPG/PNG to PDF, PDF to JPG, PDF to Word, Word to PDF, Resume Builder, Invoice Generator — plus built `planned` tools: Rearrange, Crop, Page Numbers, Watermark, Protect, Unlock (known password), PDF to PNG, Extract Images.
+  - **Image Tools (`/image-tools`)**: Compress, Resize, Crop, Image Converter, HEIC to JPG, SVG to PNG, EXIF Metadata Viewer & Stripper, Background Remover — plus built `planned` tools: Flip/Rotate, Grayscale, Border, Round Crop, Text on Image, Combine, Split Grid, Photo Collage, Pixelate, WebP/PNG/JPG/TIFF/AVIF/GIF dedicated converters.
+  - **Video & Audio (`/video-tools`)** *(single-threaded `ffmpeg.wasm` with 50 MB mobile warning & 200 MB cap, no COOP/COEP required so AdSense works cleanly)*: Video Converter (MOV/AVI/MKV/WebM/MP4), MP4 to MP3, Compress Video, Video to GIF/WebP — plus built `planned` tools: Extract Audio, Trim, Mute, Resize, Audio Converter (M4A/AAC/OGG/WAV/MP3), MP4 to WAV/OGG.
+  - **Text Tools (`/text-tools`)**: Word Counter, Text Case Converter, Text Diff, Remove Duplicate Lines, Text to PDF, OCR (Image to Text) — plus built `planned` tools: Lorem Ipsum, Find & Replace, Slug Generator.
+  - **Calculators (`/calculators`)**: Loan & EMI, Percentage, GPA, Date Difference, BMI, Age, Currency Converter, Unit Converter.
+  - **Developer Tools (`/developer-tools`)**: JSON Formatter, CSV to JSON, Regex Tester, Base64, Password Generator, QR Code Generator — plus built `planned` tools: URL Encode/Decode, Hash Generator (MD5/SHA), UUID v4/v7, Color Converter & WCAG Contrast, JSON to XML, XML to JSON, XML to CSV.
+  - **Data & Spreadsheet (`/data-tools`)** *(SheetJS + PapaParse)*: CSV to Excel, Excel to CSV, Split CSV — plus built `planned` tool: Split Excel. *(Excel to PDF is intentionally deferred to a later release.)*
+- **Single Typed Registry & Clean URLs**:
+  - `src/data/tools.ts` is the single source of truth (`slug`, `category`, `status: 'live' | 'planned'`, `tier: 'free' | 'premium'`, `library`, `applicationCategory`, `howTo`, `whyUse`, `tips`, `privacyNote`, `limitations`, `faq`, `related`).
+  - Category-scoped URLs: `/<category>/<slug>` (e.g. `/pdf-tools/merge-pdf`, `/image-tools/compress-image`, `/video-tools/video-converter`, `/data-tools/csv-to-excel`).
+  - Automatic HTTP **301 permanent redirects** from all legacy flat URLs (e.g. `/merge-pdf` → `/pdf-tools/merge-pdf`, `/privacy` → `/privacy-policy`), and HTTP **410 Gone** for permanently retired disallowed routes.
+  - Only `status: 'live'` tools are routed, included in `/sitemap-pages.xml`, searchable, or linked internally.
+- **SEO & AdSense First**:
+  - Main content first: Breadcrumb → H1 → Tool workspace immediately above the fold, zero ads above the tool.
+  - Fixed `min-height` ad containers below the tool/result area (`AdSlot.astro`) with IntersectionObserver lazy loading when `PUBLIC_ADS_ENABLED=true`.
+  - Auto-generated JSON-LD (`WebApplication`, `BreadcrumbList`, `HowTo`, `FAQPage`, `Organization`, `WebSite`, `ItemList`) with zero fake `aggregateRating`/`review` and single-switch toggles in `src/config/features.ts`.
+  - Feature flags (`src/config/features.ts`) + placeholder `/pricing` route (`noindex`) ready for future paid features.
+- **SMTP Email Sending (Nodemailer)**:
+  - `src/lib/server/mailer.ts` provides standard SMTP email delivery (Node.js equivalent of PHP Composer + PHPMailer/SMTP) for `/contact` → `/api/contact`.
+  - Works with Gmail App Passwords (`smtp.gmail.com:587`), Brevo, Zoho, Postmark, or any SMTP relay, alongside optional Directus inbox storage.
 
-## Local Quick Start
+## Local Setup
 
 ```bash
 npm install
 cp .env.example .env
-# Edit .env and set ADMIN_EMAIL, a strong 16+ char ADMIN_PASSWORD, and ADMIN_SECRET
+# Edit .env with your SMTP credentials (e.g. Gmail App Password) and optional Directus settings
 npm run dev
 ```
 
-Open `http://localhost:4321` in your browser.
+Open `http://localhost:4321`.
+
+### Configuring SMTP Email Delivery
+
+Set the following variables in `.env` (both locally and in `/var/www/toolsflash/.env` on your VPS):
+
+```env
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=azamwaseem44@gmail.com
+SMTP_PASS=your-16-char-gmail-app-password
+SMTP_FROM="ToolsFlash" <azamwaseem44@gmail.com>
+CONTACT_TO_EMAIL=azamwaseem44@gmail.com
+SMTP_SEND_AUTOREPLY=false
+```
+
+> For Gmail, enable 2-Step Verification and generate an **App Password** under Google Account → Security → App Passwords.
 
 ### Scripts
 
 | Command | Description |
 |---|---|
 | `npm run dev` | Start Astro dev server (`http://localhost:4321`) |
-| `npm run build` | Build static tool pages + Node SSR blog server into `dist/` |
+| `npm run build` | Build static tool pages (`dist/client`) + Node SSR server (`dist/server/entry.mjs`) |
 | `npm start` | Start production Node server (`node ./dist/server/entry.mjs`) |
-| `npm test` | Run Vitest unit tests (tool logic, HTML sanitizer, TOTP 2FA, auth) |
+| `npm test` | Run Vitest unit tests (all tool logic, SEO registry checks, SMTP mailer, auth) |
+| `npm run test:e2e` | Run Playwright smoke tests across every live route, JSON-LD schema, 301 redirect, and 404/410 check |
 | `npm run typecheck` | Run `astro check && tsc --noEmit` |
 | `npm run lint` | Run ESLint across `.ts`, `.tsx`, and `.astro` |
+| `npm run format` | Format codebase with Prettier |
 
-## Documentation
+## Adding or Promoting a Tool
 
-| Guide | Purpose |
-|---|---|
-| [docs/ADMIN.md](docs/ADMIN.md) | Admin login, password setup, enabling 2FA, writing & publishing blog posts, cover image alt text, scheduling, and cache purge |
-| [docs/CONTENT-GUIDE.md](docs/CONTENT-GUIDE.md) | Editorial standards (800+ words, original experience, 20-post AdSense community target, starter post ideas) |
-| [docs/SEO-CHECKLIST.md](docs/SEO-CHECKLIST.md) | Google Search Console, Bing Webmaster Tools, sitemaps, Rich Results validation, Google Images, and post-launch roadmap |
-| [docs/RUNBOOK.md](docs/RUNBOOK.md) | AlmaLinux 9 2 GB VPS operations, measured RAM tracking, restarts, backups, restores, and troubleshooting |
-| [docs/LEGAL-REVIEW.md](docs/LEGAL-REVIEW.md) | Jurisdiction review checklist for About, Contact, Privacy Policy, Terms, Cookie Policy, and Disclaimer |
-| [deploy/SECURITY-CHECKLIST.md](deploy/SECURITY-CHECKLIST.md) | Firewalld, SSH hardening, localhost-only bindings, Cloudflare SSL Full (strict), and Zero Trust Access |
+### Promote a Built `planned` Tool to `live` (1-Line Change)
+1. Review and refine the tool's original copy in `src/tools/<slug>/config.ts`.
+2. Change `status: 'planned'` to `status: 'live'`.
+3. Run `npm test && npm run typecheck && npm run build && npm run test:e2e`.
+   The tool automatically gets pre-rendered at `/<category>/<slug>`, added to its category hub, `/tools`, `/search-index.json`, `/sitemap-pages.xml`, and legacy `/<slug>` 301 redirect map.
+
+### Add a Brand-New Tool
+1. Create `src/tools/<slug>/config.ts`, `logic.ts`, and `<ToolName>.tsx`.
+2. Register the config in `src/data/tools.ts` and import/render the island in `src/pages/[category]/[tool].astro`.
+3. Add unit tests in `tests/` and verify with `npm test && npm run lint && npm run typecheck && npm run build`.
+
+## Deployment (GitHub Actions → AlmaLinux VPS)
+
+Pushing to `main` runs `.github/workflows/deploy.yml`:
+1. `npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run build`.
+2. Verifies built static routes (`/pdf-tools/merge-pdf`, `/video-tools/video-converter`, `/data-tools/csv-to-excel`), verifies planned tools are excluded, and tests HTTP `301` redirect on legacy `/merge-pdf`.
+3. When `vars.ENABLE_VPS_DEPLOY == 'true'`, backs up `/var/www/toolsflash/dist` to `dist.prev`, syncs the new build over SSH/`rsync`, reloads PM2 (`toolsflash-web`), runs a post-deploy health check, and automatically rolls back to `dist.prev` if the health check fails.
+
+See [docs/TOOLS-ROADMAP.md](docs/TOOLS-ROADMAP.md) for the complete 87-tool status checklist and [docs/RUNBOOK.md](docs/RUNBOOK.md) for VPS operations.

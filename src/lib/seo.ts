@@ -6,6 +6,8 @@ export const SITE_SHORT_MISSION =
   'Fast, simple, and private everyday tools that run in your browser — free, with no installs or signup.';
 export const DEFAULT_SITE_URL = 'https://toolsflash.org';
 export const DEFAULT_OG_IMAGE_PATH = '/images/toolsflash-og.png';
+export const CONTACT_EMAIL = 'azamwaseem44@gmail.com';
+export const CONTACT_PHONE = '03125818173';
 
 export function getSiteUrl(): string {
   const envUrl =
@@ -83,7 +85,8 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
-      email: 'support@toolsflash.org',
+      email: CONTACT_EMAIL,
+      telephone: CONTACT_PHONE,
       url: `${siteUrl}/contact`,
     },
   };
@@ -122,6 +125,7 @@ export function buildSoftwareApplicationSchema(opts: {
   description: string;
   url: string;
   category: string;
+  applicationCategory?: string;
   image?: string;
 }): Record<string, unknown> {
   return {
@@ -131,10 +135,10 @@ export function buildSoftwareApplicationSchema(opts: {
     description: opts.description,
     url: opts.url,
     image: resolveAbsoluteUrl(opts.image || DEFAULT_OG_IMAGE_PATH),
-    applicationCategory: 'UtilitiesApplication',
+    applicationCategory: opts.applicationCategory || 'UtilitiesApplication',
     applicationSubCategory: opts.category,
     operatingSystem: 'Any',
-    browserRequirements: 'Requires a modern web browser with JavaScript enabled.',
+    browserRequirements: 'Requires JavaScript',
     offers: {
       '@type': 'Offer',
       price: '0',

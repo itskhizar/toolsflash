@@ -1,0 +1,269 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { LIVE_TOOL_CONFIGS, getRelatedTools } from '@/data/tools';
+import { CATEGORIES, type RegisteredToolConfig } from '@/lib/tool-types';
+import { getAllPublishedPosts, type BlogPost } from '@/lib/content';
+
+// Static top-level imports ensure Astro generates an isolated per-tool JS chunk
+// and ONLY emits <astro-island> for the matched tool on each pre-rendered page.
+
+// PDF Tools
+import CompressPdf from '@/tools/compress-pdf/CompressPdf';
+import MergePdf from '@/tools/merge-pdf/MergePdf';
+import SplitPdf from '@/tools/split-pdf/SplitPdf';
+import PdfToWord from '@/tools/pdf-to-word/PdfToWord';
+import PdfToJpg from '@/tools/pdf-to-jpg/PdfToJpg';
+import JpgToPdf from '@/tools/jpg-to-pdf/JpgToPdf';
+import WordToPdf from '@/tools/word-to-pdf/WordToPdf';
+import ResumeBuilder from '@/tools/resume-builder/ResumeBuilder';
+import InvoiceGenerator from '@/tools/invoice-generator/InvoiceGenerator';
+import RotatePdf from '@/tools/rotate-pdf/RotatePdf';
+import DeletePdfPages from '@/tools/delete-pdf-pages/DeletePdfPages';
+import SignPdf from '@/tools/sign-pdf/SignPdf';
+import RearrangePdf from '@/tools/rearrange-pdf/RearrangePdf';
+import CropPdf from '@/tools/crop-pdf/CropPdf';
+import AddPageNumbersPdf from '@/tools/add-page-numbers-pdf/AddPageNumbersPdf';
+import WatermarkPdf from '@/tools/watermark-pdf/WatermarkPdf';
+import ProtectPdf from '@/tools/protect-pdf/ProtectPdf';
+import UnlockPdf from '@/tools/unlock-pdf/UnlockPdf';
+import PdfToPng from '@/tools/pdf-to-png/PdfToPng';
+import ExtractPdfImages from '@/tools/extract-pdf-images/ExtractPdfImages';
+
+// Image Tools
+import CompressImage from '@/tools/compress-image/CompressImage';
+import ImageConverter from '@/tools/image-converter/ImageConverter';
+import ResizeImage from '@/tools/resize-image/ResizeImage';
+import HeicToJpg from '@/tools/heic-to-jpg/HeicToJpg';
+import BackgroundRemover from '@/tools/background-remover/BackgroundRemover';
+import CropImage from '@/tools/crop-image/CropImage';
+import ImageMetadataViewer from '@/tools/image-metadata-viewer/ImageMetadataViewer';
+import SvgToPng from '@/tools/svg-to-png/SvgToPng';
+import FlipImage from '@/tools/flip-image/FlipImage';
+import GrayscaleImage from '@/tools/grayscale-image/GrayscaleImage';
+import AddBorderImage from '@/tools/add-border-image/AddBorderImage';
+import RoundCropImage from '@/tools/round-crop-image/RoundCropImage';
+import AddTextToImage from '@/tools/add-text-to-image/AddTextToImage';
+import CombineImages from '@/tools/combine-images/CombineImages';
+import SplitImage from '@/tools/split-image/SplitImage';
+import PhotoCollage from '@/tools/photo-collage/PhotoCollage';
+import PixelateImage from '@/tools/pixelate-image/PixelateImage';
+import WebpToJpg from '@/tools/webp-to-jpg/WebpToJpg';
+import PngToJpg from '@/tools/png-to-jpg/PngToJpg';
+import JpgToPng from '@/tools/jpg-to-png/JpgToPng';
+import TiffToJpg from '@/tools/tiff-to-jpg/TiffToJpg';
+import AvifToJpg from '@/tools/avif-to-jpg/AvifToJpg';
+import GifToPng from '@/tools/gif-to-png/GifToPng';
+
+// Video & Audio Tools
+import VideoConverter from '@/tools/video-converter/VideoConverter';
+import Mp4ToMp3 from '@/tools/mp4-to-mp3/Mp4ToMp3';
+import CompressVideo from '@/tools/compress-video/CompressVideo';
+import VideoToGif from '@/tools/video-to-gif/VideoToGif';
+import ExtractAudio from '@/tools/extract-audio/ExtractAudio';
+import TrimVideo from '@/tools/trim-video/TrimVideo';
+import MuteVideo from '@/tools/mute-video/MuteVideo';
+import ResizeVideo from '@/tools/resize-video/ResizeVideo';
+import AudioConverter from '@/tools/audio-converter/AudioConverter';
+import Mp4ToWav from '@/tools/mp4-to-wav/Mp4ToWav';
+
+// Text Tools
+import WordCounter from '@/tools/word-counter/WordCounter';
+import TextCaseConverter from '@/tools/text-case-converter/TextCaseConverter';
+import TextToPdf from '@/tools/text-to-pdf/TextToPdf';
+import OcrImageToText from '@/tools/ocr-image-to-text/OcrImageToText';
+import TextDiff from '@/tools/text-diff/TextDiff';
+import RemoveDuplicateLines from '@/tools/remove-duplicate-lines/RemoveDuplicateLines';
+import LoremIpsumGenerator from '@/tools/lorem-ipsum-generator/LoremIpsumGenerator';
+import FindAndReplace from '@/tools/find-and-replace/FindAndReplace';
+import SlugGenerator from '@/tools/slug-generator/SlugGenerator';
+
+// Calculators
+import LoanEmiCalculator from '@/tools/loan-emi-calculator/LoanEmiCalculator';
+import PercentageCalculator from '@/tools/percentage-calculator/PercentageCalculator';
+import CurrencyConverter from '@/tools/currency-converter/CurrencyConverter';
+import BmiCalculator from '@/tools/bmi-calculator/BmiCalculator';
+import AgeCalculator from '@/tools/age-calculator/AgeCalculator';
+import UnitConverter from '@/tools/unit-converter/UnitConverter';
+import GpaCalculator from '@/tools/gpa-calculator/GpaCalculator';
+import DateDifferenceCalculator from '@/tools/date-difference-calculator/DateDifferenceCalculator';
+
+// Developer Tools
+import JsonFormatter from '@/tools/json-formatter/JsonFormatter';
+import Base64Tool from '@/tools/base64-encoder-decoder/Base64Tool';
+import PasswordGenerator from '@/tools/password-generator/PasswordGenerator';
+import QrCodeGenerator from '@/tools/qr-code-generator/QrCodeGenerator';
+import CsvToJson from '@/tools/csv-to-json/CsvToJson';
+import RegexTester from '@/tools/regex-tester/RegexTester';
+import UrlEncoderDecoder from '@/tools/url-encoder-decoder/UrlEncoderDecoder';
+import HashGenerator from '@/tools/hash-generator/HashGenerator';
+import UuidGenerator from '@/tools/uuid-generator/UuidGenerator';
+import ColorConverter from '@/tools/color-converter/ColorConverter';
+import JsonToXml from '@/tools/json-to-xml/JsonToXml';
+import XmlToJson from '@/tools/xml-to-json/XmlToJson';
+import XmlToCsv from '@/tools/xml-to-csv/XmlToCsv';
+
+// Data & Spreadsheet Tools
+import CsvToExcel from '@/tools/csv-to-excel/CsvToExcel';
+import ExcelToCsv from '@/tools/excel-to-csv/ExcelToCsv';
+import SplitCsv from '@/tools/split-csv/SplitCsv';
+import SplitExcel from '@/tools/split-excel/SplitExcel';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  let allPublished: BlogPost[] = [];
+  try {
+    allPublished = await getAllPublishedPosts();
+  } catch {
+    allPublished = [];
+  }
+
+  // Only status === 'live' tools are pre-rendered and publicly routed
+  return LIVE_TOOL_CONFIGS.map((config) => {
+    const catMeta = CATEGORIES[config.category];
+    const catBlogSlugs = new Set(catMeta.blogCategorySlugs.map((s) => s.toLowerCase()));
+
+    const scored = allPublished
+      .map((p) => {
+        let score = 0;
+        if (p.related_tool === config.slug) score += 10;
+        if (p.category?.slug && catBlogSlugs.has(p.category.slug.toLowerCase())) score += 6;
+        if (
+          (p.tags || []).some(
+            (t) => t.toLowerCase() === config.slug || t.toLowerCase() === config.category
+          )
+        ) {
+          score += 4;
+        }
+        return { post: p, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.post);
+
+    const relatedPosts = [...scored];
+    for (const p of allPublished) {
+      if (relatedPosts.length >= 3) break;
+      if (!relatedPosts.some((r) => r.slug === p.slug)) {
+        relatedPosts.push(p);
+      }
+    }
+
+    return {
+      params: { category: catMeta.urlSlug, tool: config.slug },
+      props: { config, relatedPosts: relatedPosts.slice(0, 3) },
+    };
+  });
+}
+
+interface Props {
+  config: RegisteredToolConfig;
+  relatedPosts: BlogPost[];
+}
+
+const { config, relatedPosts } = Astro.props;
+const relatedTools = getRelatedTools(config.related);
+---
+
+<ToolLayout config={config} relatedTools={relatedTools} relatedPosts={relatedPosts}>
+  {/* PDF Tools */}
+  {config.slug === 'compress-pdf' && <CompressPdf client:idle />}
+  {config.slug === 'merge-pdf' && <MergePdf client:idle />}
+  {config.slug === 'split-pdf' && <SplitPdf client:idle />}
+  {config.slug === 'pdf-to-word' && <PdfToWord client:idle />}
+  {config.slug === 'pdf-to-jpg' && <PdfToJpg client:idle />}
+  {config.slug === 'jpg-to-pdf' && <JpgToPdf client:idle />}
+  {config.slug === 'word-to-pdf' && <WordToPdf client:idle />}
+  {config.slug === 'resume-builder' && <ResumeBuilder client:idle />}
+  {config.slug === 'invoice-generator' && <InvoiceGenerator client:idle />}
+  {config.slug === 'rotate-pdf' && <RotatePdf client:idle />}
+  {config.slug === 'delete-pdf-pages' && <DeletePdfPages client:idle />}
+  {config.slug === 'sign-pdf' && <SignPdf client:idle />}
+  {config.slug === 'rearrange-pdf' && <RearrangePdf client:idle />}
+  {config.slug === 'crop-pdf' && <CropPdf client:idle />}
+  {config.slug === 'add-page-numbers-pdf' && <AddPageNumbersPdf client:idle />}
+  {config.slug === 'watermark-pdf' && <WatermarkPdf client:idle />}
+  {config.slug === 'protect-pdf' && <ProtectPdf client:idle />}
+  {config.slug === 'unlock-pdf' && <UnlockPdf client:idle />}
+  {config.slug === 'pdf-to-png' && <PdfToPng client:idle />}
+  {config.slug === 'extract-pdf-images' && <ExtractPdfImages client:idle />}
+
+  {/* Image Tools */}
+  {config.slug === 'compress-image' && <CompressImage client:idle />}
+  {config.slug === 'image-converter' && <ImageConverter client:idle />}
+  {config.slug === 'resize-image' && <ResizeImage client:idle />}
+  {config.slug === 'heic-to-jpg' && <HeicToJpg client:idle />}
+  {config.slug === 'background-remover' && <BackgroundRemover client:idle />}
+  {config.slug === 'crop-image' && <CropImage client:idle />}
+  {config.slug === 'image-metadata-viewer' && <ImageMetadataViewer client:idle />}
+  {config.slug === 'svg-to-png' && <SvgToPng client:idle />}
+  {config.slug === 'flip-image' && <FlipImage client:idle />}
+  {config.slug === 'grayscale-image' && <GrayscaleImage client:idle />}
+  {config.slug === 'add-border-image' && <AddBorderImage client:idle />}
+  {config.slug === 'round-crop-image' && <RoundCropImage client:idle />}
+  {config.slug === 'add-text-to-image' && <AddTextToImage client:idle />}
+  {config.slug === 'combine-images' && <CombineImages client:idle />}
+  {config.slug === 'split-image' && <SplitImage client:idle />}
+  {config.slug === 'photo-collage' && <PhotoCollage client:idle />}
+  {config.slug === 'pixelate-image' && <PixelateImage client:idle />}
+  {config.slug === 'webp-to-jpg' && <WebpToJpg client:idle />}
+  {config.slug === 'png-to-jpg' && <PngToJpg client:idle />}
+  {config.slug === 'jpg-to-png' && <JpgToPng client:idle />}
+  {config.slug === 'tiff-to-jpg' && <TiffToJpg client:idle />}
+  {config.slug === 'avif-to-jpg' && <AvifToJpg client:idle />}
+  {config.slug === 'gif-to-png' && <GifToPng client:idle />}
+
+  {/* Video & Audio Tools */}
+  {config.slug === 'video-converter' && <VideoConverter client:idle />}
+  {config.slug === 'mp4-to-mp3' && <Mp4ToMp3 client:idle />}
+  {config.slug === 'compress-video' && <CompressVideo client:idle />}
+  {config.slug === 'video-to-gif' && <VideoToGif client:idle />}
+  {config.slug === 'extract-audio' && <ExtractAudio client:idle />}
+  {config.slug === 'trim-video' && <TrimVideo client:idle />}
+  {config.slug === 'mute-video' && <MuteVideo client:idle />}
+  {config.slug === 'resize-video' && <ResizeVideo client:idle />}
+  {config.slug === 'audio-converter' && <AudioConverter client:idle />}
+  {config.slug === 'mp4-to-wav' && <Mp4ToWav client:idle />}
+
+  {/* Text Tools */}
+  {config.slug === 'word-counter' && <WordCounter client:idle />}
+  {config.slug === 'text-case-converter' && <TextCaseConverter client:idle />}
+  {config.slug === 'text-to-pdf' && <TextToPdf client:idle />}
+  {config.slug === 'ocr-image-to-text' && <OcrImageToText client:idle />}
+  {config.slug === 'text-diff' && <TextDiff client:idle />}
+  {config.slug === 'remove-duplicate-lines' && <RemoveDuplicateLines client:idle />}
+  {config.slug === 'lorem-ipsum-generator' && <LoremIpsumGenerator client:idle />}
+  {config.slug === 'find-and-replace' && <FindAndReplace client:idle />}
+  {config.slug === 'slug-generator' && <SlugGenerator client:idle />}
+
+  {/* Calculators */}
+  {config.slug === 'loan-emi-calculator' && <LoanEmiCalculator client:idle />}
+  {config.slug === 'percentage-calculator' && <PercentageCalculator client:idle />}
+  {config.slug === 'currency-converter' && <CurrencyConverter client:idle />}
+  {config.slug === 'bmi-calculator' && <BmiCalculator client:idle />}
+  {config.slug === 'age-calculator' && <AgeCalculator client:idle />}
+  {config.slug === 'unit-converter' && <UnitConverter client:idle />}
+  {config.slug === 'gpa-calculator' && <GpaCalculator client:idle />}
+  {config.slug === 'date-difference-calculator' && <DateDifferenceCalculator client:idle />}
+
+  {/* Developer Tools */}
+  {config.slug === 'json-formatter' && <JsonFormatter client:idle />}
+  {config.slug === 'base64-encoder-decoder' && <Base64Tool client:idle />}
+  {config.slug === 'password-generator' && <PasswordGenerator client:idle />}
+  {config.slug === 'qr-code-generator' && <QrCodeGenerator client:idle />}
+  {config.slug === 'csv-to-json' && <CsvToJson client:idle />}
+  {config.slug === 'regex-tester' && <RegexTester client:idle />}
+  {config.slug === 'url-encoder-decoder' && <UrlEncoderDecoder client:idle />}
+  {config.slug === 'hash-generator' && <HashGenerator client:idle />}
+  {config.slug === 'uuid-generator' && <UuidGenerator client:idle />}
+  {config.slug === 'color-converter' && <ColorConverter client:idle />}
+  {config.slug === 'json-to-xml' && <JsonToXml client:idle />}
+  {config.slug === 'xml-to-json' && <XmlToJson client:idle />}
+  {config.slug === 'xml-to-csv' && <XmlToCsv client:idle />}
+
+  {/* Data & Spreadsheet Tools */}
+  {config.slug === 'csv-to-excel' && <CsvToExcel client:idle />}
+  {config.slug === 'excel-to-csv' && <ExcelToCsv client:idle />}
+  {config.slug === 'split-csv' && <SplitCsv client:idle />}
+  {config.slug === 'split-excel' && <SplitExcel client:idle />}
+</ToolLayout>

@@ -53,8 +53,15 @@ import {
   SITE_MISSION,
   SITE_TAGLINE,
 } from '@/lib/seo';
-import { ALL_TOOL_CONFIGS, getToolConfigBySlug } from '@/lib/tools-registry';
-import { CATEGORIES } from '@/lib/tool-types';
+import {
+  ALL_TOOL_CONFIGS,
+  LIVE_TOOL_CONFIGS,
+  PLANNED_TOOL_CONFIGS,
+  getLegacyToolRedirect,
+  getToolConfigBySlug,
+} from '@/lib/tools-registry';
+import { CATEGORIES, getToolUrl } from '@/lib/tool-types';
+import { buildContactEmailBodies, escapeEmailHtml, isSmtpConfigured } from '@/lib/server/mailer';
 import { formatBytes, sanitizeFilename } from '@/lib/download';
 import {
   hashPassword,
@@ -354,7 +361,11 @@ describe('Utility, Directus & Admin Auth', () => {
   });
 
   it('enforces SEO title/description limits, addendum template fields, schemas, and crawl-safe helpers', () => {
-    const validSlugs = new Set(ALL_TOOL_CONFIGS.map((t) => t.slug));
+    const liveSlugs = new Set(LIVE_TOOL_CONFIGS.map((t) => t.slug));
+    expect(LIVE_TOOL_CONFIGS.length).toBeGreaterThanOrEqual(45);
+    expect(PLANNED_TOOL_CONFIGS.length).toBeGreaterThanOrEqual(35);
+    expect(ALL_TOOL_CONFIGS.length).toBe(LIVE_TOOL_CONFIGS.length + PLANNED_TOOL_CONFIGS.length);
+
     for (const tool of ALL_TOOL_CONFIGS) {
       expect(tool.seoTitle.length, `${tool.slug} seoTitle`).toBeLessThanOrEqual(60);
       expect(tool.seoDescription.length, `${tool.slug} seoDescription`).toBeLessThanOrEqual(155);
@@ -369,8 +380,9 @@ describe('Utility, Directus & Admin Auth', () => {
       expect(tool.related.length, `${tool.slug} related min`).toBeGreaterThanOrEqual(3);
       expect(tool.related.length, `${tool.slug} related max`).toBeLessThanOrEqual(6);
       expect(tool.related.includes(tool.slug), `${tool.slug} self-related`).toBe(false);
+      // Every related link must point strictly to a LIVE tool (zero links to planned pages)
       for (const rel of tool.related) {
-        expect(validSlugs.has(rel), `${tool.slug} related ${rel}`).toBe(true);
+        expect(liveSlugs.has(rel), `${tool.slug} related ${rel} must be LIVE`).toBe(true);
         expect(getToolConfigBySlug(rel)).toBeDefined();
       }
       const uniqueWords = [
@@ -391,6 +403,16 @@ describe('Utility, Directus & Admin Auth', () => {
       expect(uniqueWords, `${tool.slug} unique words max`).toBeLessThanOrEqual(600);
     }
 
+    // Every live tool has a deterministic legacy flat URL -> /<category>/<slug> 301 redirect
+    for (const tool of LIVE_TOOL_CONFIGS) {
+      expect(getLegacyToolRedirect(`/${tool.slug}`)).toBe(getToolUrl(tool));
+    }
+    // Planned tools must NOT resolve as live or get legacy redirects
+    for (const planned of PLANNED_TOOL_CONFIGS) {
+      expect(getToolConfigBySlug(planned.slug)).toBeUndefined();
+      expect(getLegacyToolRedirect(`/${planned.slug}`)).toBeNull();
+    }
+
     // Accurate privacy disclosures for tools with optional external reference downloads
     const currencyCfg = getToolConfigBySlug('currency-converter')!;
     expect(currencyCfg.privacyNote?.toLowerCase()).toContain('open.er-api.com');
@@ -400,12 +422,29 @@ describe('Utility, Directus & Admin Auth', () => {
     const expectedCategories = [
       'PDF Tools',
       'Image Tools',
+      'Video & Audio',
       'Text Tools',
       'Calculators',
       'Developer Tools',
+      'Data & Spreadsheet',
     ];
     expect(Object.values(CATEGORIES).map((c) => c.name)).toEqual(expectedCategories);
-    expect(new Set(Object.values(CATEGORIES).map((c) => c.longIntro)).size).toBe(5);
+    expect(new Set(Object.values(CATEGORIES).map((c) => c.longIntro)).size).toBe(7);
+
+    // SMTP mailer helpers escape HTML safely and include contact fields
+    expect(escapeEmailHtml('<script>"test"</script>')).toBe('&lt;script&gt;&quot;test&quot;&lt;/script&gt;');
+    const mail = buildContactEmailBodies({
+      name: 'Ali',
+      email: 'ali@example.com',
+      phone: '03125818173',
+      topic: 'Bug Report',
+      message: 'Hello <world>',
+    });
+    expect(mail.subject).toContain('Bug Report');
+    expect(mail.text).toContain('03125818173');
+    expect(mail.html).toContain('Hello &lt;world&gt;');
+    expect(isSmtpConfigured({ host: '', port: 587, secure: false, user: '', pass: '', from: '', to: '', sendAutoReply: false })).toBe(false);
+    expect(isSmtpConfigured({ host: 'smtp.gmail.com', port: 587, secure: false, user: 'azamwaseem44@gmail.com', pass: 'app-pass', from: 'ToolsFlash', to: 'azamwaseem44@gmail.com', sendAutoReply: false })).toBe(true);
 
     for (const cat of Object.values(CATEGORIES)) {
       expect(cat.seoTitle.length, `${cat.slug} seoTitle`).toBeLessThanOrEqual(60);

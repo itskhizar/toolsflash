@@ -80,7 +80,7 @@ export const INITIAL_POSTS: SeedPost[] = [
     cover_caption:
       'Client-side PDF merging keeps confidential contracts and statements strictly on your own device.',
     content: `
-      <p><strong>Short answer:</strong> You can merge multiple PDF documents without uploading them anywhere by using a browser-based PDF merger powered by JavaScript (such as <a href="/merge-pdf">ToolsFlash Merge PDF</a>). Every page is copied directly in your computer or phone’s local memory and saved back to your device in seconds.</p>
+      <p><strong>Short answer:</strong> You can merge multiple PDF documents without uploading them anywhere by using a browser-based PDF merger powered by JavaScript (such as <a href="/pdf-tools/merge-pdf">ToolsFlash Merge PDF</a>). Every page is copied directly in your computer or phone’s local memory and saved back to your device in seconds.</p>
 
       <h2>Why Cloud PDF Mergers Create Unnecessary Privacy Exposure</h2>
       <p>Think about the files people merge most often: signed employment agreements, rental leases, medical claims, tax forms, and passport scans paired with utility bills. When you upload those documents to a traditional server-side PDF website, they leave your network, pass through external load balancers, land on remote temporary storage, and wait in a background processing queue.</p>
@@ -88,7 +88,7 @@ export const INITIAL_POSTS: SeedPost[] = [
 
       <h2>Step-by-Step: Merge PDFs Locally in Your Browser</h2>
       <ol>
-        <li>Open the <a href="/merge-pdf">ToolsFlash Merge PDF tool</a> in Chrome, Firefox, Safari, or Edge.</li>
+        <li>Open the <a href="/pdf-tools/merge-pdf">ToolsFlash Merge PDF tool</a> in Chrome, Firefox, Safari, or Edge.</li>
         <li>Drag and drop two or more PDF files onto the workspace, or click to select them from your device storage.</li>
         <li>Review the detected page count next to each file to make sure you did not accidentally pick a draft version.</li>
         <li>Arrange documents into the exact reading sequence using the reorder buttons (for example: Cover Letter first, Resume second, Reference Letters third).</li>
@@ -99,9 +99,9 @@ export const INITIAL_POSTS: SeedPost[] = [
       <h2>How to Prepare Messy Source Files Before Merging</h2>
       <p>A clean merged PDF starts with tidy source documents. Before combining everything into one file, check these three common scenarios:</p>
       <ul>
-        <li><strong>Mixed paper scans and photos:</strong> If one of your attachments is still a smartphone JPG or PNG screenshot, run it through <a href="/jpg-to-pdf">JPG to PDF</a> first with A4 or US Letter page sizing and small margins so every page shares uniform dimensions.</li>
-        <li><strong>Unwanted extra pages:</strong> When a 20-page handbook only contains two relevant pages, extract those exact pages with <a href="/split-pdf">Split PDF</a> before merging so your final packet stays focused.</li>
-        <li><strong>Oversized email attachments:</strong> If your merged file exceeds a portal’s 5 MB or 10 MB upload cap, run the output through <a href="/compress-pdf">Compress PDF</a> using Balanced mode to shrink embedded scan images without blurring text.</li>
+        <li><strong>Mixed paper scans and photos:</strong> If one of your attachments is still a smartphone JPG or PNG screenshot, run it through <a href="/pdf-tools/jpg-to-pdf">JPG to PDF</a> first with A4 or US Letter page sizing and small margins so every page shares uniform dimensions.</li>
+        <li><strong>Unwanted extra pages:</strong> When a 20-page handbook only contains two relevant pages, extract those exact pages with <a href="/pdf-tools/split-pdf">Split PDF</a> before merging so your final packet stays focused.</li>
+        <li><strong>Oversized email attachments:</strong> If your merged file exceeds a portal’s 5 MB or 10 MB upload cap, run the output through <a href="/pdf-tools/compress-pdf">Compress PDF</a> using Balanced mode to shrink embedded scan images without blurring text.</li>
       </ul>
 
       <h2>Browser-Side Merging vs. Desktop Apps vs. Cloud Upload Sites</h2>
@@ -172,7 +172,7 @@ export const INITIAL_POSTS: SeedPost[] = [
     cover_caption:
       'Choosing the right format and dimension ceiling shrinks photo weight dramatically before email or web publishing.',
     content: `
-      <p><strong>Short answer:</strong> For most web photos and blog covers, export to <strong>WebP at 78–85% quality</strong> with a maximum width of <strong>1200–1600 px</strong>. For email attachments and government or HR upload portals, choose <strong>JPEG at 75–80% quality</strong> capped at <strong>1920 px</strong> using <a href="/compress-image">ToolsFlash Compress Image</a>.</p>
+      <p><strong>Short answer:</strong> For most web photos and blog covers, export to <strong>WebP at 78–85% quality</strong> with a maximum width of <strong>1200–1600 px</strong>. For email attachments and government or HR upload portals, choose <strong>JPEG at 75–80% quality</strong> capped at <strong>1920 px</strong> using <a href="/image-tools/compress-image">ToolsFlash Compress Image</a>.</p>
 
       <h2>Why Modern Smartphone Photos Are So Heavy</h2>
       <p>A single photo snapped on a modern phone easily measures 4000 &times; 3000 pixels and weighs 4 MB to 9 MB. Attach five unoptimized product shots to an email and you immediately hit standard 25 MB attachment limits. Publish that same raw image at the top of a blog post and mobile visitors on cellular data wait several seconds for the Largest Contentful Paint (LCP) element to appear—hurting both user retention and search performance.</p>
@@ -217,13 +217,13 @@ export const INITIAL_POSTS: SeedPost[] = [
       <ul>
         <li><strong>Blog hero &amp; Google Images:</strong> 1200 px wide, WebP, 80–84% quality (typically 25 KB–90 KB per graphic). Always set explicit <code>width</code> and <code>height</code> attributes and descriptive <code>alt</code> text.</li>
         <li><strong>Email attachments:</strong> 1600–1920 px max side, JPEG, 75–80% quality, Target Max Size around <code>0.5 MB</code> so five photos comfortably stay under 3 MB total.</li>
-        <li><strong>Strict 100 KB / 200 KB portal forms:</strong> First resize dimensions down to 800–1000 px using <a href="/resize-image">Resize Image</a>, then dial the quality slider in <a href="/compress-image">Compress Image</a> until the side-by-side preview hits your exact byte budget cleanly.</li>
+        <li><strong>Strict 100 KB / 200 KB portal forms:</strong> First resize dimensions down to 800–1000 px using <a href="/image-tools/resize-image">Resize Image</a>, then dial the quality slider in <a href="/image-tools/compress-image">Compress Image</a> until the side-by-side preview hits your exact byte budget cleanly.</li>
         <li><strong>iPhone HEIC photos:</strong> If a portal refuses Apple <code>.heic</code> files, convert them locally with <a href="/heic-to-jpg">HEIC to JPG</a> before compressing.</li>
       </ul>
 
       <h2>Step-by-Step: Shrink Photos Locally Without Losing Clarity</h2>
       <ol>
-        <li>Open <a href="/compress-image">ToolsFlash Compress Image</a> and drop your JPEG, PNG, or WebP photo.</li>
+        <li>Open <a href="/image-tools/compress-image">ToolsFlash Compress Image</a> and drop your JPEG, PNG, or WebP photo.</li>
         <li>Pick your output format (choose <strong>WebP</strong> for websites or <strong>JPEG</strong> for email).</li>
         <li>Set <strong>Max Width/Height</strong> to match how big the image will actually be viewed—never ship a 4000 px image for an 800 px container.</li>
         <li>Start with <strong>80% quality</strong> and inspect the instant before-and-after preview plus the exact percentage saved.</li>
@@ -297,7 +297,7 @@ export const INITIAL_POSTS: SeedPost[] = [
 
       <h2>How to Create a Permanent QR Code in 30 Seconds</h2>
       <ol>
-        <li>Open the <a href="/qr-code-generator">ToolsFlash QR Code Generator</a>.</li>
+        <li>Open the <a href="/developer-tools/qr-code-generator">ToolsFlash QR Code Generator</a>.</li>
         <li>Select your payload tab: <strong>URL / Text</strong>, <strong>Wi-Fi</strong>, or <strong>Email</strong>.</li>
         <li>Enter your exact destination (for example, <code>https://yourdomain.com/menu</code> or your guest Wi-Fi SSID and WPA password).</li>
         <li>Pick a high-contrast foreground and background—dark navy or pure black modules on a pure white background scan fastest across older phone cameras.</li>

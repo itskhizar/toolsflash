@@ -1,5 +1,11 @@
 import { defineMiddleware } from 'astro:middleware';
-import { getRedirectTarget } from '@/lib/directus';
+import { getRedirectTarget } from '@/lib/content';
+import { getLegacyToolRedirect } from '@/lib/tools-registry';
+
+const STATIC_REDIRECTS: Record<string, string> = {
+  '/privacy': '/privacy-policy',
+  '/qr-tools': '/developer-tools',
+};
 
 /**
  * Legacy / policy-removed routes that must permanently return HTTP 410 Gone.
@@ -81,7 +87,19 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return context.redirect(`${normalized}${url.search}`, 301);
     }
 
-    // 2b. Directus redirects collection lookup (301/302 for renamed blog slugs)
+    // 2b. Static alias redirects (e.g. /privacy -> /privacy-policy)
+    const staticTarget = STATIC_REDIRECTS[lower];
+    if (staticTarget) {
+      return context.redirect(`${staticTarget}${url.search}`, 301);
+    }
+
+    // 2c. Legacy flat tool URL -> category-scoped tool URL (301 permanent redirect)
+    const legacyToolTarget = getLegacyToolRedirect(lower);
+    if (legacyToolTarget) {
+      return context.redirect(`${legacyToolTarget}${url.search}`, 301);
+    }
+
+    // 2d. Directus redirects collection lookup (301/302 for renamed blog slugs)
     try {
       const redirectRule = await getRedirectTarget(normalized);
       if (redirectRule && redirectRule.target && redirectRule.target !== normalized) {

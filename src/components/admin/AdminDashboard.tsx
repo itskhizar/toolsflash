@@ -914,7 +914,7 @@ export const AdminDashboard: React.FC = () => {
                         type="button"
                         onClick={() =>
                           insertSnippet(
-                            '<p>Try our free <a href="/merge-pdf">Merge PDF tool</a> right in your browser.</p>'
+                            '<p>Try our free <a href="/pdf-tools/merge-pdf">Merge PDF tool</a> right in your browser.</p>'
                           )
                         }
                         className="cursor-pointer rounded border border-outline-variant px-2 py-1 text-[11px] font-semibold hover:bg-surface-container"

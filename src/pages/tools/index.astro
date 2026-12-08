@@ -2,7 +2,8 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import ToolCard from '@/components/shared/ToolCard.astro';
-import { ALL_TOOL_CONFIGS, getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
+import { LIVE_TOOL_CONFIGS, getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
+import { getToolUrl } from '@/lib/tool-types';
 import { buildBreadcrumbSchema, buildItemListSchema } from '@/lib/seo';
 
 export const prerender = true;
@@ -17,11 +18,11 @@ const schemas = [
   buildItemListSchema({
     name: 'All ToolsFlash Online Tools',
     description:
-      'Free browser tools across PDF Tools, Image Tools, Text Tools, Calculators, and Developer Tools.',
+      'Free browser tools across PDF Tools, Image Tools, Video & Audio, Text Tools, Calculators, Developer Tools, and Data & Spreadsheet.',
     url: '/tools',
-    items: ALL_TOOL_CONFIGS.map((tool) => ({
+    items: LIVE_TOOL_CONFIGS.map((tool) => ({
       name: tool.name,
-      url: `/${tool.slug}`,
+      url: getToolUrl(tool),
       description: tool.shortDescription,
     })),
   }),
@@ -30,7 +31,7 @@ const schemas = [
 
 <BaseLayout
   title="All Free Online Tools | ToolsFlash"
-  description="Browse every free browser tool on ToolsFlash across PDF Tools, Image Tools, Text Tools, Calculators, and Developer Tools. No signup."
+  description="Browse every free browser tool on ToolsFlash across PDF, Image, Video & Audio, Text, Calculator, Developer, and Data tools. No signup."
   canonicalPath="/tools"
   noAds
   schemas={schemas}
@@ -44,8 +45,9 @@ const schemas = [
           All Browser Tools
         </h1>
         <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-          Browse free, fast tools for PDFs, images, text, calculations, and development right in
-          your browser with no installs or signups. Filter by category or search for any task.
+          Browse free, fast tools for PDFs, images, video &amp; audio, text, calculations,
+          development, and spreadsheets right in your browser with no installs or signups. Filter by
+          category or search for any task.
         </p>
       </div>
 

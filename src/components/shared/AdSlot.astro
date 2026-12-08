@@ -20,10 +20,11 @@ const adsenseClient =
 
 const shouldRenderAd = adsEnabled && Boolean(adsenseClient && adsenseClient.trim().length > 0);
 
+// Fixed min-height & min-width prevent Cumulative Layout Shift (CLS < 0.1)
 const sizeClasses: Record<typeof format, string> = {
-  leaderboard: 'min-h-[90px] sm:min-h-[100px]',
-  rectangle: 'min-h-[250px]',
-  'in-article': 'min-h-[120px]',
+  leaderboard: 'min-h-[100px] sm:min-h-[116px]',
+  rectangle: 'min-h-[266px]',
+  'in-article': 'min-h-[136px]',
 };
 ---
 
@@ -31,7 +32,7 @@ const sizeClasses: Record<typeof format, string> = {
   shouldRenderAd && (
     <aside
       class:list={[
-        'my-6 flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low/60 px-4 py-3 text-center',
+        'my-6 flex w-full min-w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low/60 px-4 py-3 text-center',
         sizeClasses[format],
       ]}
       aria-label={label}
@@ -42,11 +43,12 @@ const sizeClasses: Record<typeof format, string> = {
       </span>
       <ins
         class="adsbygoogle block w-full"
-        style="display:block"
+        style="display:block;min-height:90px"
         data-ad-client={adsenseClient}
         data-ad-slot={slotId}
         data-ad-format="auto"
         data-full-width-responsive="true"
+        data-tf-lazy-ad="true"
       />
     </aside>
   )

@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import { ALL_TOOL_CONFIGS, getActiveCategories } from '@/lib/tools-registry';
-import { CATEGORIES } from '@/lib/tool-types';
+import { LIVE_TOOL_CONFIGS, getActiveCategories } from '@/lib/tools-registry';
+import { CATEGORIES, getToolUrl } from '@/lib/tool-types';
 import { DEFAULT_OG_IMAGE_PATH, getSiteUrl, resolveAbsoluteUrl } from '@/lib/seo';
 
 export const prerender = true;
@@ -55,10 +55,10 @@ export const GET: APIRoute = async () => {
     });
   }
 
-  // Individual static tool pages
-  for (const tool of ALL_TOOL_CONFIGS) {
+  // Individual static LIVE tool pages only (never planned/placeholder tools)
+  for (const tool of LIVE_TOOL_CONFIGS) {
     const cat = CATEGORIES[tool.category];
-    pushUrl(`/${tool.slug}`, '0.9', 'monthly', {
+    pushUrl(getToolUrl(tool), '0.9', 'monthly', {
       loc: cat.coverImage,
       title: tool.h1,
       caption: tool.shortDescription,

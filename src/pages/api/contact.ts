@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
 import { createDirectusContactMessage } from '@/lib/directus';
+import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/seo';
 import { jsonResponse } from '@/lib/server/auth';
+import { sendContactNotificationEmail } from '@/lib/server/mailer';
 
 export const prerender = false;
 
@@ -82,6 +84,7 @@ export const POST: APIRoute = async ({ request }) => {
     const body = (await request.json()) as {
       name?: string;
       email?: string;
+      phone?: string;
       topic?: string;
       message?: string;
       website?: string;
@@ -108,6 +111,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     const name = String(body.name || '').trim();
     const email = String(body.email || '').trim().toLowerCase();
+    const phone = String(body.phone || '').trim().slice(0, 40);
     const topic = String(body.topic || 'General Support').trim().slice(0, 100);
     const message = String(body.message || '').trim();
 
@@ -116,6 +120,9 @@ export const POST: APIRoute = async ({ request }) => {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160) {
       return jsonResponse({ error: 'Please enter a valid email address.' }, 400);
+    }
+    if (phone && !/^[0-9+\-()\s]{7,25}$/.test(phone)) {
+      return jsonResponse({ error: 'Please enter a valid phone number or leave it blank.' }, 400);
     }
     if (message.length < 10 || message.length > 4000) {
       return jsonResponse({ error: 'Message must be between 10 and 4000 characters.' }, 400);
@@ -129,18 +136,29 @@ export const POST: APIRoute = async ({ request }) => {
       );
     }
 
-    const result = await createDirectusContactMessage({
-      name,
-      email,
-      topic,
-      message,
-    });
+    const messageWithPhone = phone ? `Phone: ${phone}\n\n${message}` : message;
 
-    if (!result.ok) {
+    // Deliver via SMTP (Nodemailer) and/or Directus CMS independently
+    const [mailResult, directusResult] = await Promise.all([
+      sendContactNotificationEmail({
+        name,
+        email,
+        phone: phone || undefined,
+        topic,
+        message,
+      }),
+      createDirectusContactMessage({
+        name,
+        email,
+        topic,
+        message: messageWithPhone,
+      }).catch(() => ({ ok: false as const })),
+    ]);
+
+    if (!mailResult.sent && !directusResult.ok) {
       return jsonResponse(
         {
-          error:
-            'Our contact inbox is temporarily unavailable. Please email support@toolsflash.org directly.',
+          error: `Our contact form delivery is not active right now. Please email ${CONTACT_EMAIL} or call ${CONTACT_PHONE} directly.`,
         },
         503
       );
@@ -149,15 +167,18 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonResponse(
       {
         ok: true,
-        id: result.id,
+        id: 'id' in directusResult ? directusResult.id : undefined,
+        emailSent: mailResult.sent,
         message:
-          'Thank you! Your message has been received. We typically respond within 1–2 business days.',
+          'Thank you! Your message has been sent. We typically respond within 1–2 business days.',
       },
       201
     );
   } catch {
     return jsonResponse(
-      { error: 'Unable to submit your message right now. Please email support@toolsflash.org.' },
+      {
+        error: `Unable to submit your message right now. Please email ${CONTACT_EMAIL} or call ${CONTACT_PHONE}.`,
+      },
       500
     );
   }

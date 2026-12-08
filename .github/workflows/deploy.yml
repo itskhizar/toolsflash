@@ -49,7 +49,11 @@ jobs:
           test -f dist/server/entry.mjs
           test -f dist/client/about/index.html
           test -f dist/client/tools/index.html
-          test -f dist/client/merge-pdf/index.html
+          test -f dist/client/pdf-tools/merge-pdf/index.html
+          test -f dist/client/image-tools/crop-image/index.html
+          test -f dist/client/video-tools/video-converter/index.html
+          test -f dist/client/data-tools/csv-to-excel/index.html
+          test ! -f dist/client/pdf-tools/crop-pdf/index.html
           test ! -f data/toolsflash.db
 
           HOST=127.0.0.1 PORT=4321 node ./dist/server/entry.mjs &
@@ -64,11 +68,20 @@ jobs:
           done
 
           curl -fsS -o /dev/null -w "GET / -> %{http_code}\n" http://127.0.0.1:4321/
-          curl -fsSL -o /dev/null -w "GET /about/ -> %{http_code}\n" http://127.0.0.1:4321/about/
-          curl -fsSL -o /dev/null -w "GET /tools/ -> %{http_code}\n" http://127.0.0.1:4321/tools/
-          curl -fsS -o /dev/null -w "GET /merge-pdf -> %{http_code}\n" http://127.0.0.1:4321/merge-pdf
+          curl -fsSL -o /dev/null -w "GET /about -> %{http_code}\n" http://127.0.0.1:4321/about
+          curl -fsSL -o /dev/null -w "GET /tools -> %{http_code}\n" http://127.0.0.1:4321/tools
+          curl -fsS -o /dev/null -w "GET /pdf-tools/merge-pdf -> %{http_code}\n" http://127.0.0.1:4321/pdf-tools/merge-pdf
+          curl -fsS -o /dev/null -w "GET /video-tools/video-converter -> %{http_code}\n" http://127.0.0.1:4321/video-tools/video-converter
+          curl -fsS -o /dev/null -w "GET /data-tools/csv-to-excel -> %{http_code}\n" http://127.0.0.1:4321/data-tools/csv-to-excel
           curl -fsS -o /dev/null -w "GET /blog -> %{http_code}\n" http://127.0.0.1:4321/blog
           curl -fsS -o /dev/null -w "GET /api/health -> %{http_code}\n" http://127.0.0.1:4321/api/health
+
+          # Verify legacy flat URL returns 301 to category-scoped URL
+          REDIR_STATUS=$(curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:4321/merge-pdf)
+          REDIR_LOC=$(curl -sSI http://127.0.0.1:4321/merge-pdf | grep -i '^location:' | awk '{print $2}' | tr -d '\r')
+          echo "GET /merge-pdf -> ${REDIR_STATUS} (${REDIR_LOC})"
+          test "$REDIR_STATUS" = "301"
+          test "$REDIR_LOC" = "/pdf-tools/merge-pdf"
 
       - name: Upload built artifact (preserving hidden build files, excluding secrets)
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -109,8 +122,18 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -p "${{ secrets.VPS_PORT || 22 }}" -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
 
-      - name: Sync Astro frontend build to /var/www/toolsflash
+      - name: Preserve previous release for rollback & sync Astro build to /var/www/toolsflash
         run: |
+          ssh -p "${{ secrets.VPS_PORT || 22 }}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" << 'EOF'
+            set -euo pipefail
+            mkdir -p /var/www/toolsflash
+            cd /var/www/toolsflash
+            if [ -d dist ]; then
+              rm -rf dist.prev
+              cp -a dist dist.prev
+            fi
+          EOF
+
           rsync -az --delete \
             -e "ssh -p ${{ secrets.VPS_PORT || 22 }}" \
             deploy_bundle/dist/ \
@@ -122,15 +145,23 @@ jobs:
             deploy_bundle/ecosystem.config.cjs \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/toolsflash/"
 
-      - name: Install production runtime deps & reload PM2 (toolsflash-web only)
+      - name: Install production runtime deps, reload PM2 & verify (auto-rollback on failure)
         run: |
           ssh -p "${{ secrets.VPS_PORT || 22 }}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" << 'EOF'
             set -euo pipefail
             cd /var/www/toolsflash
             npm ci --omit=dev
             pm2 startOrReload ecosystem.config.cjs --update-env
-            pm2 save
             sleep 2
-            curl -fsS http://127.0.0.1:4321/ > /dev/null
+            if ! curl -fsS http://127.0.0.1:4321/ > /dev/null || ! curl -fsS http://127.0.0.1:4321/api/health > /dev/null; then
+              echo "Health check failed — rolling back to dist.prev..."
+              if [ -d dist.prev ]; then
+                rm -rf dist
+                mv dist.prev dist
+                pm2 startOrReload ecosystem.config.cjs --update-env
+              fi
+              exit 1
+            fi
+            pm2 save
             curl -fsS http://127.0.0.1:4321/api/health
           EOF

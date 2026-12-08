@@ -1,0 +1,76 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+export const prerender = true;
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Pricing', url: '/pricing' },
+];
+---
+
+<BaseLayout
+  title="Pricing — Free Online Tools | ToolsFlash"
+  description="Every ToolsFlash browser utility is 100% free today with no signup, no watermarks, and zero file uploads."
+  canonicalPath="/pricing"
+  noindex
+  noAds
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <section class="rounded-2xl border border-outline-variant bg-surface p-8 text-center shadow-xs sm:p-12">
+      <span
+        class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-700"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+        Currently 100% Free
+      </span>
+
+      <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        Simple, Transparent Pricing
+      </h1>
+      <p class="mx-auto mt-3 max-w-xl text-base leading-relaxed text-slate-600">
+        Every PDF, Image, Video &amp; Audio, Text, Calculator, Developer, and Data tool on
+        ToolsFlash runs directly in your browser and is completely free to use today — with no
+        accounts, no usage caps, and no watermarks.
+      </p>
+
+      <div class="mx-auto mt-8 max-w-md rounded-2xl border border-primary/20 bg-primary-container/40 p-6 text-left">
+        <div class="flex items-baseline justify-between">
+          <h2 class="text-lg font-bold text-slate-900">Free Plan (Active Now)</h2>
+          <span class="text-2xl font-extrabold text-primary">$0</span>
+        </div>
+        <ul class="mt-4 space-y-2 text-sm text-slate-700">
+          <li>&bull; Unlimited local browser tool usage</li>
+          <li>&bull; Zero file uploads — files stay on your device</li>
+          <li>&bull; Zero watermarks on PDFs, images, and videos</li>
+          <li>&bull; No account registration required</li>
+        </ul>
+      </div>
+
+      <p class="mt-6 text-xs leading-relaxed text-slate-500">
+        Optional Pro tiers (such as ad-free browsing or large-file workflows) are not active yet and
+        no billing system is enabled.
+      </p>
+
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
+        <a
+          href="/tools"
+          class="inline-flex items-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          Explore All Free Tools &rarr;
+        </a>
+        <a
+          href="/contact"
+          class="inline-flex items-center rounded-xl border border-outline-variant bg-surface px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-surface-container"
+        >
+          Contact Us
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

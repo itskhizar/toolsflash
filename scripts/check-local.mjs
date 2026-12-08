@@ -59,19 +59,34 @@ function report(ok, label, detail = '') {
   console.log(`${tag} | ${label}${detail ? ` — ${detail}` : ''}`);
 }
 
-// Extract tool slugs dynamically from src/tools/*/config.ts
-function discoverToolSlugs() {
+const CATEGORY_URL_MAP = {
+  pdf: 'pdf-tools',
+  image: 'image-tools',
+  video: 'video-tools',
+  text: 'text-tools',
+  calculator: 'calculators',
+  developer: 'developer-tools',
+  data: 'data-tools',
+};
+
+// Extract LIVE tool routes dynamically from src/tools/*/config.ts
+function discoverLiveToolRoutes() {
   const toolsDir = path.join(rootDir, 'src', 'tools');
-  const slugs = [];
+  const routes = [];
   for (const entry of fs.readdirSync(toolsDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const cfgPath = path.join(toolsDir, entry.name, 'config.ts');
     if (!fs.existsSync(cfgPath)) continue;
     const content = fs.readFileSync(cfgPath, 'utf8');
-    const match = content.match(/slug\s*:\s*['"]([a-z0-9-]+)['"]/);
-    if (match) slugs.push(match[1]);
+    const statusMatch = content.match(/status\s*:\s*['"]([a-z]+)['"]/);
+    if (statusMatch && statusMatch[1] === 'planned') continue;
+    const slugMatch = content.match(/slug\s*:\s*['"]([a-z0-9-]+)['"]/);
+    const catMatch = content.match(/category\s*:\s*['"]([a-z]+)['"]/);
+    if (slugMatch && catMatch && CATEGORY_URL_MAP[catMatch[1]]) {
+      routes.push(`/${CATEGORY_URL_MAP[catMatch[1]]}/${slugMatch[1]}`);
+    }
   }
-  return slugs.sort();
+  return routes.sort();
 }
 
 console.log(`Site ${SITE_URL} | Admin ${DIRECTUS_URL}`);
@@ -154,23 +169,23 @@ try {
   report(false, 'Astro frontend responds', err.message);
 }
 
-// 6. Every tool route returns 200
+// 6. Every LIVE tool route returns 200
 {
-  const slugs = discoverToolSlugs();
+  const routes = discoverLiveToolRoutes();
   const failedRoutes = [];
-  for (const slug of slugs) {
+  for (const route of routes) {
     try {
-      const res = await fetch(`${SITE_URL}/${slug}`);
-      if (res.status !== 200) failedRoutes.push(`/${slug} (${res.status})`);
+      const res = await fetch(`${SITE_URL}${route}`);
+      if (res.status !== 200) failedRoutes.push(`${route} (${res.status})`);
     } catch {
-      failedRoutes.push(`/${slug} (network error)`);
+      failedRoutes.push(`${route} (network error)`);
     }
   }
   report(
-    slugs.length > 0 && failedRoutes.length === 0,
-    'Every tool route returns 200',
+    routes.length > 0 && failedRoutes.length === 0,
+    'Every live tool route returns 200',
     failedRoutes.length === 0
-      ? `All ${slugs.length} routes returned 200`
+      ? `All ${routes.length} routes returned 200`
       : `Failed: ${failedRoutes.join(', ')}`
   );
 }

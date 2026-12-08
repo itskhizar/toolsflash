@@ -42,7 +42,7 @@ export const GET: APIRoute = async () => {
     <image:image>
       <image:loc>${escapeXml(resolveAbsoluteUrl(DEFAULT_OG_IMAGE_PATH))}</image:loc>
       <image:title>ToolsFlash Free Browser Tools</image:title>
-      <image:caption>Free online tools for PDF, images, text, QR codes, and calculators processed in your browser</image:caption>
+      <image:caption>Free online tools for PDF, images, video, audio, text, calculators, developer, and spreadsheet files processed in your browser</image:caption>
     </image:image>
   </url>`);
 

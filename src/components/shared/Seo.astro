@@ -164,7 +164,7 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
   )
 }
 
-<!-- Deferred AdSense loader (strictly gated behind PUBLIC_ADS_ENABLED=true and non-restricted pages) -->
+<!-- Deferred + lazy below-the-fold AdSense loader (gated behind PUBLIC_ADS_ENABLED=true) -->
 {
   shouldLoadAds && (
     <script is:inline define:vars={{ adsenseClient }}>
@@ -179,13 +179,32 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
           encodeURIComponent(adsenseClient);
         document.head.appendChild(s);
         s.addEventListener('load', () => {
-          document.querySelectorAll('ins.adsbygoogle').forEach(() => {
+          const slots = Array.from(document.querySelectorAll('ins.adsbygoogle'));
+          const initSlot = (el) => {
+            if (el.getAttribute('data-tf-ad-init') === '1') return;
+            el.setAttribute('data-tf-ad-init', '1');
             try {
               (window.adsbygoogle = window.adsbygoogle || []).push({});
             } catch {
               // Ignore AdSense slot init errors
             }
-          });
+          };
+          if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    initSlot(entry.target);
+                    io.unobserve(entry.target);
+                  }
+                });
+              },
+              { rootMargin: '250px 0px' }
+            );
+            slots.forEach((el) => io.observe(el));
+          } else {
+            slots.forEach(initSlot);
+          }
         });
       });
     </script>

@@ -9,12 +9,13 @@ import {
   getToolConfigBySlug,
   getToolsByCategory,
 } from '@/lib/tools-registry';
-import type { ToolConfig } from '@/lib/tool-types';
+import type { RegisteredToolConfig } from '@/lib/tool-types';
+import { FEATURES } from '@/config/features';
 import {
   BLOG_FEED_PAGE_SIZE,
   getPublishedPosts,
   hasNonIndexableFeedParams,
-} from '@/lib/directus';
+} from '@/lib/content';
 import { buildFaqSchema, buildOrganizationSchema, buildWebsiteSchema } from '@/lib/seo';
 
 export const prerender = false;
@@ -34,7 +35,7 @@ const POPULAR_SLUGS = [
 ];
 
 const popularTools = POPULAR_SLUGS.map((slug) => getToolConfigBySlug(slug)).filter(
-  (t): t is ToolConfig => Boolean(t)
+  (t): t is RegisteredToolConfig => Boolean(t)
 );
 
 const categories = getActiveCategories();
@@ -44,11 +45,11 @@ const isFilteredVariant = hasNonIndexableFeedParams(Astro.url);
 const homeFaqs = [
   {
     q: 'Are ToolsFlash utilities really free to use?',
-    a: 'Yes. Every tool across PDF Tools, Image Tools, Text Tools, Calculators, and Developer Tools is free to use with no account creation, no subscriptions, and no watermarks added to your downloads.',
+    a: 'Yes. Every tool across PDF Tools, Image Tools, Video & Audio, Text Tools, Calculators, Developer Tools, and Data & Spreadsheet is free to use with no account creation, no subscriptions, and no watermarks added to your downloads.',
   },
   {
-    q: 'Do my PDFs, images, or text files get uploaded to a server?',
-    a: 'No. File processing runs directly inside your web browser using JavaScript, HTML5 Canvas, and Web Workers, so your documents and photos remain on your own device. Two specialized utilities download public reference data directly from your browser when used: Currency Converter fetches public exchange rates (with offline fallback) and OCR downloads open-source language data while keeping your image local.',
+    q: 'Do my PDFs, images, videos, or spreadsheets get uploaded to a server?',
+    a: 'No. File processing runs directly inside your web browser using JavaScript, HTML5 Canvas, WebAssembly, and Web Workers, so your files remain on your own device. Three specialized utilities download public open-source assets directly from your browser when used: Currency Converter fetches public exchange rates (with offline fallback), OCR downloads language packs, and Video & Audio tools load the FFmpeg WebAssembly engine on first use while keeping your files local.',
   },
   {
     q: 'Can I verify that my files never leave my device?',
@@ -68,7 +69,11 @@ const homeFaqs = [
   },
 ];
 
-const schemas = [buildWebsiteSchema(), buildOrganizationSchema(), buildFaqSchema(homeFaqs)];
+const schemas = [
+  buildWebsiteSchema(),
+  buildOrganizationSchema(),
+  ...(FEATURES.enableFaqSchema ? [buildFaqSchema(homeFaqs)] : []),
+];
 ---
 
 <BaseLayout
