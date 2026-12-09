@@ -4,7 +4,6 @@ import {
   DEFAULT_OG_IMAGE_PATH,
   resolveAbsoluteUrl,
   SITE_NAME,
-  SITE_TAGLINE,
 } from '@/lib/seo';
 
 export interface Props {
@@ -94,9 +93,13 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
 <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
 {prevUrl && <link rel="prev" href={resolveAbsoluteUrl(prevUrl)} />}
 {nextUrl && <link rel="next" href={resolveAbsoluteUrl(nextUrl)} />}
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-<link rel="apple-touch-icon" href="/favicon.svg?v=2" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} Blog RSS`} href="/rss.xml" />
+<meta name="application-name" content={SITE_NAME} />
 <meta name="theme-color" content="#BE123C" />
 {
   noindex ? (
@@ -115,7 +118,7 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
 
 <!-- Open Graph -->
 <meta property="og:locale" content="en_US" />
-<meta property="og:site_name" content={`${SITE_NAME} - ${SITE_TAGLINE}`} />
+<meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:type" content={ogType} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />

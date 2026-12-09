@@ -73,14 +73,15 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: SITE_NAME,
+    alternateName: 'Tools Flash',
     slogan: SITE_TAGLINE,
     description: SITE_MISSION,
     url: siteUrl,
     logo: {
       '@type': 'ImageObject',
-      url: `${siteUrl}/images/toolsflash-og.png`,
-      width: 1200,
-      height: 630,
+      url: `${siteUrl}/favicon-192x192.png`,
+      width: 192,
+      height: 192,
     },
     contactPoint: {
       '@type': 'ContactPoint',
@@ -249,7 +250,9 @@ export function buildWebsiteSchema(): Record<string, unknown> {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE_NAME,
+    alternateName: ['Tools Flash', 'toolsflash.org'],
     url: siteUrl,
+    inLanguage: 'en-US',
     description: SITE_MISSION,
     potentialAction: {
       '@type': 'SearchAction',

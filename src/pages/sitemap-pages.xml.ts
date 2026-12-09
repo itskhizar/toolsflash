@@ -42,7 +42,7 @@ export const GET: APIRoute = async () => {
   // Core hubs
   pushUrl('/', '1.0', 'weekly', {
     loc: DEFAULT_OG_IMAGE_PATH,
-    title: 'Free Online Tools for Everyday Tasks | ToolsFlash',
+    title: 'ToolsFlash — Free Online PDF, Image, Video & Excel Tools',
   });
   pushUrl('/tools', '0.9', 'weekly');
 
