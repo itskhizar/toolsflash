@@ -47,7 +47,6 @@ if (!author) {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: author.name,
-    description: author.bio || undefined,
     url: buildCanonicalUrl(pagePath),
   };
 }
@@ -59,7 +58,7 @@ if (!author) {
   ) : (
     <BaseLayout
       title={`${author.name} - Author at ToolsFlash Blog`}
-      description={author.bio || `Read blog posts written by ${author.name} on ToolsFlash.`}
+      description={`Read articles written by ${author.name} on ToolsFlash.`}
       canonicalPath={pagePath}
       noindexFollow={isFilteredVariant}
       noAds={!hasPosts}
@@ -68,18 +67,18 @@ if (!author) {
       <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <Breadcrumbs items={breadcrumbs} />
 
-        <header class="mb-8 flex flex-col items-start gap-4 rounded-2xl border border-outline-variant bg-surface p-6 sm:flex-row sm:items-center sm:p-8">
-          <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-white">
+        <header class="mb-8 flex items-center gap-4 rounded-2xl border border-outline-variant bg-surface p-6 sm:p-7">
+          <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-extrabold text-white">
             {author.name.slice(0, 2).toUpperCase()}
           </div>
           <div>
             <p class="text-xs font-bold uppercase tracking-wider text-primary">Author</p>
-            <h1 class="mt-0.5 text-3xl font-extrabold tracking-tight text-slate-900">
+            <h1 class="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               {author.name}
             </h1>
-            {author.bio && (
-              <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">{author.bio}</p>
-            )}
+            <p class="mt-1 text-xs text-slate-500">
+              {posts.length} {posts.length === 1 ? 'article' : 'articles'} on ToolsFlash
+            </p>
           </div>
         </header>
 

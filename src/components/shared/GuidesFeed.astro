@@ -106,10 +106,20 @@ function formatDate(iso: string): string {
                 {post.excerpt}
               </p>
 
-              <div class="mt-4 flex items-center justify-between border-t border-outline-variant pt-3 text-xs">
+              <div class="mt-4 flex items-center justify-between gap-2 border-t border-outline-variant pt-3 text-xs">
+                {post.author ? (
+                  <a
+                    href={`/blog/author/${post.author.slug}`}
+                    class="truncate font-medium text-slate-600 hover:text-primary"
+                  >
+                    By {post.author.name}
+                  </a>
+                ) : (
+                  <span />
+                )}
                 <a
                   href={`/blog/${post.slug}`}
-                  class="font-semibold text-primary hover:underline"
+                  class="shrink-0 font-semibold text-primary hover:underline"
                 >
                   Read post &rarr;
                 </a>

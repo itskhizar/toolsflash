@@ -240,7 +240,6 @@ export const AdminDashboard: React.FC = () => {
   const [newCatName, setNewCatName] = useState('');
   const [newCatDesc, setNewCatDesc] = useState('');
   const [newAuthorName, setNewAuthorName] = useState('');
-  const [newAuthorBio, setNewAuthorBio] = useState('');
 
   // Admin: User creation & password reset
   const [newUserName, setNewUserName] = useState('');
@@ -621,7 +620,7 @@ export const AdminDashboard: React.FC = () => {
     const res = await fetch('/api/admin/authors', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: newAuthorName.trim(), bio: newAuthorBio.trim() }),
+      body: JSON.stringify({ name: newAuthorName.trim(), bio: '' }),
     });
     const data = (await res.json()) as { author?: BlogAuthor; error?: string };
     if (!res.ok) {
@@ -629,7 +628,6 @@ export const AdminDashboard: React.FC = () => {
       return;
     }
     setNewAuthorName('');
-    setNewAuthorBio('');
     notify('success', `Author "${data.author?.name}" added.`);
     await loadCmsData(user);
   };
@@ -1722,25 +1720,18 @@ export const AdminDashboard: React.FC = () => {
                 <h2 className="text-sm font-extrabold">Add Author Profile</h2>
                 <div className="mt-4 space-y-3">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold">Full Name</label>
+                    <label className="mb-1 block text-xs font-semibold">Author Name</label>
                     <input
                       type="text"
                       required
                       value={newAuthorName}
                       onChange={(e) => setNewAuthorName(e.target.value)}
-                      placeholder="e.g. Waseem Azam"
+                      placeholder="e.g. Khizar or Sarah Ali"
                       className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950"
                     />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold">Author Bio (E-E-A-T)</label>
-                    <textarea
-                      rows={3}
-                      value={newAuthorBio}
-                      onChange={(e) => setNewAuthorBio(e.target.value)}
-                      placeholder="Short expertise bio displayed below published articles..."
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950"
-                    />
+                    <p className="mt-1.5 text-[11px] text-slate-500">
+                      Published articles show a clean editorial byline (<strong>By Author Name</strong>) without bio clutter.
+                    </p>
                   </div>
                   <button
                     type="submit"

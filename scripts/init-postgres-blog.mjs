@@ -193,10 +193,10 @@ async function main() {
       );
     }
 
-    // 4. Seed Default Authors
+    // 4. Seed Default Authors (clean name-only editorial bylines)
     const authors = [
-      ['Khizar', 'khizar', 'Founder of ToolsFlash. Building fast, privacy-first browser utilities for PDFs, images, and everyday tasks.'],
-      ['ToolsFlash Editorial', 'toolsflash-editorial', 'Practical tutorials and technical comparisons on document workflows, web performance, and local browser privacy.'],
+      ['Khizar', 'khizar', ''],
+      ['ToolsFlash Editorial', 'toolsflash-editorial', ''],
     ];
     for (const [name, slug, bio] of authors) {
       await pool.query(
@@ -206,6 +206,10 @@ async function main() {
         [name, slug, bio]
       );
     }
+    // Clear legacy seeded "Founder of ToolsFlash..." bios cleanly
+    await pool.query(
+      `UPDATE authors SET bio = '' WHERE slug IN ('khizar', 'toolsflash-editorial') AND bio LIKE 'Founder of ToolsFlash%'`
+    );
 
     // 5. Summary counts
     const counts = await pool.query(`

@@ -23,13 +23,13 @@ export const INITIAL_AUTHORS = [
   {
     name: 'Khizar',
     slug: 'khizar',
-    bio: 'Founder of ToolsFlash. Building fast, privacy-first browser utilities for PDFs, images, and everyday tasks.',
+    bio: '',
     avatar: '',
   },
   {
     name: 'ToolsFlash Editorial',
     slug: 'toolsflash-editorial',
-    bio: 'Practical tutorials and technical comparisons on document workflows, web performance, and local browser privacy.',
+    bio: '',
     avatar: '',
   },
 ];
