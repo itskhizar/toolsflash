@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import ToolCard from '@/components/shared/ToolCard.astro';
+import CommunityCta from '@/components/shared/CommunityCta.astro';
 import { CATEGORIES, getToolUrl, type ToolCategory } from '@/lib/tool-types';
 import { getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
 import { buildCoverSrcSet, getGuidesForToolCategory } from '@/lib/content';
@@ -212,5 +213,6 @@ function formatDate(iso: string): string {
         }
       </div>
     </section>
+    <CommunityCta variant="tool" contextName={category.name} contextSlug={category.urlSlug} />
   </div>
 </BaseLayout>

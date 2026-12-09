@@ -4,6 +4,7 @@ import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import AdSlot from '@/components/shared/AdSlot.astro';
 import Faq from '@/components/shared/Faq.astro';
 import RelatedTools from '@/components/shared/RelatedTools.astro';
+import CommunityCta from '@/components/shared/CommunityCta.astro';
 import { FEATURES } from '@/config/features';
 import { CATEGORIES, getToolUrl, type ToolConfig } from '@/lib/tool-types';
 import { buildCoverSrcSet, type BlogPost } from '@/lib/content';
@@ -299,5 +300,7 @@ const schemas: Record<string, unknown>[] = [
         </section>
       )
     }
+    <!-- Visitor Engagement: Request a New Tool / Feedback / Write for Us -->
+    <CommunityCta variant="tool" contextName={config.name} contextSlug={config.slug} />
   </div>
 </BaseLayout>

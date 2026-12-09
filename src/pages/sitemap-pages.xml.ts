@@ -65,6 +65,9 @@ export const GET: APIRoute = async () => {
     });
   }
 
+  // Editorial & contribution hub
+  pushUrl('/write-for-us', '0.6', 'monthly');
+
   // Legal & trust pages
   for (const legalPath of ['/about', '/contact', '/privacy-policy', '/terms', '/cookie-policy', '/disclaimer']) {
     pushUrl(legalPath, '0.4', 'yearly');

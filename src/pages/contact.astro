@@ -5,7 +5,7 @@ import { buildBreadcrumbSchema, CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/seo';
 
 export const prerender = false;
 
-const LAST_UPDATED = 'December 8, 2026';
+const LAST_UPDATED = 'December 9, 2026';
 
 const turnstileSiteKey = (
   process.env.PUBLIC_TURNSTILE_SITE_KEY ||
@@ -19,6 +19,102 @@ const contactAddress = (
   ''
 ).trim();
 
+const TOPIC_OPTIONS = [
+  'General Support',
+  'Tool Feature Request',
+  'Guest Post / Article Submission',
+  'Bug Report',
+  'Partnership / Advertising',
+  'Privacy / GDPR / CCPA Request',
+  'Copyright / DMCA Notice',
+] as const;
+
+type ContactTopic = (typeof TOPIC_OPTIONS)[number];
+
+function resolveInitialTopic(raw: string | null): ContactTopic {
+  const val = (raw || '').trim().toLowerCase();
+  if (!val) return 'General Support';
+  if (val === 'tool-request' || val === 'request-tool' || val === 'feature-request' || val.includes('tool feature')) {
+    return 'Tool Feature Request';
+  }
+  if (val === 'guest-post' || val === 'write-for-us' || val === 'article' || val.includes('guest post')) {
+    return 'Guest Post / Article Submission';
+  }
+  if (val === 'bug-report' || val === 'bug' || val === 'issue' || val.includes('bug report')) {
+    return 'Bug Report';
+  }
+  if (val === 'partnership' || val === 'advertising' || val.includes('partnership')) {
+    return 'Partnership / Advertising';
+  }
+  if (val === 'privacy' || val === 'gdpr' || val.includes('privacy')) {
+    return 'Privacy / GDPR / CCPA Request';
+  }
+  if (val === 'dmca' || val === 'copyright' || val.includes('copyright')) {
+    return 'Copyright / DMCA Notice';
+  }
+  return 'General Support';
+}
+
+const rawTopicParam = Astro.url.searchParams.get('topic');
+const rawRefParam = (Astro.url.searchParams.get('ref') || '')
+  .trim()
+  .replace(/[^a-zA-Z0-9\s\-_/]/g, '')
+  .slice(0, 80);
+
+const initialTopic = resolveInitialTopic(rawTopicParam);
+const hasQueryParams = Astro.url.searchParams.toString().length > 0;
+
+const TOPIC_HINTS: Record<
+  ContactTopic,
+  { bannerTitle?: string; bannerBody?: string; placeholder: string }
+> = {
+  'General Support': {
+    placeholder:
+      'Share details about your question, browser version (if reporting a bug), or suggestion...',
+  },
+  'Tool Feature Request': {
+    bannerTitle: 'Request a New Free Browser Tool',
+    bannerBody:
+      'Tell us which file conversion, PDF, image, video/audio, calculator, spreadsheet, or developer tool you need. We build the most-requested tools right in the browser with zero uploads.',
+    placeholder:
+      'Example: Tool name, input/output formats (e.g. PNG to ICO or Split Excel by column), and how you plan to use it...',
+  },
+  'Guest Post / Article Submission': {
+    bannerTitle: 'Submit a Guest Post or Tutorial Pitch',
+    bannerBody:
+      'Share your proposed article title, target keyword, short outline, and author bio. All articles are reviewed for originality and real practical value under our editorial guidelines.',
+    placeholder:
+      'Proposed Title:\nTarget Topic / Keyword:\nBrief Outline (3–5 H2 sections):\nAuthor Name & Short Bio:',
+  },
+  'Bug Report': {
+    bannerTitle: 'Report a Tool or Page Issue',
+    bannerBody:
+      'Please include the tool name, browser/device (e.g. Chrome on Windows or Safari on iPhone), file type/size, and what happened so we can reproduce and fix it quickly.',
+    placeholder:
+      'Tool name, browser & device, steps to reproduce, and any error message you saw...',
+  },
+  'Partnership / Advertising': {
+    bannerTitle: 'Partnership & Sponsorship Inquiries',
+    bannerBody:
+      'Tell us about your organization and collaboration proposal. Note: all commercial links strictly follow Google Search rel="sponsored" / rel="nofollow" guidelines.',
+    placeholder: 'Share details about your company, website, and collaboration idea...',
+  },
+  'Privacy / GDPR / CCPA Request': {
+    placeholder: 'Describe your privacy, data access, or deletion request...',
+  },
+  'Copyright / DMCA Notice': {
+    placeholder: 'Include the exact URL, description of the copyrighted work, and contact details...',
+  },
+};
+
+const activeHint = TOPIC_HINTS[initialTopic];
+const prefilledMessage =
+  rawRefParam && initialTopic === 'Bug Report'
+    ? `Tool / Page: ${rawRefParam}\nIssue details: `
+    : rawRefParam && initialTopic === 'Tool Feature Request'
+      ? `Inspired while using: ${rawRefParam}\nRequested tool: `
+      : '';
+
 const breadcrumbs = [
   { name: 'Home', url: '/' },
   { name: 'Contact', url: '/contact' },
@@ -27,8 +123,9 @@ const breadcrumbs = [
 
 <BaseLayout
   title="Contact Us — ToolsFlash"
-  description="Contact ToolsFlash for bug reports, tool suggestions, privacy questions, or copyright notices. Typical response time is 1–2 business days."
+  description="Contact ToolsFlash to request a new browser tool, pitch a guest post, report a bug, or ask privacy and legal questions. Response time is 1–2 business days."
   canonicalPath="/contact"
+  noindexFollow={hasQueryParams}
   noAds
   schemas={[buildBreadcrumbSchema(breadcrumbs)]}
 >
@@ -49,13 +146,69 @@ const breadcrumbs = [
         Last updated: {LAST_UPDATED} &bull; Typical response time: 1–2 business days
       </p>
       <p class="mt-4 text-base leading-relaxed text-slate-600">
-        Have a suggestion for a new browser tool, spotted a bug, or have a privacy, legal, or
-        advertising inquiry? Send us a message using the form below, email us directly, or reach us
-        by phone.
+        Want us to build a new browser tool, pitch an original guest guide, report a bug, or ask a
+        privacy or legal question? Pick a topic below and send us a message directly.
       </p>
 
-      <!-- Working SMTP / Directus Contact Form -->
-      <form id="tf-contact-form" class="mt-8 space-y-5" novalidate>
+      <!-- Quick Topic Switcher Pills -->
+      <div class="mt-5 flex flex-wrap gap-2" aria-label="Quick contact shortcuts">
+        <a
+          href="/contact?topic=tool-request"
+          class:list={[
+            'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+            initialTopic === 'Tool Feature Request'
+              ? 'border-primary bg-primary text-white'
+              : 'border-outline-variant bg-surface-container-low text-slate-700 hover:border-primary hover:text-primary',
+          ]}
+        >
+          Request a New Tool
+        </a>
+        <a
+          href="/contact?topic=guest-post"
+          class:list={[
+            'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+            initialTopic === 'Guest Post / Article Submission'
+              ? 'border-primary bg-primary text-white'
+              : 'border-outline-variant bg-surface-container-low text-slate-700 hover:border-primary hover:text-primary',
+          ]}
+        >
+          Submit a Guest Post
+        </a>
+        <a
+          href="/contact?topic=bug-report"
+          class:list={[
+            'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+            initialTopic === 'Bug Report'
+              ? 'border-primary bg-primary text-white'
+              : 'border-outline-variant bg-surface-container-low text-slate-700 hover:border-primary hover:text-primary',
+          ]}
+        >
+          Report a Bug
+        </a>
+        <a
+          href="/write-for-us"
+          class="rounded-full border border-outline-variant bg-surface px-3.5 py-1.5 text-xs font-semibold text-primary hover:border-primary"
+        >
+          Guest Post Guidelines &rarr;
+        </a>
+      </div>
+
+      <!-- Contextual Helper Banner (updates dynamically when topic changes) -->
+      <div
+        id="tf-topic-banner"
+        class:list={[
+          'mt-6 rounded-xl border border-primary/20 bg-primary-container/60 p-4 text-sm text-on-primary-container',
+          !activeHint.bannerTitle && 'hidden',
+        ]}
+      >
+        <p id="tf-topic-banner-title" class="font-bold">{activeHint.bannerTitle || ''}</p>
+        <p id="tf-topic-banner-body" class="mt-1 text-xs leading-relaxed opacity-90">
+          {activeHint.bannerBody || ''}
+        </p>
+      </div>
+
+      <!-- Working SMTP + PostgreSQL Contact Inbox Form -->
+      <form id="tf-contact-form" class="mt-7 space-y-5" novalidate>
         <!-- Honeypot anti-spam trap (hidden from real visitors) -->
         <div class="hidden" aria-hidden="true">
           <label for="contact-website">Website</label>
@@ -124,11 +277,13 @@ const breadcrumbs = [
               name="topic"
               class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
-              <option value="General Support">General Support</option>
-              <option value="Bug Report">Bug Report</option>
-              <option value="Tool Feature Request">Tool Feature Request</option>
-              <option value="Privacy / GDPR / CCPA Request">Privacy / GDPR / CCPA Request</option>
-              <option value="Copyright / DMCA Notice">Copyright / DMCA Notice</option>
+              {
+                TOPIC_OPTIONS.map((opt) => (
+                  <option value={opt} selected={opt === initialTopic}>
+                    {opt}
+                  </option>
+                ))
+              }
             </select>
           </div>
         </div>
@@ -141,12 +296,12 @@ const breadcrumbs = [
             id="contact-message"
             name="message"
             required
-            rows="5"
+            rows="6"
             minlength="10"
             maxlength="4000"
-            placeholder="Share details about your question, browser version (if reporting a bug), or suggestion..."
+            placeholder={activeHint.placeholder}
             class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          ></textarea>
+          >{prefilledMessage}</textarea>
         </div>
 
         {
@@ -169,9 +324,9 @@ const breadcrumbs = [
       <!-- Direct Email & Phone Channels -->
       <div class="mt-10 grid gap-5 border-t border-outline-variant pt-8 sm:grid-cols-2">
         <div class="rounded-xl border border-outline-variant bg-surface-container-low/70 p-5">
-          <h2 class="text-sm font-bold text-slate-900">Support, Privacy &amp; DMCA Email</h2>
+          <h2 class="text-sm font-bold text-slate-900">Support, Guest Posts &amp; DMCA Email</h2>
           <p class="mt-1.5 text-sm text-slate-600">
-            For feedback, tool requests, bug reports, privacy requests, or legal notices:
+            For tool requests, guest post pitches, bug reports, privacy requests, or legal notices:
           </p>
           <a
             href={`mailto:${CONTACT_EMAIL}`}
@@ -212,15 +367,35 @@ const breadcrumbs = [
     </section>
   </div>
 
-  <script is:inline define:vars={{ CONTACT_EMAIL, CONTACT_PHONE }}>
+  <script is:inline define:vars={{ CONTACT_EMAIL, CONTACT_PHONE, TOPIC_HINTS }}>
     (() => {
       const form = document.getElementById('tf-contact-form');
       const statusEl = document.getElementById('tf-contact-status');
       const submitBtn = document.getElementById('tf-contact-submit');
       const loadedAtEl = document.getElementById('contact-loaded-at');
+      const topicEl = document.getElementById('contact-topic');
+      const messageEl = document.getElementById('contact-message');
+      const bannerEl = document.getElementById('tf-topic-banner');
+      const bannerTitleEl = document.getElementById('tf-topic-banner-title');
+      const bannerBodyEl = document.getElementById('tf-topic-banner-body');
       if (!form || !statusEl || !submitBtn) return;
 
       if (loadedAtEl) loadedAtEl.value = String(Date.now());
+
+      if (topicEl && messageEl && bannerEl && bannerTitleEl && bannerBodyEl) {
+        topicEl.addEventListener('change', () => {
+          const hint = TOPIC_HINTS[topicEl.value];
+          if (!hint) return;
+          messageEl.setAttribute('placeholder', hint.placeholder || '');
+          if (hint.bannerTitle) {
+            bannerTitleEl.textContent = hint.bannerTitle;
+            bannerBodyEl.textContent = hint.bannerBody || '';
+            bannerEl.classList.remove('hidden');
+          } else {
+            bannerEl.classList.add('hidden');
+          }
+        });
+      }
 
       const showStatus = (ok, message) => {
         statusEl.textContent = message;

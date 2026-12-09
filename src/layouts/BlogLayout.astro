@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import AdSlot from '@/components/shared/AdSlot.astro';
 import Faq from '@/components/shared/Faq.astro';
+import CommunityCta from '@/components/shared/CommunityCta.astro';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
@@ -518,6 +519,7 @@ if (keepReadingLinks.length < 3) {
         </section>
       )
     }
+    <CommunityCta variant="blog" />
   </div>
 
   <script is:inline>

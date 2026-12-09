@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import AdSlot from '@/components/shared/AdSlot.astro';
 import GuidesFeed from '@/components/shared/GuidesFeed.astro';
+import CommunityCta from '@/components/shared/CommunityCta.astro';
 import {
   BLOG_FEED_PAGE_SIZE,
   getBlogCategories,
@@ -162,5 +163,7 @@ const isFilteredVariant = hasNonIndexableFeedParams(Astro.url);
     }
 
     {hasPosts && <AdSlot format="leaderboard" slotId="blog-index-bottom" />}
+
+    <CommunityCta variant="blog" />
   </div>
 </BaseLayout>

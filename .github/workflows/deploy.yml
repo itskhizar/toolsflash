@@ -48,6 +48,7 @@ jobs:
           set -euo pipefail
           test -f dist/server/entry.mjs
           test -f dist/client/about/index.html
+          test -f dist/client/write-for-us/index.html
           test -f dist/client/tools/index.html
           test -f dist/client/pdf-tools/merge-pdf/index.html
           test -f dist/client/image-tools/crop-image/index.html
