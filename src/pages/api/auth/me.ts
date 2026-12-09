@@ -1,27 +1,55 @@
 import type { APIRoute } from 'astro';
-import { getSessionFromRequest, jsonResponse } from '@/lib/server/auth';
-import { cmsDb } from '@/lib/server/cms-db';
+import {
+  buildClearSessionCookieHeader,
+  getSessionFromRequest,
+  jsonResponse,
+  ROLE_PERMISSIONS,
+} from '@/lib/server/auth';
+import { cmsDb, isPostgresCmsConfigured } from '@/lib/server/cms-db';
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ request }) => {
   const session = getSessionFromRequest(request);
   if (!session) {
-    return jsonResponse({ authenticated: false, user: null }, 200);
+    return jsonResponse(
+      {
+        authenticated: false,
+        user: null,
+        dbConfigured: isPostgresCmsConfigured(),
+      },
+      200
+    );
   }
-  const [stats, dbUser] = await Promise.all([
-    cmsDb.getStats(),
-    cmsDb.findUserById(session.userId),
-  ]);
-  return jsonResponse({
-    authenticated: true,
-    user: {
-      id: session.userId,
-      email: session.email,
-      name: session.name,
-      role: session.role,
-      tfa_enabled: Boolean(dbUser?.tfa_enabled),
-    },
-    stats,
-  });
+
+  try {
+    const dbUser = await cmsDb.findUserById(session.userId);
+    if (!dbUser || !dbUser.is_active) {
+      return jsonResponse({ authenticated: false, user: null }, 200, {
+        'Set-Cookie': buildClearSessionCookieHeader(),
+      });
+    }
+
+    const stats = await cmsDb.getStats();
+    return jsonResponse({
+      authenticated: true,
+      user: {
+        id: dbUser.id,
+        email: dbUser.email,
+        name: dbUser.name,
+        role: dbUser.role,
+      },
+      permissions: Array.from(ROLE_PERMISSIONS[dbUser.role]),
+      stats,
+    });
+  } catch (err) {
+    return jsonResponse(
+      {
+        authenticated: false,
+        user: null,
+        error: err instanceof Error ? err.message : 'Database unavailable.',
+      },
+      503
+    );
+  }
 };

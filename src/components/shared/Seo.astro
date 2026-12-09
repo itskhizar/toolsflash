@@ -21,6 +21,8 @@ export interface Props {
   nextUrl?: string;
   publishedTime?: string;
   modifiedTime?: string;
+  articleSection?: string;
+  articleTags?: string[];
   schemas?: Record<string, unknown>[];
 }
 
@@ -38,6 +40,8 @@ const {
   nextUrl,
   publishedTime,
   modifiedTime,
+  articleSection,
+  articleTags = [],
   schemas = [],
 } = Astro.props;
 
@@ -122,6 +126,8 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
 <meta property="og:image:alt" content={title} />
 {publishedTime && <meta property="article:published_time" content={publishedTime} />}
 {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+{articleSection && <meta property="article:section" content={articleSection} />}
+{articleTags.map((tag) => <meta property="article:tag" content={tag} />)}
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />

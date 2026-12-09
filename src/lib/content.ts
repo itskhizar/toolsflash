@@ -7,9 +7,9 @@
  */
 import * as directus from './directus';
 
-export type ContentSource = 'directus' | 'collections';
+export type ContentSource = 'postgresql' | 'directus' | 'collections';
 
-export const CONTENT_SOURCE: ContentSource = 'directus';
+export const CONTENT_SOURCE: ContentSource = 'postgresql';
 
 export type {
   BlogAuthor,

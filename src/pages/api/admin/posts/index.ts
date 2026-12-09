@@ -2,7 +2,8 @@ import type { APIRoute } from 'astro';
 import { jsonResponse, requireSession } from '@/lib/server/auth';
 import { cmsDb, type PostInput } from '@/lib/server/cms-db';
 import { purgeCloudflarePaths } from '@/lib/server/cloudflare';
-import { slugifyText, type BlogPostStatus } from '@/lib/directus';
+import { slugifyText, type BlogFaqItem, type BlogPostStatus } from '@/lib/directus';
+import { sanitizeBlogHtml } from '@/lib/sanitize';
 
 export const prerender = false;
 
@@ -14,8 +15,21 @@ const VALID_STATUSES = new Set<BlogPostStatus>([
   'archived',
 ]);
 
+function normalizeFaqs(raw: unknown): BlogFaqItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => {
+      const obj = item as { question?: unknown; answer?: unknown };
+      return {
+        question: String(obj?.question || '').trim(),
+        answer: String(obj?.answer || '').trim(),
+      };
+    })
+    .filter((f) => f.question.length > 0 && f.answer.length > 0);
+}
+
 export const GET: APIRoute = async ({ request, url }) => {
-  const auth = requireSession(request, ['admin', 'editor']);
+  const auth = requireSession(request, ['admin', 'publisher']);
   if ('error' in auth) return auth.error;
 
   await cmsDb.ensureReady();
@@ -25,7 +39,7 @@ export const GET: APIRoute = async ({ request, url }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  const auth = requireSession(request, ['admin', 'editor']);
+  const auth = requireSession(request, ['admin', 'publisher']);
   if ('error' in auth) return auth.error;
 
   try {
@@ -49,23 +63,35 @@ export const POST: APIRoute = async ({ request }) => {
 
     const rawStatus = body.status as BlogPostStatus;
     const status: BlogPostStatus = VALID_STATUSES.has(rawStatus) ? rawStatus : 'draft';
+    const cleanContent = sanitizeBlogHtml(body.content || '');
 
     const created = await cmsDb.createPost({
       title,
       slug,
       excerpt: (body.excerpt || '').trim(),
-      content: body.content || '',
+      content: cleanContent,
       cover_image: coverImage,
       cover_alt: coverAlt,
       cover_caption: (body.cover_caption || '').trim(),
+      og_image: (body.og_image || '').trim(),
       category_id: body.category_id ? Number(body.category_id) : null,
       author_id: body.author_id ? Number(body.author_id) : null,
+      created_by_user_id: auth.session.userId,
       related_tool: (body.related_tool || '').trim(),
-      tags: Array.isArray(body.tags) ? body.tags.map(String).filter(Boolean) : [],
-      seo_title: body.seo_title || '',
-      seo_description: body.seo_description || '',
+      primary_keyword: (body.primary_keyword || '').trim(),
+      secondary_keywords: Array.isArray(body.secondary_keywords)
+        ? body.secondary_keywords.map((s) => String(s).trim()).filter(Boolean)
+        : [],
+      search_intent: (body.search_intent || 'informational').trim(),
+      tags: Array.isArray(body.tags)
+        ? body.tags.map((s) => String(s).trim()).filter(Boolean)
+        : [],
+      faqs: normalizeFaqs(body.faqs),
+      seo_title: (body.seo_title || '').trim(),
+      seo_description: (body.seo_description || '').trim(),
       canonical_url: (body.canonical_url || '').trim(),
       noindex: Boolean(body.noindex),
+      is_featured: auth.session.role === 'admin' ? Boolean(body.is_featured) : false,
       status,
       publish_date: body.publish_date || new Date().toISOString(),
     });
@@ -77,6 +103,7 @@ export const POST: APIRoute = async ({ request }) => {
         '/blog',
         `/blog/${created.slug}`,
         '/rss.xml',
+        '/sitemap-index.xml',
         '/sitemap-blog.xml',
         '/sitemap-images.xml',
         ...(created.category ? [`/blog/category/${created.category.slug}`] : []),
@@ -89,7 +116,7 @@ export const POST: APIRoute = async ({ request }) => {
     const msg = err instanceof Error ? err.message : 'Failed to create post.';
     const status = /unique/i.test(msg) ? 409 : 400;
     return jsonResponse(
-      { error: /unique/i.test(msg) ? 'A post with this slug already exists.' : msg },
+      { error: /unique/i.test(msg) ? 'A post with this URL slug already exists.' : msg },
       status
     );
   }

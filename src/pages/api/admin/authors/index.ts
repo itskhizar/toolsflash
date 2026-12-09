@@ -5,14 +5,14 @@ import { cmsDb } from '@/lib/server/cms-db';
 export const prerender = false;
 
 export const GET: APIRoute = async ({ request }) => {
-  const auth = requireSession(request, ['admin', 'editor']);
+  const auth = requireSession(request, ['admin', 'publisher']);
   if ('error' in auth) return auth.error;
   await cmsDb.ensureReady();
   return jsonResponse({ authors: await cmsDb.listAuthors() });
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  const auth = requireSession(request, ['admin', 'editor']);
+  const auth = requireSession(request, ['admin', 'publisher']);
   if ('error' in auth) return auth.error;
 
   try {

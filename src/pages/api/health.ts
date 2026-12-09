@@ -1,21 +1,27 @@
 import type { APIRoute } from 'astro';
 import { checkDirectusHealth } from '@/lib/directus';
+import { cmsDb } from '@/lib/server/cms-db';
 import { isSmtpConfigured } from '@/lib/server/mailer';
 
 export const prerender = false;
 
 export const GET: APIRoute = async () => {
   const mem = process.memoryUsage();
-  const cms = await checkDirectusHealth();
+  const [cms, db] = await Promise.all([checkDirectusHealth(), cmsDb.checkHealth()]);
 
   return new Response(
     JSON.stringify({
       status: 'ok',
       uptimeSeconds: Math.round(process.uptime()),
+      database: {
+        provider: db.driver,
+        configured: db.configured,
+        reachable: db.reachable,
+      },
       cms: {
-        provider: 'directus',
-        configured: cms.configured,
-        reachable: cms.reachable,
+        provider: db.reachable ? 'postgresql' : 'directus',
+        configured: db.configured || cms.configured,
+        reachable: db.reachable || cms.reachable,
       },
       smtp: {
         configured: isSmtpConfigured(),

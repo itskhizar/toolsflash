@@ -518,6 +518,7 @@ describe('Utility, Directus & Admin Auth', () => {
 describe('Directus CMS Integration & Graceful Degradation', () => {
   const originalEnv = {
     BLOG_SOURCE: process.env.BLOG_SOURCE,
+    DATABASE_URL: process.env.DATABASE_URL,
     DIRECTUS_URL: process.env.DIRECTUS_URL,
     PUBLIC_DIRECTUS_URL: process.env.PUBLIC_DIRECTUS_URL,
     DIRECTUS_TOKEN: process.env.DIRECTUS_TOKEN,
@@ -535,6 +536,7 @@ describe('Directus CMS Integration & Graceful Degradation', () => {
 
   it('returns clean empty blog state without touching SQLite when DIRECTUS_URL is unset', async () => {
     delete process.env.BLOG_SOURCE;
+    delete process.env.DATABASE_URL;
     delete process.env.DIRECTUS_URL;
     delete process.env.DIRECTUS_TOKEN;
 

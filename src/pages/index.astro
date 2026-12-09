@@ -16,7 +16,12 @@ import {
   getPublishedPosts,
   hasNonIndexableFeedParams,
 } from '@/lib/content';
-import { buildFaqSchema, buildOrganizationSchema, buildWebsiteSchema } from '@/lib/seo';
+import {
+  buildFaqSchema,
+  buildItemListSchema,
+  buildOrganizationSchema,
+  buildWebsiteSchema,
+} from '@/lib/seo';
 
 export const prerender = false;
 
@@ -27,11 +32,22 @@ Astro.response.headers.set(
 
 const POPULAR_SLUGS = [
   'merge-pdf',
+  'compress-pdf',
+  'pdf-to-word',
   'compress-image',
   'jpg-to-pdf',
   'split-pdf',
   'word-counter',
+  'csv-to-excel',
   'qr-code-generator',
+];
+
+const HERO_QUICK_LINKS = [
+  { label: 'Merge PDF', href: '/pdf-tools/merge-pdf' },
+  { label: 'Compress PDF', href: '/pdf-tools/compress-pdf' },
+  { label: 'Compress Image', href: '/image-tools/compress-image' },
+  { label: 'JPG to PDF', href: '/pdf-tools/jpg-to-pdf' },
+  { label: 'CSV to Excel', href: '/file-tools/csv-to-excel' },
 ];
 
 const popularTools = POPULAR_SLUGS.map((slug) => getToolConfigBySlug(slug)).filter(
@@ -72,13 +88,24 @@ const homeFaqs = [
 const schemas = [
   buildWebsiteSchema(),
   buildOrganizationSchema(),
+  buildItemListSchema({
+    name: 'ToolsFlash Free Online Tool Categories',
+    description:
+      'Browse browser-based PDF, image, video & audio, text, calculator, developer, and file conversion utilities.',
+    url: '/',
+    items: categories.map((cat) => ({
+      name: cat.name,
+      url: `/${cat.urlSlug}`,
+      description: cat.description,
+    })),
+  }),
   ...(FEATURES.enableFaqSchema ? [buildFaqSchema(homeFaqs)] : []),
 ];
 ---
 
 <BaseLayout
-  title="Free Online Tools for Everyday Tasks | ToolsFlash"
-  description="Fast, simple, and private online tools that run in your browser. Merge, compress, convert, and calculate for free with no signup or installs."
+  title="Free Online PDF, Image, Video & File Tools | ToolsFlash"
+  description="Free, private online tools in your browser: merge & compress PDFs, resize & convert images, convert video/audio, calculate EMI & BMI, format JSON & CSV."
   canonicalPath="/"
   noindexFollow={isFilteredVariant}
   nextUrl={latestFeed.totalPages > 1 ? '/blog/page/2' : undefined}
@@ -159,6 +186,21 @@ const schemas = [
           class="absolute right-0 left-0 z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-outline-variant bg-surface p-2 shadow-xl"
         >
         </div>
+      </div>
+
+      <!-- High-Demand 1-Click Tool Shortcuts -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+        <span class="font-semibold text-slate-500">Popular:</span>
+        {
+          HERO_QUICK_LINKS.map((item) => (
+            <a
+              href={item.href}
+              class="rounded-full bg-primary-container/70 px-3 py-1 font-semibold text-on-primary-container transition-colors hover:bg-primary hover:text-white"
+            >
+              {item.label}
+            </a>
+          ))
+        }
       </div>
 
       <!-- Quick Category Shortcuts -->

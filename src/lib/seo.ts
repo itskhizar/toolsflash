@@ -196,11 +196,18 @@ export function buildArticleSchema(opts: {
   modifiedTime?: string;
   authorName: string;
   authorUrl?: string;
+  keywords?: string[];
+  wordCount?: number;
+  articleSection?: string;
 }): Record<string, unknown> {
   const imageList =
     opts.images && opts.images.length > 0
       ? opts.images.map(resolveAbsoluteUrl)
       : buildMultiRatioImageUrls(opts.image);
+
+  const uniqueKeywords = Array.from(
+    new Set((opts.keywords || []).map((k) => k.trim()).filter(Boolean))
+  );
 
   return {
     '@context': 'https://schema.org',
@@ -214,6 +221,9 @@ export function buildArticleSchema(opts: {
     image: imageList,
     datePublished: opts.publishedTime,
     dateModified: opts.modifiedTime || opts.publishedTime,
+    ...(opts.articleSection ? { articleSection: opts.articleSection } : {}),
+    ...(typeof opts.wordCount === 'number' && opts.wordCount > 0 ? { wordCount: opts.wordCount } : {}),
+    ...(uniqueKeywords.length > 0 ? { keywords: uniqueKeywords.join(', ') } : {}),
     author: {
       '@type': 'Person',
       name: opts.authorName,

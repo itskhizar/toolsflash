@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:smtp": "node --env-file-if-exists=.env ./scripts/test-smtp.mjs",
+    "db:init": "node --env-file-if-exists=.env ./scripts/init-postgres-blog.mjs",
     "check:local": "node ./scripts/check-local.mjs",
     "lint": "eslint .",
     "format": "prettier --write ."

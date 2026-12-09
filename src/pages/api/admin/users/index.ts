@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { jsonResponse, requireSession, type UserRole } from '@/lib/server/auth';
+import { jsonResponse, normalizeUserRole, requireSession, type UserRole } from '@/lib/server/auth';
 import { cmsDb } from '@/lib/server/cms-db';
 
 export const prerender = false;
@@ -26,11 +26,11 @@ export const POST: APIRoute = async ({ request }) => {
     const email = (body.email || '').trim().toLowerCase();
     const name = (body.name || '').trim();
     const password = body.password || '';
-    const role: UserRole = body.role === 'admin' ? 'admin' : 'editor';
+    const role: UserRole = normalizeUserRole(body.role);
 
-    if (!email || !name || password.length < 8) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name || password.length < 8) {
       return jsonResponse(
-        { error: 'Valid email, name, and password (min 8 chars) are required.' },
+        { error: 'Valid email, full name, and password (min 8 chars) are required.' },
         400
       );
     }

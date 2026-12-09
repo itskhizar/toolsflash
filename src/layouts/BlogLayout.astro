@@ -50,16 +50,25 @@ const faqItems = (post.faqs || [])
   .filter((f) => f && f.question && f.answer)
   .map((f) => ({ q: f.question, a: f.answer }));
 
+const articleKeywords = [
+  ...(post.primary_keyword ? [post.primary_keyword] : []),
+  ...(post.secondary_keywords || []),
+  ...(post.tags || []),
+];
+
 const schemas = [
   buildArticleSchema({
     title: post.seo_title || post.title,
     description: post.seo_description || post.excerpt,
     url: pageUrl,
-    image: post.cover_image_url,
+    image: post.og_image || post.cover_image_url,
     publishedTime: post.publish_date || post.date_created || new Date().toISOString(),
     modifiedTime: post.updated_at || post.publish_date || new Date().toISOString(),
     authorName: post.author?.name || 'ToolsFlash Team',
     authorUrl: post.author ? `/blog/author/${post.author.slug}` : undefined,
+    keywords: articleKeywords,
+    wordCount: post.word_count,
+    articleSection: post.category?.name,
   }),
   ...(FEATURES.enableFaqSchema && faqItems.length > 0 ? [buildFaqSchema(faqItems)] : []),
   buildBreadcrumbSchema(breadcrumbs),
@@ -143,11 +152,13 @@ if (keepReadingLinks.length < 3) {
   canonicalPath={pagePath}
   canonicalUrl={post.canonical_url || undefined}
   ogType="article"
-  ogImage={post.cover_image_url}
+  ogImage={post.og_image || post.cover_image_url}
   noindex={isPreview || Boolean(post.noindex)}
   noAds={isPreview}
   publishedTime={post.publish_date}
   modifiedTime={post.updated_at || post.publish_date}
+  articleSection={post.category?.name}
+  articleTags={post.tags || []}
   schemas={schemas}
 >
   <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">

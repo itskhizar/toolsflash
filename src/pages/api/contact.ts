@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { createDirectusContactMessage } from '@/lib/directus';
 import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/seo';
 import { jsonResponse } from '@/lib/server/auth';
+import { cmsDb, isPostgresCmsConfigured } from '@/lib/server/cms-db';
 import { sendContactNotificationEmail } from '@/lib/server/mailer';
 
 export const prerender = false;
@@ -138,8 +139,8 @@ export const POST: APIRoute = async ({ request }) => {
 
     const messageWithPhone = phone ? `Phone: ${phone}\n\n${message}` : message;
 
-    // Deliver via SMTP (Nodemailer) and/or Directus CMS independently
-    const [mailResult, directusResult] = await Promise.all([
+    // Deliver via SMTP (Nodemailer), local PostgreSQL inbox, and/or Directus CMS independently
+    const [mailResult, pgResult, directusResult] = await Promise.all([
       sendContactNotificationEmail({
         name,
         email,
@@ -147,6 +148,12 @@ export const POST: APIRoute = async ({ request }) => {
         topic,
         message,
       }),
+      isPostgresCmsConfigured()
+        ? cmsDb
+            .createContactMessage({ name, email, phone, topic, message })
+            .then((saved) => ({ ok: true as const, id: saved.id }))
+            .catch(() => ({ ok: false as const }))
+        : Promise.resolve({ ok: false as const }),
       createDirectusContactMessage({
         name,
         email,
@@ -159,7 +166,7 @@ export const POST: APIRoute = async ({ request }) => {
       console.error('[contact] SMTP delivery error:', mailResult.error);
     }
 
-    if (!mailResult.sent && !directusResult.ok) {
+    if (!mailResult.sent && !pgResult.ok && !directusResult.ok) {
       const reason = mailResult.configured
         ? `We could not deliver your message via email right now. Please email ${CONTACT_EMAIL} or call ${CONTACT_PHONE} directly.`
         : `Contact form email delivery is waiting for SMTP_PASS configuration on the server. Please email ${CONTACT_EMAIL} or call ${CONTACT_PHONE} directly.`;
@@ -169,8 +176,9 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonResponse(
       {
         ok: true,
-        id: 'id' in directusResult ? directusResult.id : undefined,
+        id: 'id' in pgResult ? pgResult.id : 'id' in directusResult ? directusResult.id : undefined,
         emailSent: mailResult.sent,
+        savedToDb: pgResult.ok,
         message:
           'Thank you! Your message has been sent. We typically respond within 1–2 business days.',
       },

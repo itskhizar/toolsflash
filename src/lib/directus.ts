@@ -74,7 +74,7 @@ export interface PaginatedPosts {
   pageSize: number;
   total: number;
   totalPages: number;
-  source: 'directus';
+  source: 'directus' | 'postgresql';
 }
 
 export interface DirectusConfig {
@@ -402,6 +402,32 @@ export async function getPublishedPosts(opts?: {
   const categorySlug = opts?.categorySlug;
   const authorSlug = opts?.authorSlug;
 
+  // PostgreSQL built-in CMS backend (when DATABASE_URL is configured / BLOG_SOURCE=postgres)
+  try {
+    const { cmsDb, shouldUsePostgresForBlog } = await import('./server/cms-db');
+    if (shouldUsePostgresForBlog()) {
+      const { posts, total } = await cmsDb.listPublishedPosts({
+        page,
+        pageSize,
+        categorySlug,
+        authorSlug,
+      });
+      return {
+        posts,
+        page,
+        pageSize,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / pageSize)),
+        source: 'postgresql',
+      };
+    }
+  } catch (err) {
+    console.warn(
+      '[ToolsFlash CMS] PostgreSQL blog query failed:',
+      err instanceof Error ? err.message : err
+    );
+  }
+
   const cfg = getDirectusConfig();
   if (cfg) {
     const nowIso = new Date().toISOString();
@@ -450,6 +476,15 @@ export async function getPublishedPosts(opts?: {
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
+  try {
+    const { cmsDb, shouldUsePostgresForBlog } = await import('./server/cms-db');
+    if (shouldUsePostgresForBlog()) {
+      return await cmsDb.getPublishedPostBySlug(slug);
+    }
+  } catch {
+    // Fall through gracefully
+  }
+
   const cfg = getDirectusConfig();
   if (!cfg) return null;
 
@@ -471,6 +506,15 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 }
 
 export async function getBlogCategories(): Promise<BlogCategory[]> {
+  try {
+    const { cmsDb, shouldUsePostgresForBlog } = await import('./server/cms-db');
+    if (shouldUsePostgresForBlog()) {
+      return await cmsDb.listCategories();
+    }
+  } catch {
+    // Fall through gracefully
+  }
+
   const cfg = getDirectusConfig();
   if (!cfg) return [];
 
@@ -484,6 +528,15 @@ export async function getBlogCategories(): Promise<BlogCategory[]> {
 }
 
 export async function getBlogAuthors(): Promise<BlogAuthor[]> {
+  try {
+    const { cmsDb, shouldUsePostgresForBlog } = await import('./server/cms-db');
+    if (shouldUsePostgresForBlog()) {
+      return await cmsDb.listAuthors();
+    }
+  } catch {
+    // Fall through gracefully
+  }
+
   const cfg = getDirectusConfig();
   if (!cfg) return [];
 
@@ -614,6 +667,25 @@ export interface RedirectRule {
 let cachedRedirects: { expiresAt: number; map: Map<string, RedirectRule> } | null = null;
 
 export async function getRedirectTarget(sourcePath: string): Promise<RedirectRule | null> {
+  const normalized = sourcePath.replace(/\/+$/, '').toLowerCase() || '/';
+
+  try {
+    const { cmsDb, shouldUsePostgresForBlog } = await import('./server/cms-db');
+    if (shouldUsePostgresForBlog()) {
+      const rule = await cmsDb.findRedirectByPath(normalized);
+      if (rule) {
+        return {
+          source_path: rule.source_path,
+          target: rule.target_path,
+          status_code: rule.status_code,
+        };
+      }
+      return null;
+    }
+  } catch {
+    // Never block requests if DB redirect lookup fails
+  }
+
   const cfg = getDirectusConfig();
   if (!cfg) return null;
 
@@ -638,8 +710,8 @@ export async function getRedirectTarget(sourcePath: string): Promise<RedirectRul
     cachedRedirects = { expiresAt: now + 60_000, map };
   }
 
-  const normalized = sourcePath.replace(/\/+$/, '').toLowerCase() || '/';
-  return cachedRedirects.map.get(normalized) ?? null;
+  const normalizedLookup = sourcePath.replace(/\/+$/, '').toLowerCase() || '/';
+  return cachedRedirects.map.get(normalizedLookup) ?? null;
 }
 
 export async function getPublishedPostsByTag(
@@ -677,6 +749,15 @@ export async function getPostPreviewBySlug(
   const expectedToken = readServerEnv('PREVIEW_TOKEN');
   if (!expectedToken || !providedToken || !timingSafeEquals(providedToken, expectedToken)) {
     return null;
+  }
+
+  try {
+    const { cmsDb, shouldUsePostgresForBlog } = await import('./server/cms-db');
+    if (shouldUsePostgresForBlog()) {
+      return await cmsDb.getPostBySlugAnyStatus(slug);
+    }
+  } catch {
+    // Fall through
   }
 
   const cfg = getDirectusConfig();

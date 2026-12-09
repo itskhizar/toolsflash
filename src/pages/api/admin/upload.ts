@@ -17,7 +17,7 @@ const ALLOWED_TYPES: Record<string, string> = {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  const auth = requireSession(request, ['admin', 'editor']);
+  const auth = requireSession(request, ['admin', 'publisher']);
   if ('error' in auth) return auth.error;
 
   try {
@@ -42,12 +42,40 @@ export const POST: APIRoute = async ({ request }) => {
     const uploadsDir = path.resolve(process.cwd(), 'uploads');
     fs.mkdirSync(uploadsDir, { recursive: true });
 
-    // Preserve a descriptive SEO filename slug (e.g. merge-pdf-files-step-1-a1b2c3.webp)
     const rawSlug = String(formData.get('slug') || file.name.replace(/\.[^/.]+$/, ''));
     const descriptiveBase = slugifyText(rawSlug).slice(0, 60) || 'blog-image';
-    const safeName = `${descriptiveBase}-${crypto.randomBytes(3).toString('hex')}.${ext}`;
-    const buffer = Buffer.from(await file.arrayBuffer());
-    fs.writeFileSync(path.join(uploadsDir, safeName), buffer);
+    const suffix = crypto.randomBytes(3).toString('hex');
+    const rawBuffer = Buffer.from(await file.arrayBuffer());
+
+    // Optimize JPG/PNG/WebP uploads automatically into fast WebP (<= 1200px wide) via sharp when available
+    if (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp') {
+      try {
+        const sharpMod = await import('sharp');
+        const sharp = sharpMod.default;
+        const optimized = await sharp(rawBuffer)
+          .rotate()
+          .resize({ width: 1200, withoutEnlargement: true })
+          .webp({ quality: 84 })
+          .toBuffer();
+        const webpName = `${descriptiveBase}-${suffix}.webp`;
+        fs.writeFileSync(path.join(uploadsDir, webpName), optimized);
+        return jsonResponse(
+          {
+            filename: webpName,
+            url: `/api/media/${webpName}`,
+            size: optimized.byteLength,
+            mimeType: 'image/webp',
+            optimized: true,
+          },
+          201
+        );
+      } catch {
+        // Fallback to saving original bytes cleanly if sharp is unavailable in prod runtime
+      }
+    }
+
+    const safeName = `${descriptiveBase}-${suffix}.${ext}`;
+    fs.writeFileSync(path.join(uploadsDir, safeName), rawBuffer);
 
     return jsonResponse(
       {
@@ -55,6 +83,7 @@ export const POST: APIRoute = async ({ request }) => {
         url: `/api/media/${safeName}`,
         size: file.size,
         mimeType: file.type,
+        optimized: false,
       },
       201
     );

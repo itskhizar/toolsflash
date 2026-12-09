@@ -1,9 +1,13 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { Pool } from 'pg';
-import type { BlogAuthor, BlogCategory, BlogPost, BlogPostStatus } from '@/lib/directus';
+import type {
+  BlogAuthor,
+  BlogCategory,
+  BlogFaqItem,
+  BlogPost,
+  BlogPostStatus,
+} from '@/lib/directus';
 import { estimateReadingTime, slugifyText } from '@/lib/directus';
-import { hashPassword, type UserRole } from './auth';
+import { hashPassword, normalizeUserRole, type UserRole } from './auth';
 import { INITIAL_AUTHORS, INITIAL_CATEGORIES, INITIAL_POSTS } from './seed-data';
 
 export interface CmsUser {
@@ -11,21 +15,30 @@ export interface CmsUser {
   email: string;
   name: string;
   role: UserRole;
-  tfa_enabled: boolean;
+  is_active: boolean;
+  last_login_at: string | null;
   created_at: string;
 }
 
 export interface CmsUserWithPassword extends CmsUser {
   password_hash: string;
-  tfa_secret: string;
 }
 
 export interface ContactMessage {
   id: number;
   name: string;
   email: string;
+  phone: string;
   topic: string;
   message: string;
+  created_at: string;
+}
+
+export interface CmsRedirect {
+  id: number;
+  source_path: string;
+  target_path: string;
+  status_code: number;
   created_at: string;
 }
 
@@ -37,114 +50,202 @@ export interface PostInput {
   cover_image?: string | null;
   cover_alt?: string;
   cover_caption?: string;
+  og_image?: string | null;
   category_id?: number | null;
   author_id?: number | null;
+  created_by_user_id?: number | null;
   related_tool?: string;
+  primary_keyword?: string;
+  secondary_keywords?: string[];
+  search_intent?: string;
   tags?: string[];
+  faqs?: BlogFaqItem[];
   seo_title?: string;
   seo_description?: string;
   canonical_url?: string;
   noindex?: boolean;
+  is_featured?: boolean;
   status: BlogPostStatus;
   publish_date: string;
 }
 
+export interface CmsBlogPost extends BlogPost {
+  created_by_user_id?: number | null;
+  is_featured?: boolean;
+}
+
 export interface DashboardStats {
-  driver: 'postgresql' | 'sqlite';
+  driver: 'postgresql';
+  database: string;
   totalPosts: number;
   publishedPosts: number;
   draftPosts: number;
   reviewPosts: number;
   scheduledPosts: number;
   archivedPosts: number;
+  totalWordsPublished: number;
   totalCategories: number;
   totalAuthors: number;
   totalUsers: number;
   totalContactMessages: number;
+  totalRedirects: number;
 }
 
-interface SqliteStatement {
-  all: (...params: unknown[]) => Record<string, unknown>[];
-  get: (...params: unknown[]) => Record<string, unknown> | undefined;
-  run: (...params: unknown[]) => { lastInsertRowid?: number | bigint; changes?: number };
+function readEnv(key: string): string {
+  const fromProcess = typeof process !== 'undefined' ? process.env?.[key] : undefined;
+  if (typeof fromProcess === 'string' && fromProcess.trim().length > 0) {
+    return fromProcess.trim();
+  }
+  const fromMeta =
+    typeof import.meta !== 'undefined' && import.meta.env
+      ? (import.meta.env[key] as string | undefined)
+      : undefined;
+  return typeof fromMeta === 'string' ? fromMeta.trim() : '';
 }
 
-interface SqliteDatabase {
-  exec: (sql: string) => void;
-  prepare: (sql: string) => SqliteStatement;
+export function normalizePostgresUrl(raw: string): string {
+  const match = raw.match(/^(postgres(?:ql)?:\/\/)([^/]+)(\/.*)?$/i);
+  if (!match) return raw;
+  const [, proto, authority, rest = ''] = match;
+  const lastAt = authority.lastIndexOf('@');
+  if (lastAt === -1) return raw;
+  const userInfo = authority.slice(0, lastAt);
+  const hostPort = authority.slice(lastAt + 1);
+  if (!userInfo.includes('@')) return raw;
+  const firstColon = userInfo.indexOf(':');
+  if (firstColon === -1) return raw;
+  const user = userInfo.slice(0, firstColon);
+  const pass = userInfo.slice(firstColon + 1).replace(/@/g, '%40');
+  return `${proto}${user}:${pass}@${hostPort}${rest}`;
 }
 
-export type DbDriver = 'postgresql' | 'sqlite';
+export function getDatabaseUrl(): string {
+  return normalizePostgresUrl(readEnv('DATABASE_URL'));
+}
+
+export function isPostgresCmsConfigured(): boolean {
+  const source = readEnv('BLOG_SOURCE').toLowerCase();
+  if (source === 'none' || source === 'disabled') return false;
+  return getDatabaseUrl().length > 0;
+}
+
+export function shouldUsePostgresForBlog(): boolean {
+  const source = readEnv('BLOG_SOURCE').toLowerCase();
+  if (source === 'none' || source === 'disabled') return false;
+  if (source === 'postgres' || source === 'postgresql') {
+    return getDatabaseUrl().length > 0;
+  }
+  // Auto-select PostgreSQL when DATABASE_URL is configured and Directus isn't explicitly set
+  if (getDatabaseUrl().length > 0 && !readEnv('DIRECTUS_URL')) {
+    return true;
+  }
+  return false;
+}
+
+function countWordsFromHtml(html: string): number {
+  const plain = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return plain ? plain.split(' ').length : 0;
+}
+
+function parseJsonArray<T>(raw: unknown): T[] {
+  if (Array.isArray(raw)) return raw as T[];
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as T[]) : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+function toIso(val: unknown, fallback = new Date().toISOString()): string {
+  if (val instanceof Date) return val.toISOString();
+  if (typeof val === 'string' && val.trim().length > 0) return val;
+  return fallback;
+}
 
 class CmsDatabase {
-  private driver: DbDriver = 'sqlite';
   private pgPool: Pool | null = null;
-  private sqliteDb: SqliteDatabase | null = null;
+  private activeUrl = '';
   private initialized = false;
   private initPromise: Promise<void> | null = null;
 
-  public getDriver(): DbDriver {
-    return this.driver;
+  public getDriver(): 'postgresql' {
+    return 'postgresql';
+  }
+
+  public async resetConnection(): Promise<void> {
+    if (this.pgPool) {
+      await this.pgPool.end().catch(() => {});
+      this.pgPool = null;
+    }
+    this.initialized = false;
+    this.initPromise = null;
+    this.activeUrl = '';
   }
 
   public async ensureReady(): Promise<void> {
-    if (this.initialized) return;
+    const currentUrl = getDatabaseUrl();
+    if (!currentUrl) {
+      throw new Error(
+        'PostgreSQL DATABASE_URL is not configured. Add DATABASE_URL to your .env file.'
+      );
+    }
+
+    if (this.initialized && this.activeUrl === currentUrl && this.pgPool) {
+      return;
+    }
+    if (this.activeUrl && this.activeUrl !== currentUrl) {
+      await this.resetConnection();
+    }
     if (this.initPromise) return this.initPromise;
 
-    this.initPromise = this.init().finally(() => {
+    this.initPromise = this.init(currentUrl).finally(() => {
       this.initPromise = null;
     });
     return this.initPromise;
   }
 
-  private async init(): Promise<void> {
-    const legacyEnabled =
-      String(
-        process.env.ENABLE_LEGACY_CMS_DB ||
-          (typeof import.meta !== 'undefined' && import.meta.env?.ENABLE_LEGACY_CMS_DB) ||
-          ''
-      ).toLowerCase() === 'true';
+  private async init(connectionString: string): Promise<void> {
+    this.activeUrl = connectionString;
+    this.pgPool = new Pool({
+      connectionString,
+      max: 5,
+      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 8_000,
+    });
 
-    if (!legacyEnabled) {
-      throw new Error(
-        'Legacy built-in CMS database is disabled. ToolsFlash uses Directus (via DIRECTUS_URL) as its single CMS backend.'
-      );
-    }
-
-    const pgUrl =
-      process.env.DATABASE_URL ||
-      (typeof import.meta !== 'undefined' && import.meta.env?.DATABASE_URL) ||
-      '';
-
-    if (pgUrl && typeof pgUrl === 'string' && pgUrl.trim().length > 0) {
-      this.driver = 'postgresql';
-      // Keep pool tight for low-memory 2 GB VPS deployments
-      this.pgPool = new Pool({
-        connectionString: pgUrl.trim(),
-        max: 5,
-        idleTimeoutMillis: 30_000,
-      });
-      await this.initPostgresSchema();
-    } else {
-      this.driver = 'sqlite';
-      await this.initSqliteSchema();
-    }
-
+    await this.initPostgresSchema();
     await this.seedIfEmpty();
     this.initialized = true;
   }
 
+  private getPool(): Pool {
+    if (!this.pgPool) {
+      throw new Error('PostgreSQL connection pool is not initialized.');
+    }
+    return this.pgPool;
+  }
+
   private async initPostgresSchema(): Promise<void> {
-    if (!this.pgPool) return;
-    await this.pgPool.query(`
+    const pool = this.getPool();
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
         email TEXT NOT NULL UNIQUE,
         name TEXT NOT NULL,
         password_hash TEXT NOT NULL,
-        role TEXT NOT NULL CHECK (role IN ('admin', 'editor')),
-        tfa_secret TEXT NOT NULL DEFAULT '',
-        tfa_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+        role TEXT NOT NULL DEFAULT 'publisher' CHECK (role IN ('admin', 'publisher')),
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        last_login_at TIMESTAMPTZ,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
@@ -152,15 +253,15 @@ class CmsDatabase {
         id SERIAL PRIMARY KEY,
         name TEXT NOT NULL,
         slug TEXT NOT NULL UNIQUE,
-        description TEXT DEFAULT ''
+        description TEXT NOT NULL DEFAULT ''
       );
 
       CREATE TABLE IF NOT EXISTS authors (
         id SERIAL PRIMARY KEY,
         name TEXT NOT NULL,
         slug TEXT UNIQUE,
-        bio TEXT DEFAULT '',
-        avatar TEXT DEFAULT ''
+        bio TEXT NOT NULL DEFAULT '',
+        avatar TEXT NOT NULL DEFAULT ''
       );
 
       CREATE TABLE IF NOT EXISTS posts (
@@ -169,17 +270,25 @@ class CmsDatabase {
         slug TEXT NOT NULL UNIQUE,
         excerpt TEXT NOT NULL DEFAULT '',
         content TEXT NOT NULL DEFAULT '',
-        cover_image TEXT DEFAULT '',
-        cover_alt TEXT DEFAULT '',
-        cover_caption TEXT DEFAULT '',
+        cover_image TEXT NOT NULL DEFAULT '',
+        cover_alt TEXT NOT NULL DEFAULT '',
+        cover_caption TEXT NOT NULL DEFAULT '',
+        og_image TEXT NOT NULL DEFAULT '',
         category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
         author_id INTEGER REFERENCES authors(id) ON DELETE SET NULL,
-        related_tool TEXT DEFAULT '',
+        created_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        related_tool TEXT NOT NULL DEFAULT '',
+        primary_keyword TEXT NOT NULL DEFAULT '',
+        secondary_keywords JSONB NOT NULL DEFAULT '[]'::jsonb,
+        search_intent TEXT NOT NULL DEFAULT 'informational',
         tags JSONB NOT NULL DEFAULT '[]'::jsonb,
-        seo_title TEXT DEFAULT '',
-        seo_description TEXT DEFAULT '',
-        canonical_url TEXT DEFAULT '',
+        faqs JSONB NOT NULL DEFAULT '[]'::jsonb,
+        seo_title TEXT NOT NULL DEFAULT '',
+        seo_description TEXT NOT NULL DEFAULT '',
+        canonical_url TEXT NOT NULL DEFAULT '',
         noindex BOOLEAN NOT NULL DEFAULT FALSE,
+        is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+        word_count INTEGER NOT NULL DEFAULT 0,
         reading_time INTEGER NOT NULL DEFAULT 1,
         status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'scheduled', 'published', 'archived')),
         publish_date TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -191,199 +300,140 @@ class CmsDatabase {
         id SERIAL PRIMARY KEY,
         name TEXT NOT NULL,
         email TEXT NOT NULL,
+        phone TEXT NOT NULL DEFAULT '',
         topic TEXT NOT NULL DEFAULT 'General Support',
         message TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
+      CREATE TABLE IF NOT EXISTS redirects (
+        id SERIAL PRIMARY KEY,
+        source_path TEXT NOT NULL UNIQUE,
+        target_path TEXT NOT NULL,
+        status_code INTEGER NOT NULL DEFAULT 301 CHECK (status_code IN (301, 302)),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
       CREATE INDEX IF NOT EXISTS idx_posts_status_pub ON posts (status, publish_date DESC);
       CREATE INDEX IF NOT EXISTS idx_posts_slug ON posts (slug);
+      CREATE INDEX IF NOT EXISTS idx_posts_category ON posts (category_id);
+      CREATE INDEX IF NOT EXISTS idx_posts_author ON posts (author_id);
+      CREATE INDEX IF NOT EXISTS idx_posts_created_by ON posts (created_by_user_id);
+      CREATE INDEX IF NOT EXISTS idx_redirects_source ON redirects (LOWER(source_path));
     `);
 
-    // Safe forward migrations for pre-existing PostgreSQL tables
+    // Safe forward migrations for any pre-existing PostgreSQL tables
     const migrations = [
-      `ALTER TABLE users ADD COLUMN IF NOT EXISTS tfa_secret TEXT NOT NULL DEFAULT ''`,
-      `ALTER TABLE users ADD COLUMN IF NOT EXISTS tfa_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
+      `ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE`,
+      `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ`,
+      `UPDATE users SET role = 'publisher' WHERE role = 'editor'`,
+      `ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check`,
+      `ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('admin', 'publisher'))`,
       `ALTER TABLE authors ADD COLUMN IF NOT EXISTS slug TEXT`,
-      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS cover_alt TEXT DEFAULT ''`,
-      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS cover_caption TEXT DEFAULT ''`,
-      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS related_tool TEXT DEFAULT ''`,
-      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS canonical_url TEXT DEFAULT ''`,
+      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS cover_alt TEXT NOT NULL DEFAULT ''`,
+      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS cover_caption TEXT NOT NULL DEFAULT ''`,
+      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS og_image TEXT NOT NULL DEFAULT ''`,
+      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS created_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL`,
+      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS related_tool TEXT NOT NULL DEFAULT ''`,
+      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS primary_keyword TEXT NOT NULL DEFAULT ''`,
+      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS secondary_keywords JSONB NOT NULL DEFAULT '[]'::jsonb`,
+      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS search_intent TEXT NOT NULL DEFAULT 'informational'`,
+      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS faqs JSONB NOT NULL DEFAULT '[]'::jsonb`,
+      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS canonical_url TEXT NOT NULL DEFAULT ''`,
       `ALTER TABLE posts ADD COLUMN IF NOT EXISTS noindex BOOLEAN NOT NULL DEFAULT FALSE`,
+      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS is_featured BOOLEAN NOT NULL DEFAULT FALSE`,
+      `ALTER TABLE posts ADD COLUMN IF NOT EXISTS word_count INTEGER NOT NULL DEFAULT 0`,
       `ALTER TABLE posts ADD COLUMN IF NOT EXISTS reading_time INTEGER NOT NULL DEFAULT 1`,
       `ALTER TABLE posts ADD COLUMN IF NOT EXISTS date_created TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
+      `ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT ''`,
     ];
     for (const sql of migrations) {
-      await this.pgPool.query(sql).catch(() => {});
+      await pool.query(sql).catch(() => {});
     }
-  }
-
-  private ensureSqliteColumn(table: string, column: string, definition: string): void {
-    const cols = this.sqliteDb!.prepare(`PRAGMA table_info(${table})`).all();
-    const exists = cols.some((c) => String(c.name) === column);
-    if (!exists) {
-      this.sqliteDb!.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition};`);
-    }
-  }
-
-  private async initSqliteSchema(): Promise<void> {
-    const sqliteMod = (await import('node:sqlite')) as unknown as {
-      DatabaseSync: new (filePath: string) => SqliteDatabase;
-    };
-    const dataDir = path.resolve(process.cwd(), 'data');
-    fs.mkdirSync(dataDir, { recursive: true });
-    const dbPath = path.join(dataDir, 'toolsflash.db');
-    this.sqliteDb = new sqliteMod.DatabaseSync(dbPath);
-    this.sqliteDb.exec('PRAGMA foreign_keys = ON;');
-    this.sqliteDb.exec(`
-      CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        email TEXT NOT NULL UNIQUE,
-        name TEXT NOT NULL,
-        password_hash TEXT NOT NULL,
-        role TEXT NOT NULL CHECK (role IN ('admin', 'editor')),
-        tfa_secret TEXT NOT NULL DEFAULT '',
-        tfa_enabled INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL
-      );
-
-      CREATE TABLE IF NOT EXISTS categories (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        slug TEXT NOT NULL UNIQUE,
-        description TEXT DEFAULT ''
-      );
-
-      CREATE TABLE IF NOT EXISTS authors (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        slug TEXT,
-        bio TEXT DEFAULT '',
-        avatar TEXT DEFAULT ''
-      );
-
-      CREATE TABLE IF NOT EXISTS posts (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        slug TEXT NOT NULL UNIQUE,
-        excerpt TEXT NOT NULL DEFAULT '',
-        content TEXT NOT NULL DEFAULT '',
-        cover_image TEXT DEFAULT '',
-        cover_alt TEXT DEFAULT '',
-        cover_caption TEXT DEFAULT '',
-        category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
-        author_id INTEGER REFERENCES authors(id) ON DELETE SET NULL,
-        related_tool TEXT DEFAULT '',
-        tags TEXT NOT NULL DEFAULT '[]',
-        seo_title TEXT DEFAULT '',
-        seo_description TEXT DEFAULT '',
-        canonical_url TEXT DEFAULT '',
-        noindex INTEGER NOT NULL DEFAULT 0,
-        reading_time INTEGER NOT NULL DEFAULT 1,
-        status TEXT NOT NULL DEFAULT 'draft',
-        publish_date TEXT NOT NULL,
-        date_created TEXT NOT NULL DEFAULT '',
-        updated_at TEXT NOT NULL
-      );
-
-      CREATE TABLE IF NOT EXISTS contact_messages (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        email TEXT NOT NULL,
-        topic TEXT NOT NULL DEFAULT 'General Support',
-        message TEXT NOT NULL,
-        created_at TEXT NOT NULL
-      );
-
-      CREATE INDEX IF NOT EXISTS idx_posts_status_pub ON posts (status, publish_date DESC);
-      CREATE INDEX IF NOT EXISTS idx_posts_slug ON posts (slug);
-    `);
-
-    // Safe forward migrations for pre-existing local SQLite databases
-    this.ensureSqliteColumn('users', 'tfa_secret', "TEXT NOT NULL DEFAULT ''");
-    this.ensureSqliteColumn('users', 'tfa_enabled', 'INTEGER NOT NULL DEFAULT 0');
-    this.ensureSqliteColumn('authors', 'slug', "TEXT DEFAULT ''");
-    this.ensureSqliteColumn('posts', 'cover_alt', "TEXT DEFAULT ''");
-    this.ensureSqliteColumn('posts', 'cover_caption', "TEXT DEFAULT ''");
-    this.ensureSqliteColumn('posts', 'related_tool', "TEXT DEFAULT ''");
-    this.ensureSqliteColumn('posts', 'canonical_url', "TEXT DEFAULT ''");
-    this.ensureSqliteColumn('posts', 'noindex', 'INTEGER NOT NULL DEFAULT 0');
-    this.ensureSqliteColumn('posts', 'reading_time', 'INTEGER NOT NULL DEFAULT 1');
-    this.ensureSqliteColumn('posts', 'date_created', "TEXT DEFAULT ''");
   }
 
   private async seedIfEmpty(): Promise<void> {
-    // Bootstrap Admin strictly from environment variables (never hardcode weak passwords!)
-    const users = await this.listUsers();
+    // 1. Seed Admin & Publisher users from environment variables if no users exist yet
+    const users = await this.listUsersInternal();
     if (users.length === 0) {
-      const adminEmail = (
-        process.env.ADMIN_EMAIL ||
-        (typeof import.meta !== 'undefined' && import.meta.env?.ADMIN_EMAIL) ||
-        ''
-      ).trim();
-      const adminPass = (
-        process.env.ADMIN_PASSWORD ||
-        (typeof import.meta !== 'undefined' && import.meta.env?.ADMIN_PASSWORD) ||
-        ''
-      ).trim();
+      const adminEmail = readEnv('ADMIN_EMAIL');
+      const adminPass = readEnv('ADMIN_PASSWORD');
+      const adminName = readEnv('ADMIN_NAME') || 'ToolsFlash Admin';
 
       if (adminEmail && adminPass) {
-        await this.createUser({
+        await this.createUserInternal({
           email: adminEmail,
-          name: 'ToolsFlash Admin',
+          name: adminName,
           password: adminPass,
           role: 'admin',
         });
       }
 
-      const editorEmail = (
-        process.env.EDITOR_EMAIL ||
-        (typeof import.meta !== 'undefined' && import.meta.env?.EDITOR_EMAIL) ||
-        ''
-      ).trim();
-      const editorPass = (
-        process.env.EDITOR_PASSWORD ||
-        (typeof import.meta !== 'undefined' && import.meta.env?.EDITOR_PASSWORD) ||
-        ''
-      ).trim();
+      const pubEmail = readEnv('PUBLISHER_EMAIL') || readEnv('EDITOR_EMAIL');
+      const pubPass = readEnv('PUBLISHER_PASSWORD') || readEnv('EDITOR_PASSWORD');
+      const pubName = readEnv('PUBLISHER_NAME') || 'ToolsFlash Publisher';
 
-      if (editorEmail && editorPass) {
-        await this.createUser({
-          email: editorEmail,
-          name: 'Blog Editor',
-          password: editorPass,
-          role: 'editor',
+      if (pubEmail && pubPass && pubEmail.toLowerCase() !== adminEmail.toLowerCase()) {
+        await this.createUserInternal({
+          email: pubEmail,
+          name: pubName,
+          password: pubPass,
+          role: 'publisher',
         });
       }
     }
 
-    const categories = await this.listCategories();
+    // 2. Seed initial SEO blog categories
+    const categories = await this.listCategoriesInternal();
     const catSlugToId = new Map<string, number>();
     if (categories.length === 0) {
-      for (const c of INITIAL_CATEGORIES) {
-        const created = await this.createCategory(c);
+      const seedCats = [
+        ...INITIAL_CATEGORIES,
+        {
+          name: 'Video & Audio Guides',
+          slug: 'video-tools',
+          description:
+            'Browser-based video conversion, compression, GIF creation, and audio extraction walkthroughs.',
+        },
+        {
+          name: 'File & Spreadsheet Guides',
+          slug: 'file-tools',
+          description:
+            'Practical tutorials for converting CSV and Excel workbooks and splitting large datasets safely.',
+        },
+        {
+          name: 'Developer & SEO Guides',
+          slug: 'developer-tools',
+          description:
+            'JSON, regex, Base64, hashing, QR codes, and privacy-first developer utility guides.',
+        },
+      ];
+      for (const c of seedCats) {
+        const created = await this.createCategoryInternal(c);
         catSlugToId.set(created.slug, Number(created.id));
       }
     } else {
       for (const c of categories) catSlugToId.set(c.slug, Number(c.id));
     }
 
-    const authors = await this.listAuthors();
+    // 3. Seed default author
+    const authors = await this.listAuthorsInternal();
     const authorSlugToId = new Map<string, number>();
     if (authors.length === 0) {
       for (const a of INITIAL_AUTHORS) {
-        const created = await this.createAuthor(a);
+        const created = await this.createAuthorInternal(a);
         authorSlugToId.set(created.slug, Number(created.id));
       }
     } else {
       for (const a of authors) authorSlugToId.set(a.slug, Number(a.id));
     }
 
-    const existingPosts = await this.listAllPosts();
+    // 4. Seed starter draft posts (strictly draft — never auto-published filler)
+    const existingPosts = await this.listAllPostsInternal();
     if (existingPosts.length === 0) {
       const defaultAuthorId = Array.from(authorSlugToId.values())[0] ?? null;
       for (const p of INITIAL_POSTS) {
-        await this.createPost({
+        await this.createPostInternal({
           title: p.title,
           slug: p.slug,
           excerpt: p.excerpt,
@@ -394,30 +444,45 @@ class CmsDatabase {
           category_id: catSlugToId.get(p.categorySlug) ?? null,
           author_id: authorSlugToId.get(p.authorSlug) ?? defaultAuthorId,
           related_tool: p.related_tool || '',
+          primary_keyword: p.tags[0] || '',
+          secondary_keywords: p.tags.slice(1),
+          search_intent: 'how-to',
           tags: p.tags,
+          faqs: [],
           seo_title: p.seo_title,
           seo_description: p.seo_description,
           canonical_url: p.canonical_url || '',
           noindex: Boolean(p.noindex),
-          status: p.status, // Always 'draft' for sample posts (no auto-published filler)
+          is_featured: false,
+          status: 'draft',
           publish_date: p.publish_date,
         });
       }
     }
   }
 
-  private mapPostRow(row: Record<string, unknown>): BlogPost {
-    let tags: string[] = [];
-    if (Array.isArray(row.tags)) {
-      tags = row.tags.map(String);
-    } else if (typeof row.tags === 'string') {
-      try {
-        const parsed = JSON.parse(row.tags);
-        if (Array.isArray(parsed)) tags = parsed.map(String);
-      } catch {
-        tags = [];
-      }
+  public async checkHealth(): Promise<{ configured: boolean; reachable: boolean; driver: 'postgresql' }> {
+    const configured = isPostgresCmsConfigured();
+    if (!configured) {
+      return { configured: false, reachable: false, driver: 'postgresql' };
     }
+    try {
+      await this.ensureReady();
+      await this.getPool().query('SELECT 1');
+      return { configured: true, reachable: true, driver: 'postgresql' };
+    } catch {
+      return { configured: true, reachable: false, driver: 'postgresql' };
+    }
+  }
+
+  private mapPostRow(row: Record<string, unknown>): CmsBlogPost {
+    const tags = parseJsonArray<string>(row.tags).map(String).filter(Boolean);
+    const secondaryKeywords = parseJsonArray<string>(row.secondary_keywords)
+      .map(String)
+      .filter(Boolean);
+    const faqs = parseJsonArray<BlogFaqItem>(row.faqs).filter(
+      (f) => f && typeof f.question === 'string' && typeof f.answer === 'string'
+    );
 
     const category: BlogCategory | null = row.category_id
       ? {
@@ -440,19 +505,12 @@ class CmsDatabase {
       : null;
 
     const cover = row.cover_image ? String(row.cover_image) : '';
+    const ogImg = row.og_image ? String(row.og_image) : '';
     const content = String(row.content || '');
-    const pubDate =
-      row.publish_date instanceof Date
-        ? row.publish_date.toISOString()
-        : String(row.publish_date || new Date().toISOString());
-    const updDate =
-      row.updated_at instanceof Date
-        ? row.updated_at.toISOString()
-        : String(row.updated_at || pubDate);
-    const createdDate =
-      row.date_created instanceof Date
-        ? row.date_created.toISOString()
-        : String(row.date_created || pubDate);
+    const pubDate = toIso(row.publish_date);
+    const updDate = toIso(row.updated_at, pubDate);
+    const createdDate = toIso(row.date_created, pubDate);
+    const storedWords = Number(row.word_count || 0);
     const storedReadTime = Number(row.reading_time || 0);
 
     return {
@@ -465,14 +523,25 @@ class CmsDatabase {
       cover_image_url: cover || undefined,
       cover_alt: String(row.cover_alt || ''),
       cover_caption: String(row.cover_caption || ''),
+      og_image: ogImg || null,
       category,
       author,
+      created_by_user_id:
+        row.created_by_user_id !== null && row.created_by_user_id !== undefined
+          ? Number(row.created_by_user_id)
+          : null,
       related_tool: String(row.related_tool || ''),
+      primary_keyword: String(row.primary_keyword || ''),
+      secondary_keywords: secondaryKeywords,
+      search_intent: String(row.search_intent || 'informational'),
       tags,
+      faqs,
       seo_title: String(row.seo_title || ''),
       seo_description: String(row.seo_description || ''),
       canonical_url: String(row.canonical_url || ''),
       noindex: Boolean(row.noindex),
+      is_featured: Boolean(row.is_featured),
+      word_count: storedWords > 0 ? storedWords : countWordsFromHtml(content),
       status: (row.status as BlogPostStatus) || 'draft',
       publish_date: pubDate,
       date_created: createdDate,
@@ -496,125 +565,83 @@ class CmsDatabase {
     LEFT JOIN authors a ON p.author_id = a.id
   `;
 
+  private mapUserRow(row: Record<string, unknown>): CmsUser {
+    return {
+      id: Number(row.id),
+      email: String(row.email),
+      name: String(row.name),
+      role: normalizeUserRole(row.role),
+      is_active: row.is_active === undefined ? true : Boolean(row.is_active),
+      last_login_at: row.last_login_at ? toIso(row.last_login_at) : null,
+      created_at: toIso(row.created_at),
+    };
+  }
+
   // ---- USERS ----
   public async findUserByEmail(email: string): Promise<CmsUserWithPassword | null> {
     await this.ensureReady();
     const norm = email.trim().toLowerCase();
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query('SELECT * FROM users WHERE LOWER(email) = $1 LIMIT 1', [
-        norm,
-      ]);
-      const row = res.rows[0];
-      return row
-        ? {
-            id: Number(row.id),
-            email: String(row.email),
-            name: String(row.name),
-            role: row.role as UserRole,
-            password_hash: String(row.password_hash),
-            tfa_secret: String(row.tfa_secret || ''),
-            tfa_enabled: Boolean(row.tfa_enabled),
-            created_at:
-              row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
-          }
-        : null;
-    }
-
-    const row = this.sqliteDb!.prepare('SELECT * FROM users WHERE LOWER(email) = ? LIMIT 1').get(
-      norm
+    const res = await this.getPool().query(
+      'SELECT * FROM users WHERE LOWER(email) = $1 LIMIT 1',
+      [norm]
     );
+    const row = res.rows[0];
     return row
       ? {
-          id: Number(row.id),
-          email: String(row.email),
-          name: String(row.name),
-          role: row.role as UserRole,
+          ...this.mapUserRow(row),
           password_hash: String(row.password_hash),
-          tfa_secret: String(row.tfa_secret || ''),
-          tfa_enabled: Boolean(row.tfa_enabled),
-          created_at: String(row.created_at),
         }
       : null;
   }
 
   public async findUserById(id: number): Promise<CmsUserWithPassword | null> {
     await this.ensureReady();
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query('SELECT * FROM users WHERE id = $1 LIMIT 1', [id]);
-      const row = res.rows[0];
-      return row
-        ? {
-            id: Number(row.id),
-            email: String(row.email),
-            name: String(row.name),
-            role: row.role as UserRole,
-            password_hash: String(row.password_hash),
-            tfa_secret: String(row.tfa_secret || ''),
-            tfa_enabled: Boolean(row.tfa_enabled),
-            created_at:
-              row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
-          }
-        : null;
-    }
-
-    const row = this.sqliteDb!.prepare('SELECT * FROM users WHERE id = ? LIMIT 1').get(id);
+    const res = await this.getPool().query('SELECT * FROM users WHERE id = $1 LIMIT 1', [id]);
+    const row = res.rows[0];
     return row
       ? {
-          id: Number(row.id),
-          email: String(row.email),
-          name: String(row.name),
-          role: row.role as UserRole,
+          ...this.mapUserRow(row),
           password_hash: String(row.password_hash),
-          tfa_secret: String(row.tfa_secret || ''),
-          tfa_enabled: Boolean(row.tfa_enabled),
-          created_at: String(row.created_at),
         }
       : null;
   }
 
-  public async updateUserTfa(id: number, secret: string, enabled: boolean): Promise<void> {
+  public async recordUserLogin(id: number): Promise<void> {
     await this.ensureReady();
-    if (this.driver === 'postgresql' && this.pgPool) {
-      await this.pgPool.query('UPDATE users SET tfa_secret = $1, tfa_enabled = $2 WHERE id = $3', [
-        secret,
-        enabled,
-        id,
-      ]);
-      return;
-    }
-    this.sqliteDb!.prepare('UPDATE users SET tfa_secret = ?, tfa_enabled = ? WHERE id = ?').run(
-      secret,
-      enabled ? 1 : 0,
-      id
+    await this.getPool().query('UPDATE users SET last_login_at = NOW() WHERE id = $1', [id]);
+  }
+
+  private async listUsersInternal(): Promise<CmsUser[]> {
+    const res = await this.getPool().query(
+      'SELECT id, email, name, role, is_active, last_login_at, created_at FROM users ORDER BY id ASC'
     );
+    return res.rows.map((r) => this.mapUserRow(r));
   }
 
   public async listUsers(): Promise<CmsUser[]> {
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query(
-        'SELECT id, email, name, role, tfa_enabled, created_at FROM users ORDER BY id ASC'
-      );
-      return res.rows.map((r) => ({
-        id: Number(r.id),
-        email: String(r.email),
-        name: String(r.name),
-        role: r.role as UserRole,
-        tfa_enabled: Boolean(r.tfa_enabled),
-        created_at: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
-      }));
-    }
+    await this.ensureReady();
+    return this.listUsersInternal();
+  }
 
-    const rows = this.sqliteDb!.prepare(
-      'SELECT id, email, name, role, tfa_enabled, created_at FROM users ORDER BY id ASC'
-    ).all();
-    return rows.map((r) => ({
-      id: Number(r.id),
-      email: String(r.email),
-      name: String(r.name),
-      role: r.role as UserRole,
-      tfa_enabled: Boolean(r.tfa_enabled),
-      created_at: String(r.created_at),
-    }));
+  private async createUserInternal(input: {
+    email: string;
+    name: string;
+    password: string;
+    role: UserRole;
+  }): Promise<CmsUser> {
+    const email = input.email.trim().toLowerCase();
+    const name = input.name.trim();
+    const role = normalizeUserRole(input.role);
+    const passwordHash = hashPassword(input.password);
+    const createdAt = new Date().toISOString();
+
+    const res = await this.getPool().query(
+      `INSERT INTO users (email, name, password_hash, role, is_active, created_at)
+       VALUES ($1, $2, $3, $4, TRUE, $5)
+       RETURNING id, email, name, role, is_active, last_login_at, created_at`,
+      [email, name, passwordHash, role, createdAt]
+    );
+    return this.mapUserRow(res.rows[0]);
   }
 
   public async createUser(input: {
@@ -623,64 +650,45 @@ class CmsDatabase {
     password: string;
     role: UserRole;
   }): Promise<CmsUser> {
-    const email = input.email.trim().toLowerCase();
-    const name = input.name.trim();
-    const passwordHash = hashPassword(input.password);
-    const createdAt = new Date().toISOString();
+    await this.ensureReady();
+    return this.createUserInternal(input);
+  }
 
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query(
-        'INSERT INTO users (email, name, password_hash, role, created_at) VALUES ($1, $2, $3, $4, $5) RETURNING id, email, name, role, tfa_enabled, created_at',
-        [email, name, passwordHash, input.role, createdAt]
-      );
-      const r = res.rows[0];
-      return {
-        id: Number(r.id),
-        email: String(r.email),
-        name: String(r.name),
-        role: r.role as UserRole,
-        tfa_enabled: Boolean(r.tfa_enabled),
-        created_at: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
-      };
-    }
+  public async updateUser(
+    id: number,
+    patch: { name?: string; role?: UserRole; is_active?: boolean; password?: string }
+  ): Promise<CmsUser | null> {
+    await this.ensureReady();
+    const existing = await this.findUserById(id);
+    if (!existing) return null;
 
-    const info = this.sqliteDb!.prepare(
-      'INSERT INTO users (email, name, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)'
-    ).run(email, name, passwordHash, input.role, createdAt);
+    const nextName = (patch.name ?? existing.name).trim();
+    const nextRole = patch.role ? normalizeUserRole(patch.role) : existing.role;
+    const nextActive = patch.is_active !== undefined ? Boolean(patch.is_active) : existing.is_active;
+    const nextHash =
+      patch.password && patch.password.length >= 8
+        ? hashPassword(patch.password)
+        : existing.password_hash;
 
-    return {
-      id: Number(info.lastInsertRowid),
-      email,
-      name,
-      role: input.role,
-      tfa_enabled: false,
-      created_at: createdAt,
-    };
+    const res = await this.getPool().query(
+      `UPDATE users SET name = $1, role = $2, is_active = $3, password_hash = $4
+       WHERE id = $5
+       RETURNING id, email, name, role, is_active, last_login_at, created_at`,
+      [nextName, nextRole, nextActive, nextHash, id]
+    );
+    return res.rows[0] ? this.mapUserRow(res.rows[0]) : null;
   }
 
   public async deleteUser(id: number): Promise<boolean> {
     await this.ensureReady();
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query('DELETE FROM users WHERE id = $1', [id]);
-      return (res.rowCount ?? 0) > 0;
-    }
-    const info = this.sqliteDb!.prepare('DELETE FROM users WHERE id = ?').run(id);
-    return (info.changes ?? 0) > 0;
+    const res = await this.getPool().query('DELETE FROM users WHERE id = $1', [id]);
+    return (res.rowCount ?? 0) > 0;
   }
 
   // ---- CATEGORIES ----
-  public async listCategories(): Promise<BlogCategory[]> {
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query('SELECT * FROM categories ORDER BY name ASC');
-      return res.rows.map((r) => ({
-        id: Number(r.id),
-        name: String(r.name),
-        slug: String(r.slug),
-        description: String(r.description || ''),
-      }));
-    }
-    const rows = this.sqliteDb!.prepare('SELECT * FROM categories ORDER BY name ASC').all();
-    return rows.map((r) => ({
+  private async listCategoriesInternal(): Promise<BlogCategory[]> {
+    const res = await this.getPool().query('SELECT * FROM categories ORDER BY name ASC');
+    return res.rows.map((r) => ({
       id: Number(r.id),
       name: String(r.name),
       slug: String(r.slug),
@@ -688,7 +696,12 @@ class CmsDatabase {
     }));
   }
 
-  public async createCategory(input: {
+  public async listCategories(): Promise<BlogCategory[]> {
+    await this.ensureReady();
+    return this.listCategoriesInternal();
+  }
+
+  private async createCategoryInternal(input: {
     name: string;
     slug: string;
     description?: string;
@@ -696,54 +709,38 @@ class CmsDatabase {
     const name = input.name.trim();
     const slug = slugifyText(input.slug || name);
     const desc = (input.description || '').trim();
+    const res = await this.getPool().query(
+      'INSERT INTO categories (name, slug, description) VALUES ($1, $2, $3) RETURNING *',
+      [name, slug, desc]
+    );
+    const r = res.rows[0];
+    return {
+      id: Number(r.id),
+      name: String(r.name),
+      slug: String(r.slug),
+      description: String(r.description || ''),
+    };
+  }
 
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query(
-        'INSERT INTO categories (name, slug, description) VALUES ($1, $2, $3) RETURNING *',
-        [name, slug, desc]
-      );
-      const r = res.rows[0];
-      return {
-        id: Number(r.id),
-        name: String(r.name),
-        slug: String(r.slug),
-        description: String(r.description || ''),
-      };
-    }
-
-    const info = this.sqliteDb!.prepare(
-      'INSERT INTO categories (name, slug, description) VALUES (?, ?, ?)'
-    ).run(name, slug, desc);
-    return { id: Number(info.lastInsertRowid), name, slug, description: desc };
+  public async createCategory(input: {
+    name: string;
+    slug: string;
+    description?: string;
+  }): Promise<BlogCategory> {
+    await this.ensureReady();
+    return this.createCategoryInternal(input);
   }
 
   public async deleteCategory(id: number): Promise<boolean> {
     await this.ensureReady();
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query('DELETE FROM categories WHERE id = $1', [id]);
-      return (res.rowCount ?? 0) > 0;
-    }
-    const info = this.sqliteDb!.prepare('DELETE FROM categories WHERE id = ?').run(id);
-    return (info.changes ?? 0) > 0;
+    const res = await this.getPool().query('DELETE FROM categories WHERE id = $1', [id]);
+    return (res.rowCount ?? 0) > 0;
   }
 
   // ---- AUTHORS ----
-  public async listAuthors(): Promise<BlogAuthor[]> {
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query('SELECT * FROM authors ORDER BY name ASC');
-      return res.rows.map((r) => {
-        const name = String(r.name);
-        return {
-          id: Number(r.id),
-          name,
-          slug: String(r.slug || '') || slugifyText(name),
-          bio: String(r.bio || ''),
-          avatar: String(r.avatar || ''),
-        };
-      });
-    }
-    const rows = this.sqliteDb!.prepare('SELECT * FROM authors ORDER BY name ASC').all();
-    return rows.map((r) => {
+  private async listAuthorsInternal(): Promise<BlogAuthor[]> {
+    const res = await this.getPool().query('SELECT * FROM authors ORDER BY name ASC');
+    return res.rows.map((r) => {
       const name = String(r.name);
       return {
         id: Number(r.id),
@@ -755,7 +752,12 @@ class CmsDatabase {
     });
   }
 
-  public async createAuthor(input: {
+  public async listAuthors(): Promise<BlogAuthor[]> {
+    await this.ensureReady();
+    return this.listAuthorsInternal();
+  }
+
+  private async createAuthorInternal(input: {
     name: string;
     slug?: string;
     bio?: string;
@@ -765,56 +767,50 @@ class CmsDatabase {
     const slug = slugifyText(input.slug || name);
     const bio = (input.bio || '').trim();
     const avatar = (input.avatar || '').trim();
+    const res = await this.getPool().query(
+      'INSERT INTO authors (name, slug, bio, avatar) VALUES ($1, $2, $3, $4) RETURNING *',
+      [name, slug, bio, avatar]
+    );
+    const r = res.rows[0];
+    return {
+      id: Number(r.id),
+      name: String(r.name),
+      slug: String(r.slug || slug),
+      bio: String(r.bio || ''),
+      avatar: String(r.avatar || ''),
+    };
+  }
 
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query(
-        'INSERT INTO authors (name, slug, bio, avatar) VALUES ($1, $2, $3, $4) RETURNING *',
-        [name, slug, bio, avatar]
-      );
-      const r = res.rows[0];
-      return {
-        id: Number(r.id),
-        name: String(r.name),
-        slug: String(r.slug || slug),
-        bio: String(r.bio || ''),
-        avatar: String(r.avatar || ''),
-      };
-    }
-
-    const info = this.sqliteDb!.prepare(
-      'INSERT INTO authors (name, slug, bio, avatar) VALUES (?, ?, ?, ?)'
-    ).run(name, slug, bio, avatar);
-    return { id: Number(info.lastInsertRowid), name, slug, bio, avatar };
+  public async createAuthor(input: {
+    name: string;
+    slug?: string;
+    bio?: string;
+    avatar?: string;
+  }): Promise<BlogAuthor> {
+    await this.ensureReady();
+    return this.createAuthorInternal(input);
   }
 
   public async deleteAuthor(id: number): Promise<boolean> {
     await this.ensureReady();
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query('DELETE FROM authors WHERE id = $1', [id]);
-      return (res.rowCount ?? 0) > 0;
-    }
-    const info = this.sqliteDb!.prepare('DELETE FROM authors WHERE id = ?').run(id);
-    return (info.changes ?? 0) > 0;
+    const res = await this.getPool().query('DELETE FROM authors WHERE id = $1', [id]);
+    return (res.rowCount ?? 0) > 0;
   }
 
   // ---- POSTS ----
-  public async listAllPosts(statusFilter?: string): Promise<BlogPost[]> {
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = statusFilter
-        ? await this.pgPool.query(
-            `${this.postSelectSql} WHERE p.status = $1 ORDER BY p.updated_at DESC`,
-            [statusFilter]
-          )
-        : await this.pgPool.query(`${this.postSelectSql} ORDER BY p.updated_at DESC`);
-      return res.rows.map((r) => this.mapPostRow(r));
-    }
+  private async listAllPostsInternal(statusFilter?: string): Promise<CmsBlogPost[]> {
+    const res = statusFilter
+      ? await this.getPool().query(
+          `${this.postSelectSql} WHERE p.status = $1 ORDER BY p.updated_at DESC`,
+          [statusFilter]
+        )
+      : await this.getPool().query(`${this.postSelectSql} ORDER BY p.updated_at DESC`);
+    return res.rows.map((r) => this.mapPostRow(r));
+  }
 
-    const rows = statusFilter
-      ? this.sqliteDb!.prepare(
-          `${this.postSelectSql} WHERE p.status = ? ORDER BY p.updated_at DESC`
-        ).all(statusFilter)
-      : this.sqliteDb!.prepare(`${this.postSelectSql} ORDER BY p.updated_at DESC`).all();
-    return rows.map((r) => this.mapPostRow(r));
+  public async listAllPosts(statusFilter?: string): Promise<CmsBlogPost[]> {
+    await this.ensureReady();
+    return this.listAllPostsInternal(statusFilter);
   }
 
   public async listPublishedPosts(opts?: {
@@ -822,161 +818,129 @@ class CmsDatabase {
     pageSize?: number;
     categorySlug?: string;
     authorSlug?: string;
-  }): Promise<{ posts: BlogPost[]; total: number }> {
+  }): Promise<{ posts: CmsBlogPost[]; total: number }> {
     await this.ensureReady();
     const page = Math.max(1, opts?.page ?? 1);
     const pageSize = Math.max(1, Math.min(100, opts?.pageSize ?? 9));
     const offset = (page - 1) * pageSize;
     const nowIso = new Date().toISOString();
 
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const conditions = [`p.status = 'published'`, `p.publish_date <= $1`];
-      const params: unknown[] = [nowIso];
-      let idx = 2;
-
-      if (opts?.categorySlug) {
-        conditions.push(`c.slug = $${idx++}`);
-        params.push(opts.categorySlug);
-      }
-      if (opts?.authorSlug) {
-        conditions.push(`a.slug = $${idx++}`);
-        params.push(opts.authorSlug);
-      }
-
-      const whereClause = `WHERE ${conditions.join(' AND ')}`;
-      const countRes = await this.pgPool.query(
-        `SELECT COUNT(*)::int AS cnt FROM posts p LEFT JOIN categories c ON p.category_id = c.id LEFT JOIN authors a ON p.author_id = a.id ${whereClause}`,
-        params
-      );
-      const rowsRes = await this.pgPool.query(
-        `${this.postSelectSql} ${whereClause} ORDER BY p.publish_date DESC, p.id DESC LIMIT $${idx++} OFFSET $${idx++}`,
-        [...params, pageSize, offset]
-      );
-      return {
-        posts: rowsRes.rows.map((r) => this.mapPostRow(r)),
-        total: Number(countRes.rows[0]?.cnt ?? 0),
-      };
-    }
-
-    const conditions = [`p.status = 'published'`, `p.publish_date <= ?`];
+    const conditions = [`p.status = 'published'`, `p.publish_date <= $1`];
     const params: unknown[] = [nowIso];
+    let idx = 2;
+
     if (opts?.categorySlug) {
-      conditions.push(`c.slug = ?`);
+      conditions.push(`c.slug = $${idx++}`);
       params.push(opts.categorySlug);
     }
     if (opts?.authorSlug) {
-      conditions.push(`a.slug = ?`);
+      conditions.push(`a.slug = $${idx++}`);
       params.push(opts.authorSlug);
     }
 
     const whereClause = `WHERE ${conditions.join(' AND ')}`;
-    const countRow = this.sqliteDb!.prepare(
-      `SELECT COUNT(*) AS cnt FROM posts p LEFT JOIN categories c ON p.category_id = c.id LEFT JOIN authors a ON p.author_id = a.id ${whereClause}`
-    ).get(...params);
-    const rows = this.sqliteDb!.prepare(
-      `${this.postSelectSql} ${whereClause} ORDER BY p.publish_date DESC, p.id DESC LIMIT ? OFFSET ?`
-    ).all(...params, pageSize, offset);
-
+    const countRes = await this.getPool().query(
+      `SELECT COUNT(*)::int AS cnt FROM posts p LEFT JOIN categories c ON p.category_id = c.id LEFT JOIN authors a ON p.author_id = a.id ${whereClause}`,
+      params
+    );
+    const rowsRes = await this.getPool().query(
+      `${this.postSelectSql} ${whereClause} ORDER BY p.is_featured DESC, p.publish_date DESC, p.id DESC LIMIT $${idx++} OFFSET $${idx++}`,
+      [...params, pageSize, offset]
+    );
     return {
-      posts: rows.map((r) => this.mapPostRow(r)),
-      total: Number(countRow?.cnt ?? 0),
+      posts: rowsRes.rows.map((r) => this.mapPostRow(r)),
+      total: Number(countRes.rows[0]?.cnt ?? 0),
     };
   }
 
-  public async getPostById(id: number): Promise<BlogPost | null> {
+  public async getPostById(id: number): Promise<CmsBlogPost | null> {
     await this.ensureReady();
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query(`${this.postSelectSql} WHERE p.id = $1 LIMIT 1`, [id]);
-      return res.rows[0] ? this.mapPostRow(res.rows[0]) : null;
-    }
-    const row = this.sqliteDb!.prepare(`${this.postSelectSql} WHERE p.id = ? LIMIT 1`).get(id);
-    return row ? this.mapPostRow(row) : null;
+    const res = await this.getPool().query(`${this.postSelectSql} WHERE p.id = $1 LIMIT 1`, [id]);
+    return res.rows[0] ? this.mapPostRow(res.rows[0]) : null;
   }
 
-  public async getPublishedPostBySlug(slug: string): Promise<BlogPost | null> {
+  public async getPostBySlugAnyStatus(slug: string): Promise<CmsBlogPost | null> {
+    await this.ensureReady();
+    const res = await this.getPool().query(`${this.postSelectSql} WHERE p.slug = $1 LIMIT 1`, [
+      slug,
+    ]);
+    return res.rows[0] ? this.mapPostRow(res.rows[0]) : null;
+  }
+
+  public async getPublishedPostBySlug(slug: string): Promise<CmsBlogPost | null> {
     await this.ensureReady();
     const nowIso = new Date().toISOString();
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query(
-        `${this.postSelectSql} WHERE p.slug = $1 AND p.status = 'published' AND p.publish_date <= $2 LIMIT 1`,
-        [slug, nowIso]
-      );
-      return res.rows[0] ? this.mapPostRow(res.rows[0]) : null;
-    }
-    const row = this.sqliteDb!.prepare(
-      `${this.postSelectSql} WHERE p.slug = ? AND p.status = 'published' AND p.publish_date <= ? LIMIT 1`
-    ).get(slug, nowIso);
-    return row ? this.mapPostRow(row) : null;
+    const res = await this.getPool().query(
+      `${this.postSelectSql} WHERE p.slug = $1 AND p.status = 'published' AND p.publish_date <= $2 LIMIT 1`,
+      [slug, nowIso]
+    );
+    return res.rows[0] ? this.mapPostRow(res.rows[0]) : null;
   }
 
-  public async createPost(input: PostInput): Promise<BlogPost> {
+  private async createPostInternal(input: PostInput): Promise<CmsBlogPost> {
     const nowIso = new Date().toISOString();
     const pubIso = input.publish_date ? new Date(input.publish_date).toISOString() : nowIso;
     const tagsJson = JSON.stringify(input.tags ?? []);
+    const secondaryKwJson = JSON.stringify(input.secondary_keywords ?? []);
+    const faqsJson = JSON.stringify(
+      (input.faqs ?? []).filter((f) => f && f.question?.trim() && f.answer?.trim())
+    );
+    const wordCount = countWordsFromHtml(input.content || '');
     const readingTime = estimateReadingTime(input.content || '');
 
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query(
-        `INSERT INTO posts
-          (title, slug, excerpt, content, cover_image, cover_alt, cover_caption, category_id, author_id, related_tool, tags, seo_title, seo_description, canonical_url, noindex, reading_time, status, publish_date, date_created, updated_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16,$17,$18,$19,$20)
-         RETURNING id`,
-        [
-          input.title.trim(),
-          slugifyText(input.slug || input.title),
-          input.excerpt.trim(),
-          input.content,
-          input.cover_image || '',
-          (input.cover_alt || '').trim(),
-          (input.cover_caption || '').trim(),
-          input.category_id ?? null,
-          input.author_id ?? null,
-          (input.related_tool || '').trim(),
-          tagsJson,
-          (input.seo_title || '').trim(),
-          (input.seo_description || '').trim(),
-          (input.canonical_url || '').trim(),
-          Boolean(input.noindex),
-          readingTime,
-          input.status,
-          pubIso,
-          nowIso,
-          nowIso,
-        ]
-      );
-      return (await this.getPostById(Number(res.rows[0].id)))!;
-    }
-
-    const info = this.sqliteDb!.prepare(
+    const res = await this.getPool().query(
       `INSERT INTO posts
-        (title, slug, excerpt, content, cover_image, cover_alt, cover_caption, category_id, author_id, related_tool, tags, seo_title, seo_description, canonical_url, noindex, reading_time, status, publish_date, date_created, updated_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
-    ).run(
-      input.title.trim(),
-      slugifyText(input.slug || input.title),
-      input.excerpt.trim(),
-      input.content,
-      input.cover_image || '',
-      (input.cover_alt || '').trim(),
-      (input.cover_caption || '').trim(),
-      input.category_id ?? null,
-      input.author_id ?? null,
-      (input.related_tool || '').trim(),
-      tagsJson,
-      (input.seo_title || '').trim(),
-      (input.seo_description || '').trim(),
-      (input.canonical_url || '').trim(),
-      input.noindex ? 1 : 0,
-      readingTime,
-      input.status,
-      pubIso,
-      nowIso,
-      nowIso
+        (title, slug, excerpt, content, cover_image, cover_alt, cover_caption, og_image,
+         category_id, author_id, created_by_user_id, related_tool, primary_keyword,
+         secondary_keywords, search_intent, tags, faqs, seo_title, seo_description,
+         canonical_url, noindex, is_featured, word_count, reading_time, status,
+         publish_date, date_created, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15,$16::jsonb,$17::jsonb,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28)
+       RETURNING id`,
+      [
+        input.title.trim(),
+        slugifyText(input.slug || input.title),
+        input.excerpt.trim(),
+        input.content,
+        (input.cover_image || '').trim(),
+        (input.cover_alt || '').trim(),
+        (input.cover_caption || '').trim(),
+        (input.og_image || '').trim(),
+        input.category_id ?? null,
+        input.author_id ?? null,
+        input.created_by_user_id ?? null,
+        (input.related_tool || '').trim(),
+        (input.primary_keyword || '').trim(),
+        secondaryKwJson,
+        (input.search_intent || 'informational').trim(),
+        tagsJson,
+        faqsJson,
+        (input.seo_title || '').trim(),
+        (input.seo_description || '').trim(),
+        (input.canonical_url || '').trim(),
+        Boolean(input.noindex),
+        Boolean(input.is_featured),
+        wordCount,
+        readingTime,
+        input.status,
+        pubIso,
+        nowIso,
+        nowIso,
+      ]
     );
-    return (await this.getPostById(Number(info.lastInsertRowid)))!;
+    const createdId = Number(res.rows[0].id);
+    const createdRow = await this.getPool().query(`${this.postSelectSql} WHERE p.id = $1 LIMIT 1`, [
+      createdId,
+    ]);
+    return this.mapPostRow(createdRow.rows[0]);
   }
 
-  public async updatePost(id: number, input: Partial<PostInput>): Promise<BlogPost | null> {
+  public async createPost(input: PostInput): Promise<CmsBlogPost> {
+    await this.ensureReady();
+    return this.createPostInternal(input);
+  }
+
+  public async updatePost(id: number, input: Partial<PostInput>): Promise<CmsBlogPost | null> {
     await this.ensureReady();
     const existing = await this.getPostById(id);
     if (!existing) return null;
@@ -987,11 +951,13 @@ class CmsDatabase {
     const nextExcerpt = (input.excerpt ?? existing.excerpt).trim();
     const nextContent = input.content ?? existing.content;
     const nextCover =
-      input.cover_image !== undefined ? input.cover_image || '' : existing.cover_image || '';
+      input.cover_image !== undefined ? (input.cover_image || '').trim() : existing.cover_image || '';
     const nextCoverAlt =
       input.cover_alt !== undefined ? input.cover_alt.trim() : existing.cover_alt || '';
     const nextCoverCaption =
       input.cover_caption !== undefined ? input.cover_caption.trim() : existing.cover_caption || '';
+    const nextOgImage =
+      input.og_image !== undefined ? (input.og_image || '').trim() : existing.og_image || '';
     const nextCatId =
       input.category_id !== undefined
         ? input.category_id
@@ -1006,182 +972,222 @@ class CmsDatabase {
           : null;
     const nextRelatedTool =
       input.related_tool !== undefined ? input.related_tool.trim() : existing.related_tool || '';
+    const nextPrimaryKw =
+      input.primary_keyword !== undefined
+        ? input.primary_keyword.trim()
+        : existing.primary_keyword || '';
+    const nextSecondaryKw = JSON.stringify(
+      input.secondary_keywords ?? existing.secondary_keywords ?? []
+    );
+    const nextSearchIntent =
+      input.search_intent !== undefined
+        ? input.search_intent.trim()
+        : existing.search_intent || 'informational';
     const nextTags = JSON.stringify(input.tags ?? existing.tags ?? []);
+    const nextFaqs = JSON.stringify(
+      (input.faqs ?? existing.faqs ?? []).filter((f) => f && f.question?.trim() && f.answer?.trim())
+    );
     const nextSeoTitle = (input.seo_title ?? existing.seo_title ?? '').trim();
     const nextSeoDesc = (input.seo_description ?? existing.seo_description ?? '').trim();
     const nextCanonical = (input.canonical_url ?? existing.canonical_url ?? '').trim();
-    const nextNoindex = input.noindex !== undefined ? Boolean(input.noindex) : Boolean(existing.noindex);
+    const nextNoindex =
+      input.noindex !== undefined ? Boolean(input.noindex) : Boolean(existing.noindex);
+    const nextFeatured =
+      input.is_featured !== undefined ? Boolean(input.is_featured) : Boolean(existing.is_featured);
+    const nextWordCount = countWordsFromHtml(nextContent);
     const nextReadingTime = estimateReadingTime(nextContent);
     const nextStatus = input.status ?? existing.status;
     const nextPubDate = input.publish_date
       ? new Date(input.publish_date).toISOString()
       : existing.publish_date;
 
-    if (this.driver === 'postgresql' && this.pgPool) {
-      await this.pgPool.query(
-        `UPDATE posts
-         SET title=$1, slug=$2, excerpt=$3, content=$4, cover_image=$5, cover_alt=$6,
-             cover_caption=$7, category_id=$8, author_id=$9, related_tool=$10, tags=$11::jsonb,
-             seo_title=$12, seo_description=$13, canonical_url=$14, noindex=$15,
-             reading_time=$16, status=$17, publish_date=$18, updated_at=$19
-         WHERE id=$20`,
-        [
-          nextTitle,
-          nextSlug,
-          nextExcerpt,
-          nextContent,
-          nextCover,
-          nextCoverAlt,
-          nextCoverCaption,
-          nextCatId,
-          nextAuthId,
-          nextRelatedTool,
-          nextTags,
-          nextSeoTitle,
-          nextSeoDesc,
-          nextCanonical,
-          nextNoindex,
-          nextReadingTime,
-          nextStatus,
-          nextPubDate,
-          nowIso,
-          id,
-        ]
-      );
-      return this.getPostById(id);
-    }
-
-    this.sqliteDb!.prepare(
+    await this.getPool().query(
       `UPDATE posts
-       SET title=?, slug=?, excerpt=?, content=?, cover_image=?, cover_alt=?,
-           cover_caption=?, category_id=?, author_id=?, related_tool=?, tags=?,
-           seo_title=?, seo_description=?, canonical_url=?, noindex=?,
-           reading_time=?, status=?, publish_date=?, updated_at=?
-       WHERE id=?`
-    ).run(
-      nextTitle,
-      nextSlug,
-      nextExcerpt,
-      nextContent,
-      nextCover,
-      nextCoverAlt,
-      nextCoverCaption,
-      nextCatId,
-      nextAuthId,
-      nextRelatedTool,
-      nextTags,
-      nextSeoTitle,
-      nextSeoDesc,
-      nextCanonical,
-      nextNoindex ? 1 : 0,
-      nextReadingTime,
-      nextStatus,
-      nextPubDate,
-      nowIso,
-      id
+       SET title=$1, slug=$2, excerpt=$3, content=$4, cover_image=$5, cover_alt=$6,
+           cover_caption=$7, og_image=$8, category_id=$9, author_id=$10, related_tool=$11,
+           primary_keyword=$12, secondary_keywords=$13::jsonb, search_intent=$14,
+           tags=$15::jsonb, faqs=$16::jsonb, seo_title=$17, seo_description=$18,
+           canonical_url=$19, noindex=$20, is_featured=$21, word_count=$22,
+           reading_time=$23, status=$24, publish_date=$25, updated_at=$26
+       WHERE id=$27`,
+      [
+        nextTitle,
+        nextSlug,
+        nextExcerpt,
+        nextContent,
+        nextCover,
+        nextCoverAlt,
+        nextCoverCaption,
+        nextOgImage,
+        nextCatId,
+        nextAuthId,
+        nextRelatedTool,
+        nextPrimaryKw,
+        nextSecondaryKw,
+        nextSearchIntent,
+        nextTags,
+        nextFaqs,
+        nextSeoTitle,
+        nextSeoDesc,
+        nextCanonical,
+        nextNoindex,
+        nextFeatured,
+        nextWordCount,
+        nextReadingTime,
+        nextStatus,
+        nextPubDate,
+        nowIso,
+        id,
+      ]
     );
     return this.getPostById(id);
   }
 
   public async deletePost(id: number): Promise<boolean> {
     await this.ensureReady();
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query('DELETE FROM posts WHERE id = $1', [id]);
-      return (res.rowCount ?? 0) > 0;
-    }
-    const info = this.sqliteDb!.prepare('DELETE FROM posts WHERE id = ?').run(id);
-    return (info.changes ?? 0) > 0;
+    const res = await this.getPool().query('DELETE FROM posts WHERE id = $1', [id]);
+    return (res.rowCount ?? 0) > 0;
   }
 
   // ---- CONTACT MESSAGES ----
   public async createContactMessage(input: {
     name: string;
     email: string;
+    phone?: string;
     topic: string;
     message: string;
   }): Promise<ContactMessage> {
     await this.ensureReady();
     const createdAt = new Date().toISOString();
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query(
-        'INSERT INTO contact_messages (name, email, topic, message, created_at) VALUES ($1,$2,$3,$4,$5) RETURNING *',
-        [input.name, input.email, input.topic, input.message, createdAt]
-      );
-      const r = res.rows[0];
-      return {
-        id: Number(r.id),
-        name: String(r.name),
-        email: String(r.email),
-        topic: String(r.topic),
-        message: String(r.message),
-        created_at: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
-      };
-    }
-
-    const info = this.sqliteDb!.prepare(
-      'INSERT INTO contact_messages (name, email, topic, message, created_at) VALUES (?,?,?,?,?)'
-    ).run(input.name, input.email, input.topic, input.message, createdAt);
-
+    const res = await this.getPool().query(
+      'INSERT INTO contact_messages (name, email, phone, topic, message, created_at) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *',
+      [input.name, input.email, input.phone || '', input.topic, input.message, createdAt]
+    );
+    const r = res.rows[0];
     return {
-      id: Number(info.lastInsertRowid),
-      name: input.name,
-      email: input.email,
-      topic: input.topic,
-      message: input.message,
-      created_at: createdAt,
+      id: Number(r.id),
+      name: String(r.name),
+      email: String(r.email),
+      phone: String(r.phone || ''),
+      topic: String(r.topic),
+      message: String(r.message),
+      created_at: toIso(r.created_at),
     };
   }
 
   public async listContactMessages(): Promise<ContactMessage[]> {
     await this.ensureReady();
-    if (this.driver === 'postgresql' && this.pgPool) {
-      const res = await this.pgPool.query(
-        'SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT 100'
-      );
-      return res.rows.map((r) => ({
-        id: Number(r.id),
-        name: String(r.name),
-        email: String(r.email),
-        topic: String(r.topic),
-        message: String(r.message),
-        created_at: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
-      }));
-    }
-    const rows = this.sqliteDb!.prepare(
-      'SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT 100'
-    ).all();
-    return rows.map((r) => ({
+    const res = await this.getPool().query(
+      'SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT 200'
+    );
+    return res.rows.map((r) => ({
       id: Number(r.id),
       name: String(r.name),
       email: String(r.email),
+      phone: String(r.phone || ''),
       topic: String(r.topic),
       message: String(r.message),
-      created_at: String(r.created_at),
+      created_at: toIso(r.created_at),
     }));
   }
 
+  public async deleteContactMessage(id: number): Promise<boolean> {
+    await this.ensureReady();
+    const res = await this.getPool().query('DELETE FROM contact_messages WHERE id = $1', [id]);
+    return (res.rowCount ?? 0) > 0;
+  }
+
+  // ---- REDIRECTS ----
+  public async listRedirects(): Promise<CmsRedirect[]> {
+    await this.ensureReady();
+    const res = await this.getPool().query('SELECT * FROM redirects ORDER BY created_at DESC');
+    return res.rows.map((r) => ({
+      id: Number(r.id),
+      source_path: String(r.source_path),
+      target_path: String(r.target_path),
+      status_code: Number(r.status_code || 301),
+      created_at: toIso(r.created_at),
+    }));
+  }
+
+  public async createRedirect(input: {
+    source_path: string;
+    target_path: string;
+    status_code?: number;
+  }): Promise<CmsRedirect> {
+    await this.ensureReady();
+    const source = `/${input.source_path.trim().replace(/^\/+|\/+$/g, '')}`.toLowerCase();
+    const target = input.target_path.trim();
+    const code = input.status_code === 302 ? 302 : 301;
+    const res = await this.getPool().query(
+      'INSERT INTO redirects (source_path, target_path, status_code) VALUES ($1, $2, $3) RETURNING *',
+      [source, target, code]
+    );
+    const r = res.rows[0];
+    return {
+      id: Number(r.id),
+      source_path: String(r.source_path),
+      target_path: String(r.target_path),
+      status_code: Number(r.status_code),
+      created_at: toIso(r.created_at),
+    };
+  }
+
+  public async deleteRedirect(id: number): Promise<boolean> {
+    await this.ensureReady();
+    const res = await this.getPool().query('DELETE FROM redirects WHERE id = $1', [id]);
+    return (res.rowCount ?? 0) > 0;
+  }
+
+  public async findRedirectByPath(normalizedLowerPath: string): Promise<CmsRedirect | null> {
+    await this.ensureReady();
+    const res = await this.getPool().query(
+      'SELECT * FROM redirects WHERE LOWER(source_path) = $1 LIMIT 1',
+      [normalizedLowerPath]
+    );
+    const r = res.rows[0];
+    return r
+      ? {
+          id: Number(r.id),
+          source_path: String(r.source_path),
+          target_path: String(r.target_path),
+          status_code: Number(r.status_code || 301),
+          created_at: toIso(r.created_at),
+        }
+      : null;
+  }
+
+  // ---- STATS ----
   public async getStats(): Promise<DashboardStats> {
     await this.ensureReady();
-    const [posts, categories, authors, users, messages] = await Promise.all([
+    const [posts, categories, authors, users, messages, redirects, dbMeta] = await Promise.all([
       this.listAllPosts(),
       this.listCategories(),
       this.listAuthors(),
       this.listUsers(),
       this.listContactMessages(),
+      this.listRedirects(),
+      this.getPool().query('SELECT current_database() AS db'),
     ]);
 
+    const published = posts.filter((p) => p.status === 'published');
+    const totalWordsPublished = published.reduce((sum, p) => sum + (p.word_count || 0), 0);
+
     return {
-      driver: this.driver,
+      driver: 'postgresql',
+      database: String(dbMeta.rows[0]?.db || 'postgresql'),
       totalPosts: posts.length,
-      publishedPosts: posts.filter((p) => p.status === 'published').length,
+      publishedPosts: published.length,
       draftPosts: posts.filter((p) => p.status === 'draft').length,
       reviewPosts: posts.filter((p) => p.status === 'review').length,
       scheduledPosts: posts.filter((p) => p.status === 'scheduled').length,
       archivedPosts: posts.filter((p) => p.status === 'archived').length,
+      totalWordsPublished,
       totalCategories: categories.length,
       totalAuthors: authors.length,
       totalUsers: users.length,
       totalContactMessages: messages.length,
+      totalRedirects: redirects.length,
     };
   }
 }

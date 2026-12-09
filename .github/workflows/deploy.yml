@@ -74,6 +74,7 @@ jobs:
           curl -fsS -o /dev/null -w "GET /video-tools/video-converter -> %{http_code}\n" http://127.0.0.1:4321/video-tools/video-converter
           curl -fsS -o /dev/null -w "GET /file-tools/csv-to-excel -> %{http_code}\n" http://127.0.0.1:4321/file-tools/csv-to-excel
           curl -fsS -o /dev/null -w "GET /blog -> %{http_code}\n" http://127.0.0.1:4321/blog
+          curl -fsS -o /dev/null -w "GET /admin -> %{http_code}\n" http://127.0.0.1:4321/admin
           curl -fsS -o /dev/null -w "GET /sitemap-index.xml -> %{http_code}\n" http://127.0.0.1:4321/sitemap-index.xml
           curl -fsS -o /dev/null -w "GET /sitemap-pages.xml -> %{http_code}\n" http://127.0.0.1:4321/sitemap-pages.xml
           curl -fsS -o /dev/null -w "GET /api/health -> %{http_code}\n" http://127.0.0.1:4321/api/health
@@ -93,15 +94,17 @@ jobs:
           include-hidden-files: true
           path: |
             dist/
+            database/blog-schema.sql
             package.json
             package-lock.json
             ecosystem.config.cjs
             scripts/test-smtp.mjs
+            scripts/init-postgres-blog.mjs
             !dist/**/.env*
           retention-days: 3
 
   deploy-vps:
-    name: Deploy Frontend to AlmaLinux VPS (/var/www/toolsflash)
+    name: Deploy Application to AlmaLinux VPS (/var/www/toolsflash)
     needs: build-and-test
     runs-on: ubuntu-latest
     if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.ENABLE_VPS_DEPLOY == 'true' }}
@@ -129,7 +132,7 @@ jobs:
         run: |
           ssh -p "${{ secrets.VPS_PORT || 22 }}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" << 'EOF'
             set -euo pipefail
-            mkdir -p /var/www/toolsflash
+            mkdir -p /var/www/toolsflash/scripts /var/www/toolsflash/database
             cd /var/www/toolsflash
             if [ -d dist ]; then
               rm -rf dist.prev
@@ -148,47 +151,73 @@ jobs:
             deploy_bundle/ecosystem.config.cjs \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/toolsflash/"
 
-          ssh -p "${{ secrets.VPS_PORT || 22 }}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "mkdir -p /var/www/toolsflash/scripts"
           scp -P "${{ secrets.VPS_PORT || 22 }}" \
             deploy_bundle/scripts/test-smtp.mjs \
+            deploy_bundle/scripts/init-postgres-blog.mjs \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/toolsflash/scripts/"
 
-      - name: Sync optional SMTP secrets into /var/www/toolsflash/.env (if configured in GitHub Secrets)
-        if: ${{ secrets.SMTP_PASS != '' }}
+          scp -P "${{ secrets.VPS_PORT || 22 }}" \
+            deploy_bundle/database/blog-schema.sql \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/toolsflash/database/"
+
+      - name: Sync configured SMTP & PostgreSQL CMS secrets into /var/www/toolsflash/.env
+        if: ${{ secrets.SMTP_PASS != '' || secrets.DATABASE_URL != '' }}
         env:
-          SMTP_HOST_VAL: ${{ secrets.SMTP_HOST || 'smtp.gmail.com' }}
-          SMTP_PORT_VAL: ${{ secrets.SMTP_PORT || '587' }}
-          SMTP_USER_VAL: ${{ secrets.SMTP_USER || 'azamwaseem44@gmail.com' }}
+          SMTP_HOST_VAL: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT_VAL: ${{ secrets.SMTP_PORT }}
+          SMTP_USER_VAL: ${{ secrets.SMTP_USER }}
           SMTP_PASS_VAL: ${{ secrets.SMTP_PASS }}
-          CONTACT_TO_VAL: ${{ secrets.CONTACT_TO_EMAIL || 'azamwaseem44@gmail.com' }}
+          CONTACT_TO_VAL: ${{ secrets.CONTACT_TO_EMAIL }}
+          DATABASE_URL_VAL: ${{ secrets.DATABASE_URL }}
+          ADMIN_SECRET_VAL: ${{ secrets.ADMIN_SECRET }}
+          ADMIN_EMAIL_VAL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD_VAL: ${{ secrets.ADMIN_PASSWORD }}
+          PUBLISHER_EMAIL_VAL: ${{ secrets.PUBLISHER_EMAIL }}
+          PUBLISHER_PASSWORD_VAL: ${{ secrets.PUBLISHER_PASSWORD }}
         run: |
           set -euo pipefail
           node -e '
-            process.stdout.write(JSON.stringify({
-              SMTP_HOST: process.env.SMTP_HOST_VAL,
-              SMTP_PORT: process.env.SMTP_PORT_VAL,
-              SMTP_USER: process.env.SMTP_USER_VAL,
-              SMTP_PASS: process.env.SMTP_PASS_VAL,
-              CONTACT_TO_EMAIL: process.env.CONTACT_TO_VAL,
-            }));
+            const out = {};
+            const add = (k, v) => { if (v && String(v).trim()) out[k] = String(v).trim(); };
+            if (process.env.SMTP_PASS_VAL) {
+              add("SMTP_HOST", process.env.SMTP_HOST_VAL || "smtp.gmail.com");
+              add("SMTP_PORT", process.env.SMTP_PORT_VAL || "587");
+              add("SMTP_USER", process.env.SMTP_USER_VAL || "azamwaseem44@gmail.com");
+              add("SMTP_PASS", process.env.SMTP_PASS_VAL);
+              add("CONTACT_TO_EMAIL", process.env.CONTACT_TO_VAL || "azamwaseem44@gmail.com");
+            }
+            if (process.env.DATABASE_URL_VAL) {
+              out["BLOG_SOURCE"] = "postgres";
+              add("DATABASE_URL", process.env.DATABASE_URL_VAL);
+            }
+            add("ADMIN_SECRET", process.env.ADMIN_SECRET_VAL);
+            add("ADMIN_EMAIL", process.env.ADMIN_EMAIL_VAL);
+            add("ADMIN_PASSWORD", process.env.ADMIN_PASSWORD_VAL);
+            add("PUBLISHER_EMAIL", process.env.PUBLISHER_EMAIL_VAL);
+            add("PUBLISHER_PASSWORD", process.env.PUBLISHER_PASSWORD_VAL);
+            process.stdout.write(JSON.stringify(out));
           ' | ssh -p "${{ secrets.VPS_PORT || 22 }}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
             'node -e "
               const fs = require(\"fs\");
               const p = \"/var/www/toolsflash/.env\";
               const incoming = JSON.parse(fs.readFileSync(0, \"utf8\"));
-              const lines = fs.existsSync(p) ? fs.readFileSync(p, \"utf8\").split(/\r?\n/) : [];
               const keys = Object.keys(incoming);
+              if (!keys.length) process.exit(0);
+              const lines = fs.existsSync(p) ? fs.readFileSync(p, \"utf8\").split(/\r?\n/) : [];
               const filtered = lines.filter((l) => l.trim() !== \"\" && !keys.some((k) => l.startsWith(k + \"=\")));
               for (const k of keys) filtered.push(k + \"=\" + incoming[k]);
               fs.writeFileSync(p, filtered.join(\"\n\") + \"\n\", { mode: 0o600 });
             "'
 
-      - name: Install production runtime deps, reload PM2 & verify (auto-rollback on failure)
+      - name: Install production runtime deps, init DB schema if configured, reload PM2 & verify (auto-rollback on failure)
         run: |
           ssh -p "${{ secrets.VPS_PORT || 22 }}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" << 'EOF'
             set -euo pipefail
             cd /var/www/toolsflash
             npm ci --omit=dev
+            if [ -f .env ] && grep -q '^DATABASE_URL=' .env; then
+              npm run db:init || echo "Warning: db:init skipped or requires local PostgreSQL setup"
+            fi
             pm2 startOrReload ecosystem.config.cjs --update-env
             sleep 2
             if ! curl -fsS http://127.0.0.1:4321/ > /dev/null || ! curl -fsS http://127.0.0.1:4321/api/health > /dev/null; then
