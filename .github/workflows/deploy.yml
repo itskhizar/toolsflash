@@ -161,7 +161,6 @@ jobs:
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/toolsflash/database/"
 
       - name: Sync configured SMTP & PostgreSQL CMS secrets into /var/www/toolsflash/.env
-        if: ${{ secrets.SMTP_PASS != '' || secrets.DATABASE_URL != '' }}
         env:
           SMTP_HOST_VAL: ${{ secrets.SMTP_HOST }}
           SMTP_PORT_VAL: ${{ secrets.SMTP_PORT }}
@@ -176,6 +175,10 @@ jobs:
           PUBLISHER_PASSWORD_VAL: ${{ secrets.PUBLISHER_PASSWORD }}
         run: |
           set -euo pipefail
+          if [ -z "${SMTP_PASS_VAL:-}" ] && [ -z "${DATABASE_URL_VAL:-}" ]; then
+            echo "No optional SMTP or PostgreSQL GitHub Secrets set — keeping existing VPS /var/www/toolsflash/.env"
+            exit 0
+          fi
           node -e '
             const out = {};
             const add = (k, v) => { if (v && String(v).trim()) out[k] = String(v).trim(); };
