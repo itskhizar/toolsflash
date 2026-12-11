@@ -19,6 +19,7 @@ import { jpgToPdfConfig } from '@/tools/jpg-to-pdf/config';
 import { wordToPdfConfig } from '@/tools/word-to-pdf/config';
 import { invoiceGeneratorConfig } from '@/tools/invoice-generator/config';
 import { resumeBuilderConfig } from '@/tools/resume-builder/config';
+import { cvBuilderConfig } from '@/tools/cv-builder/config';
 import { rotatePdfConfig } from '@/tools/rotate-pdf/config';
 import { deletePdfPagesConfig } from '@/tools/delete-pdf-pages/config';
 import { signPdfConfig } from '@/tools/sign-pdf/config';
@@ -96,6 +97,8 @@ import { ageCalculatorConfig } from '@/tools/age-calculator/config';
 import { unitConverterConfig } from '@/tools/unit-converter/config';
 import { gpaCalculatorConfig } from '@/tools/gpa-calculator/config';
 import { dateDifferenceCalculatorConfig } from '@/tools/date-difference-calculator/config';
+import { salaryToHourlyCalculatorConfig } from '@/tools/salary-to-hourly-calculator/config';
+import { timeToDaysConverterConfig } from '@/tools/time-to-days-converter/config';
 
 // ============================================================================
 // Developer Tools (4 existing + 9 new = 13)
@@ -132,6 +135,7 @@ const DEFAULT_LIBRARIES: Record<string, string> = {
   'word-to-pdf': 'mammoth + jspdf',
   'invoice-generator': 'jspdf',
   'resume-builder': 'jspdf',
+  'cv-builder': 'jspdf + HTML5 Canvas',
   'compress-image': 'browser-image-compression',
   'image-converter': 'HTML5 Canvas',
   'resize-image': 'HTML5 Canvas',
@@ -197,6 +201,7 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
   wordToPdfConfig,
   invoiceGeneratorConfig,
   resumeBuilderConfig,
+  cvBuilderConfig,
   rearrangePdfConfig,
   cropPdfConfig,
   addPageNumbersPdfConfig,
@@ -259,6 +264,8 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
   percentageCalculatorConfig,
   gpaCalculatorConfig,
   dateDifferenceCalculatorConfig,
+  salaryToHourlyCalculatorConfig,
+  timeToDaysConverterConfig,
   bmiCalculatorConfig,
   ageCalculatorConfig,
   currencyConverterConfig,

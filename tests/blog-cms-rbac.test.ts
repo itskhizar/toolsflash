@@ -17,6 +17,11 @@ import {
   signSessionToken,
 } from '@/lib/server/auth';
 import { buildArticleSchema } from '@/lib/seo';
+import { calculateSalaryBreakdown, salaryBreakdownToCsv } from '@/tools/salary-to-hourly-calculator/logic';
+import { convertDaysToTime, convertTimeToDays } from '@/tools/time-to-days-converter/logic';
+import { analyzeResumeAts, DEFAULT_RESUME } from '@/tools/resume-builder/logic';
+import { buildCvPdfBytes, DEFAULT_CV } from '@/tools/cv-builder/logic';
+import { getPdfPageCount } from '@/tools/merge-pdf/logic';
 
 function buildRequestWithRole(role: 'admin' | 'publisher', userId = 10): Request {
   const token = signSessionToken({
@@ -216,5 +221,45 @@ describe('BlogPosting JSON-LD Schema Enrichment', () => {
     expect(schema.keywords).toBe('compress images, webp, core web vitals');
     expect(schema.wordCount).toBe(1150);
     expect(schema.articleSection).toBe('Image Optimization');
+  });
+});
+
+describe('New Browser Tools: Salary, Time/Days, ATS Resume & Multi-Page CV', () => {
+  it('converts monthly/annual salary to hourly, daily, weekly, and net take-home accurately', () => {
+    const res = calculateSalaryBreakdown({
+      amount: 5000,
+      period: 'monthly',
+      hoursPerWeek: 40,
+      daysPerWeek: 5,
+      paidWeeksPerYear: 52,
+      taxRatePercent: 20,
+    });
+    expect(res.gross.annual).toBe(60000);
+    expect(res.gross.hourly).toBeCloseTo(28.85, 2);
+    expect(res.gross.daily).toBeCloseTo(230.77, 2);
+    expect(res.net.annual).toBe(48000);
+    expect(salaryBreakdownToCsv(res, '$')).toContain('Hourly,28.85,23.08');
+  });
+
+  it('converts time to calendar/workdays and days back to hours/minutes/seconds', () => {
+    const t2d = convertTimeToDays({ hours: 100, minutes: 30, seconds: 0, workHoursPerDay: 8 });
+    expect(t2d.decimalDays).toBeCloseTo(4.1875, 4);
+    expect(t2d.workdays).toBeCloseTo(12.5625, 4);
+    expect(t2d.breakdown).toEqual({ days: 4, hours: 4, minutes: 30, seconds: 0 });
+
+    const d2t = convertDaysToTime({ days: 2.5, workHoursPerDay: 8 });
+    expect(d2t.totalHours).toBe(60);
+    expect(d2t.totalMinutes).toBe(3600);
+    expect(d2t.totalSeconds).toBe(216000);
+    expect(d2t.workHours).toBe(20);
+  });
+
+  it('scores ATS Resume readiness and generates a valid multi-page CV PDF', async () => {
+    const ats = analyzeResumeAts(DEFAULT_RESUME);
+    expect(ats.score).toBeGreaterThanOrEqual(80);
+    expect(ats.checks.length).toBe(7);
+
+    const cvBytes = await buildCvPdfBytes(DEFAULT_CV);
+    expect(await getPdfPageCount(cvBytes)).toBeGreaterThanOrEqual(1);
   });
 });

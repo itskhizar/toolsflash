@@ -12,5 +12,7 @@ Disallow: /*?sort=
 Disallow: /*?filter=
 Disallow: /*?tag=
 Disallow: /*?order=
+Disallow: /*?topic=
+Disallow: /*?ref=
 
 Sitemap: https://toolsflash.org/sitemap-index.xml

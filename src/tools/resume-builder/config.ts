@@ -34,9 +34,9 @@ export const resumeBuilderConfig: ToolConfig = {
   privacyNote:
     'Resume Builder generates your PDF locally via jsPDF and stores drafts only in your browser’s localStorage. Your personal career history is never sent to ToolsFlash servers.',
   limitations: [
-    'Uses one focused, recruiter-friendly single-column ATS layout rather than multi-column graphic design templates.',
-    'Drafts saved in localStorage stay on the current browser and device only; clearing browser site data resets saved edits.',
-    'Exports to PDF format only (not editable .docx); keep a backup copy of your text if you switch devices.',
+    'Focused on recruiter-friendly single-column ATS layouts (for 2+ page academic or international CVs with a profile photo, use our dedicated CV Builder).',
+    'Drafts saved in localStorage stay on the current browser and device only; use Save JSON to back up or transfer between devices.',
+    'Exports directly to selectable-text PDF format (not editable .docx); keep your JSON backup if you plan to edit later.',
   ],
   faq: [
     {
@@ -45,17 +45,17 @@ export const resumeBuilderConfig: ToolConfig = {
     },
     {
       q: 'Is the exported PDF friendly for Applicant Tracking Systems (ATS)?',
-      a: 'Yes. It outputs standard selectable PDF text in a clear single-column hierarchy with conventional headings (Summary, Experience, Education, Skills) that Greenhouse, Lever, and Workday parse cleanly.',
+      a: 'Yes. All four templates output selectable PDF text in a clean single-column hierarchy with conventional headings (Summary, Work Experience, Projects, Education, Skills) that Greenhouse, Lever, and Workday parse reliably.',
+    },
+    {
+      q: 'What is the difference between Resume Builder and CV Builder?',
+      a: 'A resume is a concise 1-page tailored summary for corporate hiring without a photo, while a Curriculum Vitae (CV) spans 2+ pages with optional headshot photo, publications, languages, and references.',
     },
     {
       q: 'Is my personal career data stored on a server?',
       a: 'No. Drafts are saved locally in your browser’s localStorage for convenience, and PDF rendering runs completely on your device.',
     },
-    {
-      q: 'Can I combine my exported resume with a cover letter into one PDF?',
-      a: 'Yes. After downloading your resume, open ToolsFlash Merge PDF to join your cover letter and resume into one organized packet.',
-    },
   ],
-  related: ['merge-pdf', 'word-to-pdf', 'invoice-generator', 'word-counter'],
+  related: ['cv-builder', 'merge-pdf', 'word-to-pdf', 'invoice-generator', 'word-counter'],
   keywords: ['free resume builder', 'ats resume maker', 'resume pdf generator', 'cv builder no signup'],
 };

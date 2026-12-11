@@ -16,6 +16,7 @@ import PdfToJpg from '@/tools/pdf-to-jpg/PdfToJpg';
 import JpgToPdf from '@/tools/jpg-to-pdf/JpgToPdf';
 import WordToPdf from '@/tools/word-to-pdf/WordToPdf';
 import ResumeBuilder from '@/tools/resume-builder/ResumeBuilder';
+import CvBuilder from '@/tools/cv-builder/CvBuilder';
 import InvoiceGenerator from '@/tools/invoice-generator/InvoiceGenerator';
 import RotatePdf from '@/tools/rotate-pdf/RotatePdf';
 import DeletePdfPages from '@/tools/delete-pdf-pages/DeletePdfPages';
@@ -86,6 +87,8 @@ import AgeCalculator from '@/tools/age-calculator/AgeCalculator';
 import UnitConverter from '@/tools/unit-converter/UnitConverter';
 import GpaCalculator from '@/tools/gpa-calculator/GpaCalculator';
 import DateDifferenceCalculator from '@/tools/date-difference-calculator/DateDifferenceCalculator';
+import SalaryToHourlyCalculator from '@/tools/salary-to-hourly-calculator/SalaryToHourlyCalculator';
+import TimeToDaysConverter from '@/tools/time-to-days-converter/TimeToDaysConverter';
 
 // Developer Tools
 import JsonFormatter from '@/tools/json-formatter/JsonFormatter';
@@ -175,6 +178,7 @@ const relatedTools = getRelatedTools(config.related);
   {config.slug === 'jpg-to-pdf' && <JpgToPdf client:idle />}
   {config.slug === 'word-to-pdf' && <WordToPdf client:idle />}
   {config.slug === 'resume-builder' && <ResumeBuilder client:idle />}
+  {config.slug === 'cv-builder' && <CvBuilder client:idle />}
   {config.slug === 'invoice-generator' && <InvoiceGenerator client:idle />}
   {config.slug === 'rotate-pdf' && <RotatePdf client:idle />}
   {config.slug === 'delete-pdf-pages' && <DeletePdfPages client:idle />}
@@ -245,6 +249,8 @@ const relatedTools = getRelatedTools(config.related);
   {config.slug === 'unit-converter' && <UnitConverter client:idle />}
   {config.slug === 'gpa-calculator' && <GpaCalculator client:idle />}
   {config.slug === 'date-difference-calculator' && <DateDifferenceCalculator client:idle />}
+  {config.slug === 'salary-to-hourly-calculator' && <SalaryToHourlyCalculator client:idle />}
+  {config.slug === 'time-to-days-converter' && <TimeToDaysConverter client:idle />}
 
   {/* Developer Tools */}
   {config.slug === 'json-formatter' && <JsonFormatter client:idle />}

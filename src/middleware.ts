@@ -4,8 +4,19 @@ import { getLegacyToolRedirect } from '@/lib/tools-registry';
 
 const STATIC_REDIRECTS: Record<string, string> = {
   '/privacy': '/privacy-policy',
+  '/terms-of-service': '/terms',
+  '/tos': '/terms',
+  '/cookies': '/cookie-policy',
+  '/contact-us': '/contact',
+  '/about-us': '/about',
+  '/home': '/',
+  '/index.html': '/',
   '/qr-tools': '/developer-tools',
   '/data-tools': '/file-tools',
+  '/cv-maker': '/pdf-tools/cv-builder',
+  '/resume-maker': '/pdf-tools/resume-builder',
+  '/salary-calculator': '/calculators/salary-to-hourly-calculator',
+  '/time-converter': '/calculators/time-to-days-converter',
 };
 
 /**
