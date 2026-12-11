@@ -20,6 +20,9 @@ dist/
 id_rsa*
 id_ed25519*
 
+# Local Antigravity skills/workspace customizations
+.agent/
+
 # Logs
 npm-debug.log*
 yarn-debug.log*

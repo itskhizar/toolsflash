@@ -211,7 +211,180 @@ async function main() {
       `UPDATE authors SET bio = '' WHERE slug IN ('khizar', 'toolsflash-editorial') AND bio LIKE 'Founder of ToolsFlash%'`
     );
 
-    // 5. Summary counts
+    // 5. Publish flagship SEO + GEO CV Builder guide idempotently (never overwrites manual CMS edits)
+    const cvArticleHtml = `<p><strong>Quick answer:</strong> You can create a <strong>free CV online</strong> with an optional headshot photo and automatic multi-page PDF layout using the <a href="/pdf-tools/cv-builder">ToolsFlash CV Builder</a>. Everything runs inside your browser with no account signup, no watermarks, and zero file uploads to external servers.</p>
+
+<h2>CV vs. Resume: Which Document Should You Build?</h2>
+<p>Before opening a <strong>browser-based cv maker</strong>, decide whether your target employer expects a Curriculum Vitae (CV) or a one-page resume. Mixing up <strong>curriculum vitae vs resume</strong> conventions is one of the fastest ways to look out of place on international or academic applications.</p>
+<p>A resume is a concise, single-page summary tailored to one corporate role, typically without a photograph. A CV is a comprehensive, multi-page career record covering full academic qualifications, theses, peer-reviewed publications, languages, certifications, and named references.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>Curriculum Vitae (CV)</th>
+      <th>ATS Resume</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Typical Length</strong></td>
+      <td>2 or more pages (auto-paginated)</td>
+      <td>1 page (concise highlight)</td>
+    </tr>
+    <tr>
+      <td><strong>Profile Photo</strong></td>
+      <td>Optional (common in Europe, Middle East &amp; Asia)</td>
+      <td>Omitted in US, UK &amp; Canada corporate hiring</td>
+    </tr>
+    <tr>
+      <td><strong>Core Sections</strong></td>
+      <td>Experience, Education &amp; Theses, Publications, Languages, References</td>
+      <td>Summary, Experience, Projects, Education, Skills</td>
+    </tr>
+    <tr>
+      <td><strong>Default Paper Size</strong></td>
+      <td>A4 (210 &times; 297 mm) or US Letter</td>
+      <td>US Letter (8.5 &times; 11 in) or A4</td>
+    </tr>
+    <tr>
+      <td><strong>Recommended Tool</strong></td>
+      <td><a href="/pdf-tools/cv-builder">ToolsFlash CV Builder</a></td>
+      <td><a href="/pdf-tools/resume-builder">ToolsFlash ATS Resume Builder</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>How to Create a Free CV Online in 5 Simple Steps</h2>
+<p>Most online document sites let you spend thirty minutes typing your career history and then block the download behind a surprise subscription paywall. Using a local <strong>cv builder with photo</strong> removes that friction completely.</p>
+<ol>
+  <li><strong>Open the tool and pick your layout:</strong> Visit the <a href="/pdf-tools/cv-builder">ToolsFlash CV Builder</a> and choose between <em>European Modern</em> (clean top accent bar), <em>Academic Classic</em> (timeless serif typography), or <em>Executive Two-Tone</em>.</li>
+  <li><strong>Select paper format and accent color:</strong> Choose <strong>A4</strong> for applications in the UK, Europe, the Middle East, and South Asia, or <strong>US Letter</strong> for North American universities and research labs.</li>
+  <li><strong>Add personal details and an optional headshot:</strong> Fill in your name, professional title, contact info, and optional nationality or date of birth. If your region expects a portrait, click <strong>Add Headshot Photo</strong>—the builder center-crops your JPG, PNG, or WebP image locally on HTML5 Canvas.</li>
+  <li><strong>Complete your multi-page sections:</strong> Enter your professional profile, work and research roles, degrees and thesis titles, publications or awards, technical competencies, CEFR language levels, and either named referees or &ldquo;References available upon request.&rdquo;</li>
+  <li><strong>Export your multi-page CV PDF:</strong> Verify the live preview beside the form, click <strong>Save JSON</strong> to keep a portable backup, and click <strong>Download CV PDF</strong> to save a selectable-text, watermark-free PDF with automatic &ldquo;Page 1 of N&rdquo; footers.</li>
+</ol>
+
+<h2>Essential Sections for a High-Impact Multi-Page CV PDF</h2>
+<p>Hiring committees and university admissions panels scan a <strong>multi-page cv pdf</strong> in predictable order. Structuring each section cleanly helps both human reviewers and automated applicant tracking parsers extract your credentials accurately.</p>
+
+<h3>1. Header, Contact Details, and Headshot Photo</h3>
+<p>Place your full name, current or target academic/professional title, email, phone number, city/country, and LinkedIn or ORCID profile at the top. If you include a headshot in a <strong>european cv format</strong>, choose a well-lit front-facing photo against a neutral background; avoid busy vacation crops or low-resolution selfies.</p>
+
+<h3>2. Professional and Research Experience</h3>
+<p>List roles in reverse-chronological order with organization name, city, and exact date ranges. Open each bullet with a strong action verb and include measurable results—such as team size, grant funding secured, latency reduced, or users served—rather than copying generic job descriptions.</p>
+
+<h3>3. Education, Theses, and Publications</h3>
+<p>For an <strong>academic cv template</strong>, list degrees from highest to earliest along with thesis titles, honors, or GPA. Under <strong>Publications, Research &amp; Awards</strong>, include paper titles, journal or conference venues, and publication years so committees can verify your scholarship quickly.</p>
+
+<h3>4. Languages, Certifications, and References</h3>
+<p>International employers value standardized language labels such as <strong>CEFR (B2, C1, C2)</strong> or <em>Native / Bilingual</em>. For references, either list two referees with institutional email addresses or check the <strong>Available upon request</strong> toggle to protect their privacy during early screening.</p>
+
+<h2>Formatting Best Practices: A4 vs. US Letter &amp; Portal Upload Limits</h2>
+<p>Before submitting your finished <strong>free cv online</strong>, check the receiving portal&rsquo;s file requirements. Two quick checks prevent rejected uploads and clipped margins:</p>
+<ul>
+  <li><strong>Match regional paper dimensions:</strong> Printing a US Letter CV on European A4 paper leaves uneven margins. Switching the Page Format dropdown to <strong>A4</strong> before clicking Download keeps page breaks clean on international printers.</li>
+  <li><strong>Combine supporting documents into one packet:</strong> When a scholarship or fellowship asks for your CV, cover letter, and degree transcripts as one file, join them locally using <a href="/pdf-tools/merge-pdf">ToolsFlash Merge PDF</a>.</li>
+  <li><strong>Stay under strict portal file caps:</strong> If an application portal enforces a 1 MB or 2 MB limit after attaching transcripts, shrink the combined file cleanly with <a href="/pdf-tools/compress-pdf">ToolsFlash Compress PDF</a> while keeping text razor-sharp.</li>
+  <li><strong>Tighten wording for clarity:</strong> Paste long profile summaries into <a href="/text-tools/word-counter">ToolsFlash Word Counter</a> to keep your opening profile punchy at 45 to 75 words.</li>
+</ul>
+
+<blockquote><p><strong>Recruiter Tip:</strong> Always save your CV file using a clear filename such as <code>amina-rahman-curriculum-vitae.pdf</code> rather than <code>cv-final-2.pdf</code>. ToolsFlash automatically generates a clean, URL-safe filename from your full name.</p></blockquote>
+
+<h2>Privacy &amp; Honest Browser-Side Limits</h2>
+<p>Your Curriculum Vitae contains sensitive personal information: home city, direct phone number, email address, employment timeline, referee contacts, and potentially your photograph. With a <strong>free cv online</strong> built in ToolsFlash, your photo is cropped locally via HTML5 Canvas and your PDF is compiled in browser memory via <code>jsPDF</code>—nothing is ever uploaded to our servers.</p>
+<p>There are two practical browser-only trade-offs to keep in mind. First, auto-saved drafts live in your current browser&rsquo;s <code>localStorage</code>, so click <strong>Save JSON</strong> before switching laptops or clearing browser history. Second, exports are selectable-text PDFs rather than editable <code>.docx</code> files, which preserves identical typography on every recruiter&rsquo;s screen.</p>
+
+<h2>Start Building Your Free Multi-Page CV Today</h2>
+<p>Whether you are applying for a graduate fellowship, a European engineering role, or an international leadership position, you can build a polished <strong>free cv online</strong> in minutes. Open the <a href="/pdf-tools/cv-builder">ToolsFlash CV Builder</a> now—or switch to the <a href="/pdf-tools/resume-builder">ATS Resume Builder</a> if you need a concise one-page corporate resume.</p>`;
+
+    const cvWordCount = cvArticleHtml
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .split(' ').length;
+    const cvReadTime = Math.max(1, Math.ceil(cvWordCount / 220));
+    const catRow = await pool.query(`SELECT id FROM categories WHERE slug = 'pdf-workflows' LIMIT 1`);
+    const authorRow = await pool.query(`SELECT id FROM authors WHERE slug = 'khizar' LIMIT 1`);
+    const adminRow = await pool.query(`SELECT id FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1`);
+
+    await pool.query(
+      `INSERT INTO posts (
+        title, slug, excerpt, content,
+        cover_image, cover_alt, cover_caption, og_image,
+        category_id, author_id, created_by_user_id, related_tool,
+        primary_keyword, secondary_keywords, search_intent, tags, faqs,
+        seo_title, seo_description, canonical_url, noindex, is_featured,
+        word_count, reading_time, status, publish_date
+      ) VALUES (
+        $1, $2, $3, $4,
+        $5, $6, $7, $8,
+        $9, $10, $11, $12,
+        $13, $14::jsonb, $15, $16::jsonb, $17::jsonb,
+        $18, $19, '', FALSE, TRUE,
+        $20, $21, 'published', NOW()
+      )
+      ON CONFLICT (slug) DO NOTHING`,
+      [
+        'How to Create a Free CV Online With Photo (Multi-Page PDF Guide)',
+        'how-to-create-a-free-cv-online-with-photo',
+        'Learn how to create a multi-page Curriculum Vitae with an optional photo, academic sections, and clean A4/Letter PDF export — 100% free in your browser.',
+        cvArticleHtml,
+        '/images/blog/how-to-create-a-free-cv-online-with-photo.webp',
+        'Modern laptop displaying a multi-page Curriculum Vitae layout beside a printed A4 CV on a clean bright oak desk',
+        'Design and export a clean multi-page CV PDF with optional photo directly inside your browser — zero signups or server uploads.',
+        '/images/blog/how-to-create-a-free-cv-online-with-photo.webp',
+        catRow.rows[0]?.id ?? null,
+        authorRow.rows[0]?.id ?? null,
+        adminRow.rows[0]?.id ?? null,
+        'cv-builder',
+        'free cv online',
+        JSON.stringify([
+          'cv builder with photo',
+          'curriculum vitae vs resume',
+          'multi-page cv pdf',
+          'european cv format',
+          'academic cv template',
+          'browser-based cv maker',
+        ]),
+        'how-to',
+        JSON.stringify(['cv', 'curriculum-vitae', 'pdf', 'career', 'resume', 'a4', 'privacy']),
+        JSON.stringify([
+          {
+            question: 'What is the main difference between a CV and a Resume?',
+            answer:
+              'A resume is a concise 1-page tailored summary for corporate roles (usually without a photo), while a Curriculum Vitae (CV) spans 2 or more pages and details your full academic history, theses, publications, languages, certifications, and references.',
+          },
+          {
+            question: 'Can I add a photo to my CV without uploading it to a server?',
+            answer:
+              'Yes. ToolsFlash CV Builder crops your JPG, PNG, or WebP headshot locally on HTML5 Canvas inside your browser and embeds it directly into the exported PDF with zero server uploads.',
+          },
+          {
+            question: 'Should I export my CV in A4 or US Letter format?',
+            answer:
+              'Choose A4 (210 × 297 mm) for job and university applications in the UK, Europe, the Middle East, and South Asia, and choose US Letter (8.5 × 11 inches) for North American institutions.',
+          },
+          {
+            question: 'Does the exported CV PDF include page numbers or watermarks?',
+            answer:
+              'The exported PDF never adds watermarks and is 100% free. You can toggle clean "Page 1 of N" footers on or off for multi-page CVs before downloading.',
+          },
+          {
+            question: 'How do I save my CV draft so I can edit it later on another device?',
+            answer:
+              'Your draft auto-saves in your browser localStorage, and you can click Save JSON to download a lightweight backup file and re-import it anytime using Load JSON.',
+          },
+        ]),
+        'How to Create a Free CV Online With Photo | ToolsFlash',
+        'Build a free CV online with optional headshot photo, publications, languages, and references. Export a clean multi-page A4 or Letter PDF in your browser.',
+        cvWordCount,
+        cvReadTime,
+      ]
+    );
+    console.log('[db:init] Verified flagship CV Builder SEO+GEO blog post (how-to-create-a-free-cv-online-with-photo).');
+
+    // 6. Summary counts
     const counts = await pool.query(`
       SELECT
         (SELECT COUNT(*)::int FROM users) AS users,
