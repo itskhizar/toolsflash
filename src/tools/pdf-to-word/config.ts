@@ -57,5 +57,11 @@ export const pdfToWordConfig: ToolConfig = {
     },
   ],
   related: ['word-to-pdf', 'ocr-image-to-text', 'compress-pdf'],
-  keywords: ['pdf to word', 'pdf to docx', 'convert pdf to word free', 'editable word from pdf'],
+  keywords: [
+    'pdf to word',
+    'pdf to docx converter free',
+    'convert pdf to word without uploading',
+    'editable word from pdf',
+    'pdf to word online private',
+  ],
 };

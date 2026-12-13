@@ -384,6 +384,180 @@ async function main() {
     );
     console.log('[db:init] Verified flagship CV Builder SEO+GEO blog post (how-to-create-a-free-cv-online-with-photo).');
 
+    // 5b. Publish flagship SEO + GEO + AEO Compress PDF guide idempotently (never overwrites manual CMS edits)
+    const compressPdfArticleHtml = `<p><strong>Quick answer:</strong> To <strong>compress a PDF without losing quality</strong> for free, open <a href="/pdf-tools/compress-pdf">ToolsFlash Compress PDF</a>, drop your file, and select <strong>Lossless Structure</strong> for digital text documents or <strong>Balanced (150 DPI)</strong> for scanned packets. Everything processes 100% locally inside your browser with zero server uploads, no watermarks, and no daily file limits.</p>
+
+<h2>Why Are PDF Files So Large in the First Place?</h2>
+<p>Before you <strong>reduce PDF file size</strong>, knowing what bloats a document helps you pick the compression mode that keeps text razor-sharp. Most oversized PDFs—the ones rejected by Gmail, university application portals, visa systems, or HR forms—stem from three culprits:</p>
+<ul>
+  <li><strong>Uncompressed high-resolution scans:</strong> Phone camera apps and office scanners often save pages at 300–600 DPI raw bitmaps, turning a 5-page contract into a 15–30 MB file.</li>
+  <li><strong>Embedded full font families &amp; hidden metadata:</strong> Exporting slide decks or design portfolios frequently packs entire unused font sets, thumbnail previews, and editing history into the PDF object stream.</li>
+  <li><strong>Oversized photos inside Word or Google Docs:</strong> Inserting 4K smartphone pictures directly into a report without downsampling balloons the final PDF even when the document only has a few pages.</li>
+</ul>
+
+<h2>Compression Modes Compared: Lossless vs. Balanced vs. Maximum</h2>
+<p>Choosing the wrong compression level either leaves your file too big for a portal upload or blurs fine print and signatures. Use the table below to match your document type to the right setting in <a href="/pdf-tools/compress-pdf">ToolsFlash Compress PDF</a>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Compression Mode</th>
+      <th>Target Resolution</th>
+      <th>Typical Size Reduction</th>
+      <th>Selectable Text &amp; Links</th>
+      <th>Best For</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Lossless Structure</strong></td>
+      <td>Original vector quality</td>
+      <td>10% – 35%</td>
+      <td>Fully preserved</td>
+      <td>Resumes, CVs, invoices, legal text PDFs, digital reports</td>
+    </tr>
+    <tr>
+      <td><strong>Balanced (Recommended)</strong></td>
+      <td>150 DPI optimized JPEG</td>
+      <td>45% – 75%</td>
+      <td>Rasterized pages</td>
+      <td>Scanned contracts, ID packets, slide decks, email attachments</td>
+    </tr>
+    <tr>
+      <td><strong>Maximum Compression</strong></td>
+      <td>110 DPI compact JPEG</td>
+      <td>70% – 90%</td>
+      <td>Rasterized pages</td>
+      <td>Strict 1 MB / 2 MB visa, government, or job portal limits</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>How to Compress a PDF Without Losing Quality in 5 Steps</h2>
+<p>Cloud PDF tools force you to upload confidential tax records, bank statements, or signed agreements to third-party servers and often lock repeat downloads behind paywalls. Here is how to <strong>shrink a PDF online free</strong> completely inside your own browser:</p>
+<ol>
+  <li><strong>Open the local compressor:</strong> Go to <a href="/pdf-tools/compress-pdf">ToolsFlash Compress PDF</a> on any desktop or mobile browser (Chrome, Edge, Safari, or Firefox).</li>
+  <li><strong>Select your PDF file:</strong> Drag and drop your document into the workspace or click to browse from your device—zero bytes leave your computer.</li>
+  <li><strong>Pick the right compression tier:</strong> Choose <em>Lossless Structure</em> if you need crisp selectable text and clickable hyperlinks, or <em>Balanced (150 DPI)</em> for scanned documents and photo-heavy reports.</li>
+  <li><strong>Run browser-side optimization:</strong> Click <strong>Compress PDF</strong>. ToolsFlash optimizes PDF object streams via <code>pdf-lib</code> or re-encodes heavy pages locally with <code>PDF.js</code>.</li>
+  <li><strong>Verify savings and download:</strong> Check the exact before-and-after file size and percentage saved, then click <strong>Download Compressed PDF</strong>—watermark-free and ready to submit.</li>
+</ol>
+
+<h2>Target File Size Playbook: Under 1 MB, 2 MB, 5 MB &amp; 25 MB</h2>
+<p>Most users searching how to <strong>compress PDF to 2MB</strong> or <strong>under 1MB</strong> are hitting a specific upload error. Match your portal limit with these proven workflows:</p>
+<ul>
+  <li><strong>Strict 1 MB or 2 MB government, visa &amp; job portals:</strong> Start with <em>Balanced (150 DPI)</em>; if the file is still above 2 MB, switch to <em>Maximum (110 DPI)</em> or remove unneeded cover pages first with <a href="/pdf-tools/split-pdf">ToolsFlash Split PDF</a>.</li>
+  <li><strong>5 MB – 10 MB university &amp; scholarship packets:</strong> Combine your CV, cover letter, and transcripts with <a href="/pdf-tools/merge-pdf">ToolsFlash Merge PDF</a> first, then run the single combined packet through <em>Balanced</em> mode so every page shares uniform clarity.</li>
+  <li><strong>25 MB Gmail &amp; Outlook email limits:</strong> Multi-page slide decks and brochures shrink cleanly by 50%–75% in <em>Balanced</em> mode, keeping charts legible on laptops and phones while sending instantly.</li>
+  <li><strong>Submitting a CV or Resume?</strong> Generate an already-compact, vector-sharp PDF from scratch using the <a href="/pdf-tools/cv-builder">ToolsFlash CV Builder</a> or read our <a href="/blog/how-to-create-a-free-cv-online-with-photo">free multi-page CV PDF guide</a>.</li>
+</ul>
+
+<h2>Scanned PDFs vs. Digital Text PDFs: Avoiding Common Mistakes</h2>
+<p>One of the most frequent surprises when trying to <strong>compress scanned PDF</strong> files versus digital Word exports is seeing very different reduction percentages:</p>
+
+<h3>Digital Text PDFs (Word, Google Docs, Invoices, Resumes)</h3>
+<p>Files exported directly from word processors are already compact vector documents—often 80 KB to 400 KB. Rasterizing them into JPEG images can sometimes make them <em>larger</em> and removes selectable text. Always use <strong>Lossless Structure</strong> for text-only PDFs, or edit the source file with <a href="/pdf-tools/pdf-to-word">PDF to Word</a> and compress oversized embedded images beforehand using <a href="/image-tools/compress-image">ToolsFlash Compress Image</a>.</p>
+
+<h3>Scanned &amp; Photo-Heavy PDFs (Camera Scans, Receipts, Signed Forms)</h3>
+<p>Scanned documents are essentially giant image containers wrapped inside a PDF shell. Because there is no vector text to preserve, <strong>Balanced (150 DPI)</strong> delivers dramatic 50%–80% size reductions while keeping handwriting, stamps, and fine print completely legible on screen and in print. If you are building a PDF from phone photos, convert them cleanly with <a href="/pdf-tools/jpg-to-pdf">JPG to PDF</a> before compressing.</p>
+
+<blockquote><p><strong>Pro Tip for Official Uploads:</strong> Always open your compressed PDF at 100% zoom and check signatures, ID numbers, and small table footnotes before submitting to a visa, tax, or university portal.</p></blockquote>
+
+<h2>Privacy &amp; Honest Browser-Side Limitations</h2>
+<p>When you <strong>compress a PDF without uploading</strong> it on ToolsFlash, every operation executes locally inside your browser tab using <code>pdf-lib</code> and <code>PDF.js</code>. Bank statements, medical records, NDAs, and passport scans never touch a cloud server or third-party retention queue.</p>
+<p>To set clear expectations, keep three browser-side limits in mind: (1) password-locked PDFs that require an open password must be unlocked before compression; (2) <em>Balanced</em> and <em>Maximum</em> modes rasterize pages into JPEG images, which removes clickable hyperlinks and copy-pasteable text; and (3) keeping single files under 100 MB ensures fast, crash-free memory usage on mobile devices.</p>
+
+<h2>Shrink Your PDF Privately in Seconds</h2>
+<p>Ready to <strong>compress a PDF without losing quality</strong> and beat stubborn upload limits? Open <a href="/pdf-tools/compress-pdf">ToolsFlash Compress PDF</a> now—free, instant, watermark-free, and 100% private in your browser.</p>`;
+
+    const compressPdfWordCount = compressPdfArticleHtml
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .split(' ').length;
+    const compressPdfReadTime = Math.max(1, Math.ceil(compressPdfWordCount / 220));
+
+    await pool.query(
+      `INSERT INTO posts (
+        title, slug, excerpt, content,
+        cover_image, cover_alt, cover_caption, og_image,
+        category_id, author_id, created_by_user_id, related_tool,
+        primary_keyword, secondary_keywords, search_intent, tags, faqs,
+        seo_title, seo_description, canonical_url, noindex, is_featured,
+        word_count, reading_time, status, publish_date
+      ) VALUES (
+        $1, $2, $3, $4,
+        $5, $6, $7, $8,
+        $9, $10, $11, $12,
+        $13, $14::jsonb, $15, $16::jsonb, $17::jsonb,
+        $18, $19, '', FALSE, TRUE,
+        $20, $21, 'published', NOW()
+      )
+      ON CONFLICT (slug) DO NOTHING`,
+      [
+        'How to Compress a PDF Without Losing Quality (Free Browser Guide)',
+        'how-to-compress-pdf-without-losing-quality',
+        'Learn how to compress a PDF without losing quality, shrink scanned files under 1 MB or 2 MB, and keep private documents off cloud servers—100% free in your browser.',
+        compressPdfArticleHtml,
+        '/images/blog/how-to-compress-pdf-without-losing-quality.webp',
+        'Silver laptop on a bright natural oak desk showing Annual_Report.pdf compressed from 18.4 MB to 1.6 MB with a green privacy shield beside printed reports',
+        'Reduce PDF file size by up to 90% directly in your browser—zero server uploads, no signups, and no watermarks.',
+        '/images/blog/how-to-compress-pdf-without-losing-quality.webp',
+        catRow.rows[0]?.id ?? null,
+        authorRow.rows[0]?.id ?? null,
+        adminRow.rows[0]?.id ?? null,
+        'compress-pdf',
+        'compress pdf without losing quality',
+        JSON.stringify([
+          'reduce pdf file size',
+          'compress pdf to 2mb',
+          'shrink pdf online free',
+          'compress pdf without uploading',
+          'lossless pdf compression',
+          'compress scanned pdf',
+        ]),
+        'how-to',
+        JSON.stringify(['pdf', 'compress-pdf', 'file-size', 'privacy', 'productivity', 'browser-tools']),
+        JSON.stringify([
+          {
+            question: 'How can I compress a PDF without losing text quality?',
+            answer:
+              'Use Lossless Structure mode in ToolsFlash Compress PDF. It strips unused metadata and optimizes PDF object streams while keeping vector text sharp, selectable, and searchable.',
+          },
+          {
+            question: 'What is the best DPI setting to compress a scanned PDF for email or portals?',
+            answer:
+              'Balanced mode at 150 DPI is the sweet spot for scanned contracts, forms, and slide decks—typically reducing file size by 45% to 75% while keeping fine print clearly readable.',
+          },
+          {
+            question: 'How do I compress a PDF to under 2 MB or 1 MB for a visa or job portal?',
+            answer:
+              'Start with Balanced (150 DPI) in ToolsFlash Compress PDF. If a large multi-page scan is still above 2 MB, switch to Maximum Compression (110 DPI) or remove unnecessary pages first using Split PDF.',
+          },
+          {
+            question: 'Are my confidential PDF files uploaded to a server when I compress them on ToolsFlash?',
+            answer:
+              'No. ToolsFlash compresses PDFs 100% locally inside your browser using pdf-lib and PDF.js, so contracts, tax returns, and ID scans never leave your device.',
+          },
+          {
+            question: 'Why did my small text-only PDF not shrink much in Balanced mode?',
+            answer:
+              'Text-only PDFs exported from Word or Google Docs are already compact vector files. Converting vector text into JPEG images can increase file size, so always use Lossless Structure for text-heavy PDFs.',
+          },
+          {
+            question: 'Is there a daily file limit or watermark when compressing PDFs on ToolsFlash?',
+            answer:
+              'No. ToolsFlash is completely free with no account signup, no daily usage caps, and zero watermarks added to your downloaded PDF.',
+          },
+        ]),
+        'How to Compress a PDF Without Losing Quality | ToolsFlash',
+        'Compress a PDF without losing quality for free in your browser. Shrink files under 2 MB or 1 MB with lossless or 150 DPI modes and zero server uploads.',
+        compressPdfWordCount,
+        compressPdfReadTime,
+      ]
+    );
+    console.log('[db:init] Verified flagship Compress PDF SEO+GEO+AEO blog post (how-to-compress-pdf-without-losing-quality).');
+
     // 6. Summary counts
     const counts = await pool.query(`
       SELECT

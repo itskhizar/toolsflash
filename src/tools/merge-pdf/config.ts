@@ -60,5 +60,12 @@ export const mergePdfConfig: ToolConfig = {
     },
   ],
   related: ['split-pdf', 'compress-pdf', 'jpg-to-pdf'],
-  keywords: ['merge pdf', 'combine pdf', 'join pdf files', 'pdf combiner free', 'merge pdf locally'],
+  keywords: [
+    'merge pdf',
+    'combine pdf files free',
+    'join pdf files online',
+    'pdf combiner free',
+    'merge pdf without uploading',
+    'merge pdf online no limit',
+  ],
 };

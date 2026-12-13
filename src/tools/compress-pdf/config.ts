@@ -6,9 +6,9 @@ export const compressPdfConfig: ToolConfig = {
   category: 'pdf',
   badge: 'Popular',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'Compress PDF Free Online - Reduce PDF Size | ToolsFlash',
+  seoTitle: 'Compress PDF Without Losing Quality Free | ToolsFlash',
   seoDescription:
-    'Shrink PDF file size directly in your browser without uploading private documents. Choose lossless, balanced, or maximum compression with instant download.',
+    'Compress PDF without losing quality directly in your browser. Reduce PDF file size under 2 MB or 1 MB with zero server uploads and instant download.',
   h1: 'Compress PDF Online Free',
   intro:
     'Compress PDF reduces the file size of large PDF documents for email attachments and portal uploads, right in your browser.',
@@ -57,5 +57,14 @@ export const compressPdfConfig: ToolConfig = {
     },
   ],
   related: ['merge-pdf', 'split-pdf', 'pdf-to-jpg'],
-  keywords: ['compress pdf', 'pdf compressor', 'reduce pdf file size', 'shrink pdf free'],
+  keywords: [
+    'compress pdf',
+    'compress pdf without losing quality',
+    'reduce pdf file size',
+    'compress pdf to 2mb',
+    'compress pdf under 1mb',
+    'pdf compressor online free',
+    'shrink pdf without uploading',
+    'compress scanned pdf',
+  ],
 };
