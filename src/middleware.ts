@@ -23,8 +23,6 @@ const STATIC_REDIRECTS: Record<string, string> = {
   '/image-resize': '/image-tools/resize-image',
   '/image-compressor': '/image-tools/compress-image',
   '/meme-generator': '/image-tools',
-  '/blog/meters-to-feet': '/calculators/unit-converter',
-  '/blog/cu-in-to-cu-ft': '/calculators/unit-converter',
   '/blog/salary-to-hourly-calculator': '/calculators/salary-to-hourly-calculator',
 };
 

@@ -773,6 +773,383 @@ async function main() {
     );
     console.log('[db:init] Verified flagship Image Cropper SEO+GEO+AEO blog post (best-image-cropper-tool-for-perfect-photo-editing).');
 
+    // 5d. Idempotent flagship Pawl Meaning & Definition guide (matches live Google Page 2 slug /blog/pawl)
+    const prodCatRow = await pool.query(`SELECT id FROM categories WHERE slug = 'productivity' LIMIT 1`);
+    const pawlArticleHtml = `<p><strong>Quick answer:</strong> A <strong>pawl</strong> (pronounced <em>/pɔːl/</em>, plural <strong>pawls</strong>) is a small pivoting mechanical lever, catch, or tongue that drops into the notches of a toothed ratchet wheel to allow motion in one direction while locking against backward rotation. As a verb, to <strong>pawl</strong> (past tense <strong>pawled</strong>) means to lock or stop a ratchet or winch using a pawl.</p>
+
+<h2>Pawl Meaning in English: Noun, Verb &amp; Pronunciation</h2>
+<p>Whether you encountered the word <strong>pawl</strong> in mechanical engineering, bicycle hubs, maritime winches, or a crossword puzzle, understanding both its noun and verb forms makes the definition immediately clear:</p>
+<table>
+  <thead>
+    <tr>
+      <th>Form</th>
+      <th>Pronunciation</th>
+      <th>Definition</th>
+      <th>Example Sentence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>pawl</strong> (noun)</td>
+      <td>/pɔːl/ (rhymes with <em>tall</em>)</td>
+      <td>A hinged or spring-loaded catch that engages the teeth of a ratchet wheel to prevent reverse movement.</td>
+      <td>"The bicycle freehub clicks because the spring-loaded <strong>pawl</strong> skips over the ratchet teeth when you coast."</td>
+    </tr>
+    <tr>
+      <td><strong>pawls</strong> (plural noun)</td>
+      <td>/pɔːlz/</td>
+      <td>Multiple locking catches distributed around a gear or hub to share torque load.</td>
+      <td>"High-engagement mountain bike hubs use six <strong>pawls</strong> for instant power transfer."</td>
+    </tr>
+    <tr>
+      <td><strong>pawl / pawled</strong> (verb)</td>
+      <td>/pɔːld/</td>
+      <td>To engage a pawl so a capstan, windlass, or winch cannot unwind backward.</td>
+      <td>"The deckhand <strong>pawled</strong> the anchor windlass before securing the chain."</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>How a Ratchet and Pawl Mechanism Works (Step-by-Step)</h2>
+<p>A <strong>ratchet and pawl</strong> is one of the simplest and most reliable one-way motion mechanisms in engineering:</p>
+<ol>
+  <li><strong>Asymmetric toothed wheel (ratchet):</strong> The wheel has sloped teeth on one face and steep vertical locking faces on the opposite side.</li>
+  <li><strong>Forward rotation:</strong> As the wheel turns forward, the sloped edge gently lifts the hinged <strong>pawl</strong> out of the way, producing the familiar clicking sound.</li>
+  <li><strong>Reverse lock:</strong> The moment force tries to turn the wheel backward, a spring or gravity drops the tip of the pawl straight into the vertical notch, locking the wheel solid.</li>
+  <li><strong>Controlled release:</strong> Lifting the pawl manually (or flipping a directional switch on a socket wrench) disengages the catch so the wheel can spin freely again.</li>
+</ol>
+
+<h2>Common Real-World Examples of Pawls</h2>
+<ul>
+  <li><strong>Socket wrenches &amp; hand tools:</strong> Flipping the lever reverses which side of the pawl engages, switching between tightening and loosening bolts.</li>
+  <li><strong>Bicycle freehubs:</strong> Pawls engage when you pedal forward and click freely when you stop pedaling.</li>
+  <li><strong>Automatic car transmissions (parking pawl):</strong> Shifting into "P" drops a steel parking pawl into a notched gear on the output shaft to lock the wheels.</li>
+  <li><strong>Seatbelt retractors &amp; boat winches:</strong> Inertia-driven pawls lock a seatbelt during sudden braking, and winch pawls hold heavy anchor loads safely.</li>
+  <li><strong>Mechanical watches &amp; clocks:</strong> A tiny click pawl prevents the mainspring from unwinding backward while you wind the crown.</li>
+</ul>
+
+<h2>Pawl Synonyms &amp; Related Mechanical Terms</h2>
+<p>In technical writing, a <strong>pawl</strong> is closely related to terms like <em>ratchet catch</em>, <em>detent</em>, <em>click</em> (in horology), <em>dog</em>, <em>latch</em>, and <em>stop lever</em>. Writing a technical glossary or engineering report? Count words and check readability instantly with <a href="/text-tools/word-counter">ToolsFlash Word Counter</a> or convert engineering specs with our <a href="/calculators/unit-converter">Unit Converter</a>.</p>
+
+<h2>Explore Fast Browser Tools on ToolsFlash</h2>
+<p>Need to convert measurements, clean up technical text, or export engineering PDFs without installing software? Try our <a href="/calculators/unit-converter">Unit Converter</a>, <a href="/text-tools/word-counter">Word Counter</a>, <a href="/text-tools/text-case-converter">Text Case Converter</a>, or browse all <a href="/tools">ToolsFlash Free Online Tools</a>—100% browser-based with zero signup.</p>`;
+
+    const pawlWordCount = pawlArticleHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').length;
+    const pawlReadTime = Math.max(1, Math.ceil(pawlWordCount / 220));
+
+    await pool.query(
+      `INSERT INTO posts (
+        title, slug, excerpt, content,
+        cover_image, cover_alt, cover_caption, og_image,
+        category_id, author_id, created_by_user_id, related_tool,
+        primary_keyword, secondary_keywords, search_intent, tags, faqs,
+        seo_title, seo_description, canonical_url, noindex, is_featured,
+        word_count, reading_time, status, publish_date
+      ) VALUES (
+        $1, $2, $3, $4,
+        $5, $6, $7, $8,
+        $9, $10, $11, $12,
+        $13, $14::jsonb, $15, $16::jsonb, $17::jsonb,
+        $18, $19, '', FALSE, FALSE,
+        $20, $21, 'published', NOW()
+      )
+      ON CONFLICT (slug) DO NOTHING`,
+      [
+        'Pawl: Meaning, Definition, Synonyms & How It Works',
+        'pawl',
+        'Learn the exact meaning and definition of pawl (noun and verb), pronunciation, synonyms, everyday examples, and how a ratchet and pawl mechanism works.',
+        pawlArticleHtml,
+        '/images/blog/pawl.webp',
+        'Diagram of a ratchet wheel and hinged pawl catch illustrating the mechanical meaning and definition of pawl',
+        'A pawl is a pivoting catch that engages a toothed ratchet wheel to permit one-way motion and block reverse movement.',
+        '/images/blog/pawl.webp',
+        prodCatRow.rows[0]?.id ?? catRow.rows[0]?.id ?? null,
+        authorRow.rows[0]?.id ?? null,
+        adminRow.rows[0]?.id ?? null,
+        'word-counter',
+        'pawl meaning',
+        JSON.stringify([
+          'pawl definition',
+          'what is a pawl',
+          'what does pawl mean',
+          'ratchet and pawl',
+          'pawls meaning',
+          'pawled definition',
+        ]),
+        'informational',
+        JSON.stringify(['glossary', 'definitions', 'engineering', 'mechanics', 'english']),
+        JSON.stringify([
+          {
+            question: 'What is the simple definition of a pawl?',
+            answer:
+              'A pawl is a small pivoting lever or catch that drops into the notches of a toothed ratchet wheel to allow forward rotation while blocking backward movement.',
+          },
+          {
+            question: 'How do you pronounce pawl?',
+            answer:
+              'Pawl is pronounced /pɔːl/, exactly like the name "Paul" and rhyming with "tall" and "ball".',
+          },
+          {
+            question: 'What does the verb "pawled" mean?',
+            answer:
+              'As a verb, "pawled" is the past tense of "pawl", meaning to lock or stop a ratchet, winch, or ship windlass by engaging its pawl.',
+          },
+          {
+            question: 'What is a parking pawl in a car?',
+            answer:
+              'A parking pawl is a sturdy metal pin inside an automatic transmission that engages a notched gear when you shift into Park (P), mechanically locking the drive wheels.',
+          },
+          {
+            question: 'What are common synonyms for pawl?',
+            answer:
+              'Common mechanical synonyms for pawl include ratchet catch, detent, latch, click (in watchmaking), and stop lever.',
+          },
+        ]),
+        'Pawl: Meaning, Definition, Synonyms & How It Works | ToolsFlash',
+        'What does pawl mean? Get the exact definition of pawl (noun & verb), pronunciation, synonyms, real-world examples, and how a ratchet and pawl works.',
+        pawlWordCount,
+        pawlReadTime,
+      ]
+    );
+    console.log('[db:init] Verified flagship Pawl Meaning & Definition post (/blog/pawl).');
+
+    // 5e. Idempotent flagship Meters to Feet guide (matches live GSC 183-impression / 83-query slug /blog/meters-to-feet)
+    const metersToFeetHtml = `<p><strong>Quick answer:</strong> <strong>1 meter equals exactly 3.28084 feet</strong> (or 3 feet 3.37 inches). To convert <strong>meters to feet (m to ft)</strong>, multiply the number of meters by <code>3.28084</code>—or divide meters by <code>0.3048</code>. For instant conversions across length, area, and volume, open our free <a href="/calculators/unit-converter">ToolsFlash Unit Converter</a>.</p>
+
+<h2>Meters to Feet Conversion Formula (m to ft)</h2>
+<p>By international agreement since 1959, 1 international foot is defined as exactly <code>0.3048</code> meters. That gives two exact formulas:</p>
+<ul>
+  <li><strong>Meters to feet formula:</strong> <code>feet = meters &times; 3.280839895</code> (commonly rounded to <code>meters &times; 3.28084</code>)</li>
+  <li><strong>Exact division formula:</strong> <code>feet = meters &divide; 0.3048</code></li>
+  <li><strong>Reverse (feet to meters):</strong> <code>meters = feet &times; 0.3048</code></li>
+</ul>
+
+<h2>Meters to Feet Conversion Chart (1 m to 100 m)</h2>
+<p>Use this quick reference table for common room dimensions, human heights, swimming pool lanes, and construction plans:</p>
+<table>
+  <thead>
+    <tr>
+      <th>Meters (m)</th>
+      <th>Feet (ft — decimal)</th>
+      <th>Feet &amp; Inches</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1 m</td><td>3.28 ft</td><td>3 ft 3.37 in</td></tr>
+    <tr><td>1.5 m</td><td>4.92 ft</td><td>4 ft 11.06 in</td></tr>
+    <tr><td>1.7 m</td><td>5.58 ft</td><td>5 ft 6.93 in</td></tr>
+    <tr><td>1.8 m</td><td>5.91 ft</td><td>5 ft 10.87 in</td></tr>
+    <tr><td>2 m</td><td>6.56 ft</td><td>6 ft 6.74 in</td></tr>
+    <tr><td>3 m</td><td>9.84 ft</td><td>9 ft 10.11 in</td></tr>
+    <tr><td>5 m</td><td>16.40 ft</td><td>16 ft 4.85 in</td></tr>
+    <tr><td>10 m</td><td>32.81 ft</td><td>32 ft 9.70 in</td></tr>
+    <tr><td>25 m</td><td>82.02 ft</td><td>82 ft 0.25 in</td></tr>
+    <tr><td>50 m</td><td>164.04 ft</td><td>164 ft 0.50 in</td></tr>
+    <tr><td>100 m</td><td>328.08 ft</td><td>328 ft 1.01 in</td></tr>
+  </tbody>
+</table>
+
+<h2>How to Convert Meters to Feet &amp; Inches (Step-by-Step)</h2>
+<ol>
+  <li><strong>Multiply meters by 3.28084:</strong> For example, <code>2.5 m &times; 3.28084 = 8.2021 ft</code>.</li>
+  <li><strong>Keep the whole number as feet:</strong> Here, the whole number is <code>8 feet</code>.</li>
+  <li><strong>Multiply the remaining decimal by 12 for inches:</strong> <code>0.2021 &times; 12 = 2.43 inches</code>.</li>
+  <li><strong>Combine the result:</strong> <code>2.5 meters = 8 ft 2.43 in</code>.</li>
+</ol>
+
+<h2>Convert Any Length, Area or Volume Instantly</h2>
+<p>Skip manual rounding with <a href="/calculators/unit-converter">ToolsFlash Unit Converter</a>—it runs 100% locally in your browser and displays meters, feet, inches, yards, centimeters, and kilometers simultaneously. Also check our <a href="/blog/cu-in-to-cu-ft">Cubic Inches to Cubic Feet Guide</a>, <a href="/calculators/percentage-calculator">Percentage Calculator</a>, and <a href="/calculators/bmi-calculator">BMI Calculator</a>.</p>`;
+
+    const metersWordCount = metersToFeetHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').length;
+    const metersReadTime = Math.max(1, Math.ceil(metersWordCount / 220));
+
+    await pool.query(
+      `INSERT INTO posts (
+        title, slug, excerpt, content,
+        cover_image, cover_alt, cover_caption, og_image,
+        category_id, author_id, created_by_user_id, related_tool,
+        primary_keyword, secondary_keywords, search_intent, tags, faqs,
+        seo_title, seo_description, canonical_url, noindex, is_featured,
+        word_count, reading_time, status, publish_date
+      ) VALUES (
+        $1, $2, $3, $4,
+        $5, $6, $7, $8,
+        $9, $10, $11, $12,
+        $13, $14::jsonb, $15, $16::jsonb, $17::jsonb,
+        $18, $19, '', FALSE, FALSE,
+        $20, $21, 'published', NOW()
+      )
+      ON CONFLICT (slug) DO NOTHING`,
+      [
+        'Meters to Feet Conversion (m to ft): Formula, Chart & Examples',
+        'meters-to-feet',
+        'Convert meters to feet (m to ft) accurately with the exact 3.28084 formula, step-by-step feet-and-inches examples, and a 1m to 100m conversion chart.',
+        metersToFeetHtml,
+        '/images/blog/meters-to-feet.webp',
+        'Meters to feet conversion formula showing 1 meter equals 3.28084 feet with a quick reference table',
+        '1 meter equals 3.28084 feet—use the exact formula, chart, or ToolsFlash Unit Converter for instant length conversions.',
+        '/images/blog/meters-to-feet.webp',
+        prodCatRow.rows[0]?.id ?? catRow.rows[0]?.id ?? null,
+        authorRow.rows[0]?.id ?? null,
+        adminRow.rows[0]?.id ?? null,
+        'unit-converter',
+        'meters to feet',
+        JSON.stringify([
+          'meter to feet',
+          'how many feet in a meter',
+          'meters to feet conversion',
+          'meter to feet chart',
+          'm to ft formula',
+          '1 meter is how many feet',
+        ]),
+        'informational',
+        JSON.stringify(['unit-converter', 'meters-to-feet', 'length-conversion', 'calculators']),
+        JSON.stringify([
+          {
+            question: 'How many feet are in 1 meter?',
+            answer:
+              '1 meter equals 3.28084 feet (or approximately 3 feet 3.37 inches).',
+          },
+          {
+            question: 'What is the exact formula to convert meters to feet?',
+            answer:
+              'Multiply the length in meters by 3.28084 (or divide meters by 0.3048, since 1 international foot is defined as exactly 0.3048 meters).',
+          },
+          {
+            question: 'How many feet is 2 meters?',
+            answer:
+              '2 meters equals 6.56168 feet, which is 6 feet 6.74 inches.',
+          },
+          {
+            question: 'How do you convert meters to feet and inches?',
+            answer:
+              'Multiply meters by 3.28084 to get decimal feet, keep the whole number as feet, and multiply the remaining decimal by 12 to get inches.',
+          },
+        ]),
+        'Meters to Feet (m to ft) Conversion Formula & Chart | ToolsFlash',
+        '1 meter equals 3.28084 feet. Use the exact meters to feet formula, 1m–100m conversion chart, and free browser Unit Converter with zero signup.',
+        metersWordCount,
+        metersReadTime,
+      ]
+    );
+    console.log('[db:init] Verified flagship Meters to Feet guide (/blog/meters-to-feet).');
+
+    // 5f. Idempotent flagship Cubic Inches to Cubic Feet guide (matches live GSC 137-impression / 41-query slug /blog/cu-in-to-cu-ft)
+    const cuInToCuFtHtml = `<p><strong>Quick answer:</strong> To convert <strong>cubic inches to cubic feet (cu in to cu ft / in&sup3; to ft&sup3;)</strong>, divide cubic inches by <strong>1,728</strong> (since <code>1 ft&sup3; = 12 &times; 12 &times; 12 = 1,728 in&sup3;</code>). For example, <code>1,728 cu in = 1 cu ft</code> and <code>3,456 cu in = 2 cu ft</code>. Run instant volume conversions in your browser with <a href="/calculators/unit-converter">ToolsFlash Unit Converter</a>.</p>
+
+<h2>Cubic Inches to Cubic Feet Formula</h2>
+<p>Because volume is three-dimensional (length &times; width &times; height) and 1 foot equals 12 inches, every cubic foot contains <code>12&sup3; = 1,728</code> cubic inches:</p>
+<ul>
+  <li><strong>Cubic inches to cubic feet:</strong> <code>ft&sup3; = in&sup3; &divide; 1,728</code> (or <code>in&sup3; &times; 0.000578704</code>)</li>
+  <li><strong>Cubic feet to cubic inches:</strong> <code>in&sup3; = ft&sup3; &times; 1,728</code></li>
+  <li><strong>Box dimensions shortcut:</strong> <code>ft&sup3; = (Length_in &times; Width_in &times; Height_in) &divide; 1,728</code></li>
+</ul>
+
+<h2>Cubic Inches to Cubic Feet Conversion Chart</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Cubic Inches (in&sup3; / cu in)</th>
+      <th>Cubic Feet (ft&sup3; / cu ft)</th>
+      <th>Common Reference</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>100 cu in</td><td>0.0579 cu ft</td><td>Small parcel box</td></tr>
+    <tr><td>500 cu in</td><td>0.2894 cu ft</td><td>Compact shoe box</td></tr>
+    <tr><td>1,000 cu in</td><td>0.5787 cu ft</td><td>Half a cubic foot</td></tr>
+    <tr><td>1,728 cu in</td><td><strong>1.0000 cu ft</strong></td><td>Exact 12&Prime; &times; 12&Prime; &times; 12&Prime; cube</td></tr>
+    <tr><td>3,456 cu in</td><td><strong>2.0000 cu ft</strong></td><td>Medium shipping carton</td></tr>
+    <tr><td>5,184 cu in</td><td><strong>3.0000 cu ft</strong></td><td>Large moving box</td></tr>
+    <tr><td>6,912 cu in</td><td><strong>4.0000 cu ft</strong></td><td>4 cu ft storage bin</td></tr>
+    <tr><td>8,640 cu in</td><td><strong>5.0000 cu ft</strong></td><td>5 cu ft cargo space</td></tr>
+  </tbody>
+</table>
+
+<h2>How to Calculate Cubic Feet from Box Inches (Step-by-Step)</h2>
+<ol>
+  <li><strong>Measure Length, Width, and Height in inches:</strong> For example, a shipping box measuring <code>24 in &times; 18 in &times; 12 in</code>.</li>
+  <li><strong>Multiply all three numbers to get cubic inches:</strong> <code>24 &times; 18 &times; 12 = 5,184 cu in</code>.</li>
+  <li><strong>Divide by 1,728:</strong> <code>5,184 &divide; 1,728 = 3.0 cubic feet</code>.</li>
+</ol>
+
+<h2>Use the Free Browser Unit Converter</h2>
+<p>Need fast volume, weight, or length conversions for shipping, construction, or woodworking? Open <a href="/calculators/unit-converter">ToolsFlash Unit Converter</a>, read our <a href="/blog/meters-to-feet">Meters to Feet Guide</a>, or explore all <a href="/calculators">Calculators</a>—100% free with no signup.</p>`;
+
+    const cuInWordCount = cuInToCuFtHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').length;
+    const cuInReadTime = Math.max(1, Math.ceil(cuInWordCount / 220));
+
+    await pool.query(
+      `INSERT INTO posts (
+        title, slug, excerpt, content,
+        cover_image, cover_alt, cover_caption, og_image,
+        category_id, author_id, created_by_user_id, related_tool,
+        primary_keyword, secondary_keywords, search_intent, tags, faqs,
+        seo_title, seo_description, canonical_url, noindex, is_featured,
+        word_count, reading_time, status, publish_date
+      ) VALUES (
+        $1, $2, $3, $4,
+        $5, $6, $7, $8,
+        $9, $10, $11, $12,
+        $13, $14::jsonb, $15, $16::jsonb, $17::jsonb,
+        $18, $19, '', FALSE, FALSE,
+        $20, $21, 'published', NOW()
+      )
+      ON CONFLICT (slug) DO NOTHING`,
+      [
+        'Cubic Inches to Cubic Feet (cu in to cu ft): Formula & Chart',
+        'cu-in-to-cu-ft',
+        'Convert cubic inches to cubic feet (cu in to cu ft) by dividing by 1,728. Includes exact volume formula, box dimension shortcut, and conversion table.',
+        cuInToCuFtHtml,
+        '/images/blog/cu-in-to-cu-ft.webp',
+        'Cubic inches to cubic feet volume conversion showing 1,728 cubic inches equals 1 cubic foot',
+        'Divide cubic inches by 1,728 to convert to cubic feet—use the chart or ToolsFlash Unit Converter for instant results.',
+        '/images/blog/cu-in-to-cu-ft.webp',
+        prodCatRow.rows[0]?.id ?? catRow.rows[0]?.id ?? null,
+        authorRow.rows[0]?.id ?? null,
+        adminRow.rows[0]?.id ?? null,
+        'unit-converter',
+        'cubic inches to cubic feet',
+        JSON.stringify([
+          'cu in to cu ft',
+          'convert cubic inches to cubic feet',
+          'inches to ft3',
+          '1 cu ft in inches',
+          'how to convert cubic inches to cubic feet',
+          'cubic inch to cubic foot',
+        ]),
+        'informational',
+        JSON.stringify(['unit-converter', 'volume-conversion', 'cubic-feet', 'calculators']),
+        JSON.stringify([
+          {
+            question: 'How many cubic inches are in 1 cubic foot?',
+            answer:
+              'There are exactly 1,728 cubic inches in 1 cubic foot (12 inches × 12 inches × 12 inches = 1,728 cu in).',
+          },
+          {
+            question: 'How do you convert cubic inches to cubic feet?',
+            answer:
+              'Divide the volume in cubic inches by 1,728 (or multiply by 0.000578704). For example, 3,456 cu in ÷ 1,728 = 2 cubic feet.',
+          },
+          {
+            question: 'How do I calculate cubic feet from a box measured in inches?',
+            answer:
+              'Multiply Length × Width × Height in inches to get cubic inches, then divide that total by 1,728 to get cubic feet.',
+          },
+          {
+            question: 'How many cubic inches is 4 or 5 cubic feet?',
+            answer:
+              '4 cubic feet equals 6,912 cubic inches (4 × 1,728), and 5 cubic feet equals 8,640 cubic inches (5 × 1,728).',
+          },
+        ]),
+        'Cubic Inches to Cubic Feet (cu in to cu ft) Guide | ToolsFlash',
+        'Convert cubic inches to cubic feet by dividing by 1,728. Includes exact cu in to cu ft formula, shipping box examples, chart, and free Unit Converter.',
+        cuInWordCount,
+        cuInReadTime,
+      ]
+    );
+    console.log('[db:init] Verified flagship Cubic Inches to Cubic Feet guide (/blog/cu-in-to-cu-ft).');
+
     // 6. Summary counts
     const counts = await pool.query(`
       SELECT
