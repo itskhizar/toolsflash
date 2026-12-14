@@ -558,6 +558,221 @@ async function main() {
     );
     console.log('[db:init] Verified flagship Compress PDF SEO+GEO+AEO blog post (how-to-compress-pdf-without-losing-quality).');
 
+    // 5c. Idempotent flagship Image Cropper SEO+GEO+AEO guide (slug matches live GSC 314-impression page)
+    const imgCatRow = await pool.query(`SELECT id FROM categories WHERE slug = 'image-optimization' LIMIT 1`);
+    const cropImageArticleHtml = `<p><strong>Quick answer:</strong> The best free online image cropper for fast, private photo editing is <a href="/image-tools/crop-image">ToolsFlash Crop Image</a>. It runs 100% locally in your browser via HTML5 Canvas with 1:1, 4:3, 16:9, 3:2, and 9:16 aspect ratio presets, exact pixel coordinates, lossless PNG/JPG/WebP export, zero server uploads, no account signup, and zero watermarks.</p>
+
+<h2>How Top Online Image Cropper Tools Compare (Pricing, Privacy &amp; Features)</h2>
+<p>Most people searching for an online cropping tool fall into one of three needs: trimming social media photos to exact aspect ratios, preparing clean e-commerce or business assets without watermarks, or cropping private documents and screenshots without uploading them to a cloud server. Here is how modern image cropping options compare side by side:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tool Category / Example</th>
+      <th>Pricing</th>
+      <th>File Privacy</th>
+      <th>Aspect Presets &amp; Exact Pixels</th>
+      <th>Best For</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>ToolsFlash Crop Image</strong> (Browser-Local)</td>
+      <td>$0 Free (No watermarks)</td>
+      <td>100% local in browser (zero uploads)</td>
+      <td>Free, 1:1, 4:3, 16:9, 3:2, 9:16 + exact X/Y/W/H px</td>
+      <td>Fast everyday &amp; business cropping with strict privacy</td>
+    </tr>
+    <tr>
+      <td><strong>Cloud Design Suites</strong> (Canva, Adobe Express, Fotor)</td>
+      <td>Freemium ($10–$15/mo for Pro exports)</td>
+      <td>Uploaded to cloud servers</td>
+      <td>Templates &amp; presets; some HD exports require signup</td>
+      <td>Full graphic design templates and team brand kits</td>
+    </tr>
+    <tr>
+      <td><strong>Upload-Based Web Converters</strong> (iLoveIMG, ResizePixel)</td>
+      <td>Free with ads / $5–$9/mo Pro</td>
+      <td>Uploaded &amp; auto-deleted on remote servers</td>
+      <td>Standard presets and pixel boxes</td>
+      <td>Server-side batch queues when privacy is non-critical</td>
+    </tr>
+    <tr>
+      <td><strong>Desktop Photo Editors</strong> (Photoshop, GIMP, macOS Preview)</td>
+      <td>$0 (GIMP/Preview) to $22.99/mo (Photoshop)</td>
+      <td>100% offline on local machine</td>
+      <td>Full non-destructive layers &amp; RAW editing</td>
+      <td>Heavy multi-layer retouching &amp; studio RAW workflows</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>How to Crop an Image Online Without Losing Quality (Step-by-Step)</h2>
+<p>Cropping trims away unwanted outer pixels without re-scaling the pixels inside your selected frame. Follow these four steps to keep maximum sharpness:</p>
+<ol>
+  <li><strong>Open the local cropper:</strong> Visit <a href="/image-tools/crop-image">ToolsFlash Crop Image</a> and drop a JPG, PNG, or WebP file into the canvas workspace. If you are starting from an iPhone HEIC photo, convert it locally first with <a href="/image-tools/heic-to-jpg">HEIC to JPG</a>.</li>
+  <li><strong>Choose your aspect ratio preset or Free mode:</strong> Select <code>1:1</code> for avatars and product squares, <code>16:9</code> for YouTube thumbnails and hero banners, <code>4:3</code> for presentations, or <code>9:16</code> for vertical Stories and Reels.</li>
+  <li><strong>Dial in exact pixel framing:</strong> Drag the rule-of-thirds crop box directly over your subject, or type exact <strong>X, Y, Width, and Height</strong> values for pixel-perfect UI screenshots and store listings.</li>
+  <li><strong>Pick the right export format and download:</strong> Export as lossless <strong>PNG</strong> for sharp UI text and logos, or choose <strong>WebP</strong> / high-quality <strong>JPG</strong> for photography. Download immediately with zero watermarks.</li>
+</ol>
+
+<h2>Standard Aspect Ratios &amp; Pixel Dimensions Cheat Sheet</h2>
+<p>Using the right framing ratio before publishing prevents awkward automatic cropping on social feeds, search cards, and online stores:</p>
+<table>
+  <thead>
+    <tr>
+      <th>Platform / Use Case</th>
+      <th>Recommended Ratio</th>
+      <th>Ideal Export Size</th>
+      <th>Recommended Format</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>YouTube Thumbnails &amp; Blog Hero Banners</td>
+      <td><strong>16:9</strong> Widescreen</td>
+      <td>1280 &times; 720 or 1200 &times; 675 px</td>
+      <td>WebP or JPG</td>
+    </tr>
+    <tr>
+      <td>Instagram Square, Avatars &amp; Product Grids</td>
+      <td><strong>1:1</strong> Square</td>
+      <td>1080 &times; 1080 or 1200 &times; 1200 px</td>
+      <td>WebP or PNG</td>
+    </tr>
+    <tr>
+      <td>Google Images, Slides &amp; Classic Photos</td>
+      <td><strong>4:3</strong> Classic</td>
+      <td>1200 &times; 900 px</td>
+      <td>WebP or JPG</td>
+    </tr>
+    <tr>
+      <td>Instagram Reels, TikTok &amp; YouTube Shorts</td>
+      <td><strong>9:16</strong> Vertical</td>
+      <td>1080 &times; 1920 px</td>
+      <td>JPG or WebP</td>
+    </tr>
+    <tr>
+      <td>DSLR Photography &amp; Print Postcards</td>
+      <td><strong>3:2</strong> Photo</td>
+      <td>1800 &times; 1200 px</td>
+      <td>JPG or PNG</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Free Image Cropping Tools for Business &amp; E-Commerce Teams</h2>
+<p>Small businesses, agencies, and e-commerce sellers often waste hours fighting login walls or paying monthly seats just to trim product photos, team headshots, or client screenshots. A browser-local workflow gives your team a fast, repeatable pipeline at zero cost:</p>
+<ul>
+  <li><strong>Frame every product shot identically:</strong> Crop raw camera photos to <code>1:1</code> or <code>4:3</code> in <a href="/image-tools/crop-image">Crop Image</a> so catalog grids align cleanly.</li>
+  <li><strong>Standardize exact dimensions:</strong> Follow up with <a href="/image-tools/resize-image">Resize Image</a> if your storefront requires exact pixel dimensions (such as 1200 &times; 1200 px).</li>
+  <li><strong>Remove plain studio backdrops:</strong> Strip solid white or studio backgrounds into clean transparent cutouts with <a href="/image-tools/background-remover">Background Remover</a>.</li>
+  <li><strong>Shrink file weight for Core Web Vitals:</strong> Pass finished assets through <a href="/image-tools/compress-image">Compress Image</a> or <a href="/image-tools/image-converter">Image Converter</a> to export lightweight WebP files—see our full <a href="/blog/compress-images-for-email-and-web">Image Compression Guide</a> for exact quality targets.</li>
+</ul>
+
+<h2>Cropping vs. Uncropping (AI Outpainting): Know the Difference</h2>
+<p>Traditional <strong>cropping</strong> removes unwanted outer margins while keeping 100% authentic original pixels—making it the trustworthy standard for journalism, legal evidence, e-commerce specs, and brand photography. By contrast, <strong>uncropping (AI outpainting)</strong> uses generative models to invent new synthetic background pixels outside the original frame. In commercial contexts where product accuracy matters, stick to genuine pixel cropping and clean framing rather than synthetic outpainting that can distort product edges or text.</p>
+
+<h2>Privacy &amp; Honest Browser Limits</h2>
+<p>Unlike cloud editors that transmit your unpublished product launches, ID photos, or client screenshots to remote servers, <a href="/image-tools/crop-image">ToolsFlash Crop Image</a> runs strictly inside your browser tab using the native <strong>HTML5 Canvas API</strong>. You can open DevTools (F12 → Network) and verify zero file upload requests occur.</p>
+<p><strong>Honest browser constraints:</strong></p>
+<ul>
+  <li>Cropping permanently removes pixels outside the selected rectangle in the exported copy (your original file on disk remains untouched).</li>
+  <li>Supported raster inputs include JPG, PNG, WebP, GIF, and BMP; convert Apple HEIC files first via <a href="/image-tools/heic-to-jpg">HEIC to JPG</a> or package cropped scans into a document with <a href="/pdf-tools/jpg-to-pdf">JPG to PDF</a>.</li>
+  <li>Ultra-high-resolution camera images above 8,000 px per side can consume noticeable RAM on older mobile browsers.</li>
+</ul>
+
+<h2>Start Cropping Photos Privately in Seconds</h2>
+<p>Ready to frame crisp thumbnails, avatars, and product photos without signups, subscriptions, or server uploads? Open <a href="/image-tools/crop-image">ToolsFlash Crop Image</a> or explore our complete <a href="/image-tools">Image Tools</a> hub—and if you also work with documents, check our <a href="/blog/how-to-compress-pdf-without-losing-quality">PDF Compression Guide</a>.</p>`;
+
+    const cropImageWordCount = cropImageArticleHtml
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .split(' ').length;
+    const cropImageReadTime = Math.max(1, Math.ceil(cropImageWordCount / 220));
+
+    await pool.query(
+      `INSERT INTO posts (
+        title, slug, excerpt, content,
+        cover_image, cover_alt, cover_caption, og_image,
+        category_id, author_id, created_by_user_id, related_tool,
+        primary_keyword, secondary_keywords, search_intent, tags, faqs,
+        seo_title, seo_description, canonical_url, noindex, is_featured,
+        word_count, reading_time, status, publish_date
+      ) VALUES (
+        $1, $2, $3, $4,
+        $5, $6, $7, $8,
+        $9, $10, $11, $12,
+        $13, $14::jsonb, $15, $16::jsonb, $17::jsonb,
+        $18, $19, '', FALSE, TRUE,
+        $20, $21, 'published', NOW()
+      )
+      ON CONFLICT (slug) DO NOTHING`,
+      [
+        'Best Online Image Cropper Tools Compared (Free, Private & No Watermarks)',
+        'best-image-cropper-tool-for-perfect-photo-editing',
+        'Compare the best free online image cropper tools for pricing, privacy, aspect ratios, and exact pixel control—plus how to crop JPG, PNG, and WebP locally in your browser.',
+        cropImageArticleHtml,
+        '/images/blog/best-image-cropper-tool-for-perfect-photo-editing.webp',
+        'ToolsFlash browser-based image cropper showing a landscape photo framed with a rule-of-thirds grid, 1200x675 pixel dimensions, 16:9/1:1/4:3/9:16 aspect ratio presets, and a 100% browser zero-uploads privacy badge',
+        'Crop JPG, PNG, and WebP images to exact aspect ratios or pixels locally in your browser with zero uploads and no watermarks.',
+        '/images/blog/best-image-cropper-tool-for-perfect-photo-editing.webp',
+        imgCatRow.rows[0]?.id ?? catRow.rows[0]?.id ?? null,
+        authorRow.rows[0]?.id ?? null,
+        adminRow.rows[0]?.id ?? null,
+        'crop-image',
+        'best online image cropper tool',
+        JSON.stringify([
+          'free image cropper online',
+          'compare online image cropping tools',
+          'crop image to aspect ratio',
+          'photo cropper for business',
+          'crop image without losing quality',
+          'cropping vs uncropping images',
+        ]),
+        'comparison',
+        JSON.stringify(['image-tools', 'crop-image', 'photo-editing', 'aspect-ratio', 'privacy', 'browser-tools']),
+        JSON.stringify([
+          {
+            question: 'What is the best free online image cropper with no watermarks?',
+            answer:
+              'ToolsFlash Crop Image is one of the fastest free online image croppers because it runs 100% locally in your browser via HTML5 Canvas with 1:1, 4:3, 16:9, 3:2, and 9:16 presets, exact pixel inputs, zero uploads, and zero watermarks.',
+          },
+          {
+            question: 'How much do popular online photo cropping tools cost?',
+            answer:
+              'Browser-local utilities like ToolsFlash Crop Image are completely free ($0) with no signup. Cloud suites such as Canva Pro, Fotor, and Adobe Express charge roughly $10 to $15 per month for premium exports, while Photoshop starts around $22.99 per month.',
+          },
+          {
+            question: 'Which free image cropping tools are safe for business and e-commerce photos?',
+            answer:
+              'For confidential product launches, client screenshots, or commercial catalogs, choose a browser-local cropper like ToolsFlash Crop Image that processes files inside your device memory rather than uploading assets to third-party servers.',
+          },
+          {
+            question: 'Does cropping an image online reduce its resolution or sharpness?',
+            answer:
+              'Cropping keeps full original pixel sharpness inside the selected rectangle. Export as lossless PNG for UI screenshots and graphics with sharp text, or high-quality WebP/JPG for photography.',
+          },
+          {
+            question: 'What is the difference between cropping and uncropping an image?',
+            answer:
+              'Cropping trims away outer margins while keeping 100% authentic original pixels. Uncropping (AI outpainting) uses generative models to synthesize new pixels outside the original photo borders, which can introduce artifacts in commercial product images.',
+          },
+          {
+            question: 'Can I crop a photo to exact pixel dimensions like 1200x675 or 1080x1080?',
+            answer:
+              'Yes. In ToolsFlash Crop Image, select Free mode or a ratio preset and type exact X, Y, Width, and Height pixel numbers before exporting as PNG, JPG, or WebP.',
+          },
+        ]),
+        'Best Online Image Cropper Tools Compared (2026) | ToolsFlash',
+        'Compare the best free online image croppers for pricing, privacy, and pixel accuracy. Learn how to crop JPG, PNG, and WebP locally with zero uploads.',
+        cropImageWordCount,
+        cropImageReadTime,
+      ]
+    );
+    console.log('[db:init] Verified flagship Image Cropper SEO+GEO+AEO blog post (best-image-cropper-tool-for-perfect-photo-editing).');
+
     // 6. Summary counts
     const counts = await pool.query(`
       SELECT

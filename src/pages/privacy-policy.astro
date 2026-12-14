@@ -5,7 +5,7 @@ import { buildBreadcrumbSchema } from '@/lib/seo';
 
 export const prerender = true;
 
-const LAST_UPDATED = 'December 8, 2026';
+const LAST_UPDATED = 'December 14, 2026';
 
 const breadcrumbs = [
   { name: 'Home', url: '/' },
@@ -53,13 +53,16 @@ const breadcrumbs = [
           inspect, copy, or retain your files.
         </p>
         <p>
-          Three utility groups make optional read-only requests directly from your browser to public
-          resources while keeping your input local: the{' '}
+          Four utility groups make optional read-only requests directly from your browser to public
+          resources while keeping your personal files local: the{' '}
           <a href="/calculators/currency-converter">Currency Converter</a> retrieves public daily
-          exchange rates from <code>open.er-api.com</code> (without sending your typed amounts), the{' '}
-          <a href="/text-tools/ocr-image-to-text">OCR Image to Text</a> tool downloads open-source
-          language packs on demand, and <a href="/video-tools">Video &amp; Audio tools</a> download
-          the open-source FFmpeg WebAssembly runtime on first use while encoding your clips locally.
+          exchange rates from <code>open.er-api.com</code> (without sending your typed amounts),{' '}
+          <a href="/calculators/weather-forecast">Weather Forecast</a> fetches open meteorological
+          data from <code>open-meteo.com</code> (and uses browser geolocation only if you click Use
+          My Location), <a href="/text-tools/ocr-image-to-text">OCR Image to Text</a> downloads
+          open-source language packs on demand, and <a href="/video-tools">Video &amp; Audio tools</a>{' '}
+          download the open-source FFmpeg WebAssembly runtime on first use while encoding your clips
+          locally.
         </p>
         <p>
           ToolsFlash does not currently publish any third-party AI API tools that transmit user

@@ -2,11 +2,18 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import ToolCard from '@/components/shared/ToolCard.astro';
+import Faq from '@/components/shared/Faq.astro';
 import CommunityCta from '@/components/shared/CommunityCta.astro';
+import { FEATURES } from '@/config/features';
 import { CATEGORIES, getToolUrl, type ToolCategory } from '@/lib/tool-types';
 import { getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
 import { buildCoverSrcSet, getGuidesForToolCategory } from '@/lib/content';
-import { buildBreadcrumbSchema, buildItemListSchema } from '@/lib/seo';
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+  buildFaqSchema,
+  buildItemListSchema,
+} from '@/lib/seo';
 
 export interface Props {
   categorySlug: ToolCategory;
@@ -40,8 +47,31 @@ const breadcrumbs = [
   { name: category.name, url: pagePath },
 ];
 
+const categoryFaqs = [
+  {
+    q: `Are ToolsFlash ${category.name} free to use with no watermarks?`,
+    a: `Yes. All ${tools.length} utilities in ${category.name} are 100% free to use with zero watermarks, no daily caps, and no account registration required.`,
+  },
+  {
+    q: `Do ${category.name} upload my files to a remote server?`,
+    a: isStrictZeroUploadCategory
+      ? `No. Every utility in ${category.name} runs directly inside your browser tab using local JavaScript, HTML5 Canvas, and WebAssembly so your files never leave your device.`
+      : `Your files and inputs are processed locally inside your browser. Only specialized live-data or WASM tools (such as exchange rates, weather forecasts, OCR language packs, or FFmpeg core) fetch public open-source assets while keeping your personal data local.`,
+  },
+  {
+    q: `Which devices and browsers support ToolsFlash ${category.name}?`,
+    a: `Every tool works in modern Chrome, Edge, Safari, and Firefox browsers across Windows, macOS, Linux, iPhone, iPad, and Android with no software installation.`,
+  },
+];
+
 const schemas = [
   buildBreadcrumbSchema(breadcrumbs),
+  buildCollectionPageSchema({
+    name: category.name,
+    description: category.seoDescription,
+    url: pagePath,
+    image: category.coverImage,
+  }),
   buildItemListSchema({
     name: category.name,
     description: category.description,
@@ -52,6 +82,7 @@ const schemas = [
       description: tool.shortDescription,
     })),
   }),
+  ...(FEATURES.enableFaqSchema ? [buildFaqSchema(categoryFaqs)] : []),
 ];
 
 function formatDate(iso: string): string {
@@ -185,6 +216,11 @@ function formatDate(iso: string): string {
         </section>
       )
     }
+
+    <!-- Category FAQ (AEO / GEO structured answers matching FAQPage JSON-LD) -->
+    <div class="mt-10 max-w-4xl">
+      <Faq items={categoryFaqs} heading={`${category.name} — Frequently Asked Questions`} />
+    </div>
 
     <!-- Explore Other Categories (Internal Linking) -->
     <section class="mt-14 border-t border-outline-variant pt-10" aria-labelledby="other-cats-heading">

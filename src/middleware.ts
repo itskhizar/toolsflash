@@ -17,6 +17,15 @@ const STATIC_REDIRECTS: Record<string, string> = {
   '/resume-maker': '/pdf-tools/resume-builder',
   '/salary-calculator': '/calculators/salary-to-hourly-calculator',
   '/time-converter': '/calculators/time-to-days-converter',
+  '/bg-change-color': '/image-tools/background-remover',
+  '/bg-crop': '/image-tools/crop-image',
+  '/bg-rotate': '/image-tools/crop-image',
+  '/image-resize': '/image-tools/resize-image',
+  '/image-compressor': '/image-tools/compress-image',
+  '/meme-generator': '/image-tools',
+  '/blog/meters-to-feet': '/calculators/unit-converter',
+  '/blog/cu-in-to-cu-ft': '/calculators/unit-converter',
+  '/blog/salary-to-hourly-calculator': '/calculators/salary-to-hourly-calculator',
 };
 
 /**
@@ -32,6 +41,7 @@ const GONE_PATHS = new Set([
   '/twitter-downloader',
   '/x-downloader',
   '/temp-mail',
+  '/tempmail',
   '/url-shortener',
   '/ai-image-generator',
   '/voice-to-text',
@@ -138,5 +148,30 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
-  return next();
+  const response = await next();
+
+  if (!context.isPrerendered) {
+    const isPrivateRoute =
+      lower === '/admin' ||
+      lower.startsWith('/admin/') ||
+      lower === '/login' ||
+      lower === '/publisher' ||
+      lower.startsWith('/api/') ||
+      lower.startsWith('/blog/preview/');
+
+    if (isPrivateRoute) {
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    }
+    if (!response.headers.has('X-Content-Type-Options')) {
+      response.headers.set('X-Content-Type-Options', 'nosniff');
+    }
+    if (!response.headers.has('Referrer-Policy')) {
+      response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+    if (!response.headers.has('X-Frame-Options')) {
+      response.headers.set('X-Frame-Options', isPrivateRoute ? 'DENY' : 'SAMEORIGIN');
+    }
+  }
+
+  return response;
 });

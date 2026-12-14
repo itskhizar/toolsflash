@@ -5,9 +5,9 @@ export const cropImageConfig: ToolConfig = {
   name: 'Crop Image',
   category: 'image',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'Crop Image Online Free - Presets & Pixels | ToolsFlash',
+  seoTitle: 'Crop Image Online Free - Aspect Ratios & Pixels | ToolsFlash',
   seoDescription:
-    'Crop JPG, PNG, and WebP images to exact pixel coordinates or preset aspect ratios like 1:1, 4:3, 16:9, and 9:16 locally in your browser.',
+    'Free online image cropper with 1:1, 4:3, 16:9, and 9:16 presets plus exact pixel cropping. Trim JPG, PNG, and WebP locally—zero uploads or watermarks.',
   h1: 'Crop Image Online Free',
   intro:
     'Crop Image lets you trim unwanted margins, reframe subjects, and cut JPG, PNG, or WebP photos to exact pixel coordinates or aspect ratios directly inside your browser.',
@@ -64,7 +64,10 @@ export const cropImageConfig: ToolConfig = {
   keywords: [
     'crop image',
     'photo cropper online',
+    'free image cropper tool',
     'crop image to aspect ratio',
     'crop picture by pixels',
+    'cropping tool online free',
+    'best online photo cropper',
   ],
 };

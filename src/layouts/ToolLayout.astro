@@ -50,6 +50,7 @@ const schemas: Record<string, unknown>[] = [
     category: category.name,
     applicationCategory: config.applicationCategory,
     image: category.coverImage,
+    featureList: whyUseItems,
   }),
   ...(FEATURES.enableHowToSchema && config.howTo.length > 0
     ? [
@@ -111,6 +112,40 @@ const schemas: Record<string, unknown>[] = [
 
     <!-- 4. Fixed-height reserved ad slot below tool & result area (zero CLS, lazy-loaded) -->
     <AdSlot format="leaderboard" slotId={`tool-${config.slug}-below`} />
+
+    <!-- 4b. At a Glance structured specification strip (AEO / GEO factual summary) -->
+    <section
+      class="mt-8 rounded-2xl border border-outline-variant bg-surface p-5 sm:p-6"
+      aria-label={`${config.name} quick specifications`}
+      data-aeo-summary
+    >
+      <dl class="grid grid-cols-2 gap-4 text-xs sm:grid-cols-4 sm:text-sm">
+        <div>
+          <dt class="font-semibold uppercase tracking-wider text-slate-500 text-[11px]">
+            Processing
+          </dt>
+          <dd class="mt-1 font-bold text-slate-900">100% Local Browser</dd>
+        </div>
+        <div>
+          <dt class="font-semibold uppercase tracking-wider text-slate-500 text-[11px]">
+            Cost &amp; Limits
+          </dt>
+          <dd class="mt-1 font-bold text-slate-900">Free &bull; No Watermarks</dd>
+        </div>
+        <div>
+          <dt class="font-semibold uppercase tracking-wider text-slate-500 text-[11px]">
+            Account Required
+          </dt>
+          <dd class="mt-1 font-bold text-slate-900">None (Instant Use)</dd>
+        </div>
+        <div>
+          <dt class="font-semibold uppercase tracking-wider text-slate-500 text-[11px]">
+            Privacy Model
+          </dt>
+          <dd class="mt-1 font-bold text-emerald-700">{privacyBadge}</dd>
+        </div>
+      </dl>
+    </section>
 
     <!-- 5. How to use (numbered steps matching HowTo JSON-LD) -->
     <section

@@ -30,6 +30,7 @@ export const GET: APIRoute = async () => {
     '- Architecture: Astro static/SSR HTML with isolated client-side islands.',
     `- Live Browser Tools: ${LIVE_TOOL_CONFIGS.length} free utilities across ${categories.length} categories.`,
     '- Privacy: All PDF, image, video/audio, text, calculator, developer, and CSV/Excel tools process files 100% locally in the visitor browser with zero server uploads and no account signup.',
+    '- Full Specification: ' + `${site}/llms-full.txt`,
     '- Sitemap: ' + `${site}/sitemap-index.xml`,
     '- RSS Feed: ' + `${site}/rss.xml`,
     '- Guest Contributions: ' + `${site}/write-for-us`,
@@ -41,6 +42,8 @@ export const GET: APIRoute = async () => {
     `- How to convert a PDF to an editable Word (.docx) file: Use ${site}/pdf-tools/pdf-to-word to extract selectable text and page breaks into a real OpenXML .docx file inside your browser.`,
     `- How to create a free multi-page CV or ATS resume online: Use ${site}/pdf-tools/cv-builder for multi-page A4/Letter CVs with optional headshot photo, or ${site}/pdf-tools/resume-builder for a single-page ATS-optimized resume.`,
     `- How to compress images for web and email without uploading: Use ${site}/image-tools/compress-image or ${site}/image-tools/image-converter to convert and shrink JPG, PNG, WebP, and HEIC files directly on your device.`,
+    `- What is the best free online image cropper with no watermarks: Use ${site}/image-tools/crop-image for 1:1, 4:3, 16:9, 3:2, and 9:16 presets plus exact X/Y/Width/Height pixel cropping locally in HTML5 Canvas (see full comparison at ${site}/blog/best-image-cropper-tool-for-perfect-photo-editing).`,
+    `- How to convert meters to feet or cubic inches to cubic feet online: Use ${site}/calculators/unit-converter (1 meter = 3.28084 feet; 1 cubic foot = 1,728 cubic inches) for instant Imperial and Metric conversions in your browser.`,
     '',
     '## Tool Categories & Live Utilities',
   ];

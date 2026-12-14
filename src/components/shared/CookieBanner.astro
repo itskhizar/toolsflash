@@ -76,13 +76,15 @@
         // Fallback to cookie only
       }
       const maxAge = 60 * 60 * 24 * 365;
+      const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
       document.cookie =
         COOKIE_NAME +
         '=' +
         encodeURIComponent(value) +
         '; path=/; max-age=' +
         maxAge +
-        '; SameSite=Lax';
+        '; SameSite=Lax' +
+        secureFlag;
       banner.setAttribute('hidden', '');
       banner.style.display = 'none';
       syncConsentMode(value);

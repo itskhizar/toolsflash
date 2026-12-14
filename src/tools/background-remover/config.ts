@@ -8,7 +8,7 @@ export const backgroundRemoverConfig: ToolConfig = {
   privacyBadge: 'Processed in your browser - no uploads',
   seoTitle: 'Background Remover Free - Transparent PNG | ToolsFlash',
   seoDescription:
-    'Remove solid or studio backgrounds from logos, signatures, and photos directly in your browser. Instant transparent PNG export with zero uploads.',
+    'Remove solid or white backgrounds and replace backdrop colors to export transparent PNGs in your browser. 100% free with zero uploads or watermarks.',
   h1: 'Free Online Background Remover',
   intro:
     'Background Remover strips solid or studio backdrops from logos, signatures, and product photos to export transparent PNGs in your browser.',
@@ -62,5 +62,8 @@ export const backgroundRemoverConfig: ToolConfig = {
     'remove white background',
     'transparent png maker',
     'signature background remover',
+    'change image background color',
+    'change png color online',
+    'erase background online free',
   ],
 };

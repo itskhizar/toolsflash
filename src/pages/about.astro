@@ -13,7 +13,7 @@ import { getToolUrl } from '@/lib/tool-types';
 
 export const prerender = true;
 
-const LAST_UPDATED = 'December 8, 2026';
+const LAST_UPDATED = 'December 14, 2026';
 
 const categories = getActiveCategories();
 
@@ -129,12 +129,14 @@ const schemas = [
             ToolsFlash servers.
           </li>
           <li>
-            <strong>Transparent network exceptions:</strong> Three tool types fetch open-source
-            reference assets directly from your browser while keeping your input local—the{' '}
+            <strong>Transparent network exceptions:</strong> Four tool types fetch open-source
+            reference assets directly from your browser while keeping your files local—the{' '}
             <a href="/calculators/currency-converter">Currency Converter</a> retrieves public
             mid-market exchange rates from <code>open.er-api.com</code> (with offline reference
-            fallback), <a href="/text-tools/ocr-image-to-text">OCR (Image to Text)</a> downloads
-            open-source Tesseract language packs on demand, and{' '}
+            fallback), <a href="/calculators/weather-forecast">Weather Forecast</a> queries public
+            forecasts from <code>open-meteo.com</code> (with optional one-click browser geolocation),{' '}
+            <a href="/text-tools/ocr-image-to-text">OCR (Image to Text)</a> downloads open-source
+            Tesseract language packs on demand, and{' '}
             <a href="/video-tools">Video &amp; Audio tools</a> load the open-source FFmpeg
             WebAssembly core on first use while processing your media strictly in browser memory.
           </li>

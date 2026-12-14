@@ -72,6 +72,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${siteUrl}/#organization`,
     name: SITE_NAME,
     alternateName: 'Tools Flash',
     slogan: SITE_TAGLINE,
@@ -121,6 +122,32 @@ export function buildItemListSchema(opts: {
   };
 }
 
+export function buildCollectionPageSchema(opts: {
+  name: string;
+  description: string;
+  url: string;
+  image?: string;
+}): Record<string, unknown> {
+  const siteUrl = getSiteUrl();
+  const resolvedUrl = resolveAbsoluteUrl(opts.url);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${resolvedUrl}#collection`,
+    name: opts.name,
+    description: opts.description,
+    url: resolvedUrl,
+    inLanguage: 'en-US',
+    isPartOf: {
+      '@id': `${siteUrl}/#website`,
+    },
+    about: {
+      '@id': `${siteUrl}/#organization`,
+    },
+    ...(opts.image ? { primaryImageOfPage: resolveAbsoluteUrl(opts.image) } : {}),
+  };
+}
+
 export function buildSoftwareApplicationSchema(opts: {
   name: string;
   description: string;
@@ -128,18 +155,26 @@ export function buildSoftwareApplicationSchema(opts: {
   category: string;
   applicationCategory?: string;
   image?: string;
+  featureList?: string[];
 }): Record<string, unknown> {
+  const siteUrl = getSiteUrl();
+  const cleanFeatures = (opts.featureList || []).map((f) => f.trim()).filter(Boolean);
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
+    '@id': `${opts.url}#webapp`,
     name: `${opts.name} — ${SITE_NAME}`,
     description: opts.description,
     url: opts.url,
+    inLanguage: 'en-US',
+    isAccessibleForFree: true,
     image: resolveAbsoluteUrl(opts.image || DEFAULT_OG_IMAGE_PATH),
     applicationCategory: opts.applicationCategory || 'UtilitiesApplication',
     applicationSubCategory: opts.category,
     operatingSystem: 'Any',
     browserRequirements: 'Requires JavaScript',
+    permissions: 'No account or server file upload required',
+    ...(cleanFeatures.length > 0 ? { featureList: cleanFeatures } : {}),
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -147,8 +182,9 @@ export function buildSoftwareApplicationSchema(opts: {
     },
     publisher: {
       '@type': 'Organization',
+      '@id': `${siteUrl}/#organization`,
       name: SITE_NAME,
-      url: getSiteUrl(),
+      url: siteUrl,
     },
   };
 }
@@ -232,6 +268,7 @@ export function buildArticleSchema(opts: {
     },
     publisher: {
       '@type': 'Organization',
+      '@id': `${getSiteUrl()}/#organization`,
       name: SITE_NAME,
       url: getSiteUrl(),
       logo: {
@@ -241,6 +278,10 @@ export function buildArticleSchema(opts: {
         height: 630,
       },
     },
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['h1', '.prose-content > p:first-of-type'],
+    },
   };
 }
 
@@ -249,11 +290,15 @@ export function buildWebsiteSchema(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${siteUrl}/#website`,
     name: SITE_NAME,
     alternateName: ['Tools Flash', 'toolsflash.org'],
     url: siteUrl,
     inLanguage: 'en-US',
     description: SITE_MISSION,
+    publisher: {
+      '@id': `${siteUrl}/#organization`,
+    },
     potentialAction: {
       '@type': 'SearchAction',
       target: `${siteUrl}/tools?q={search_term_string}`,

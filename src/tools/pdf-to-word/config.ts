@@ -60,6 +60,8 @@ export const pdfToWordConfig: ToolConfig = {
   keywords: [
     'pdf to word',
     'pdf to docx converter free',
+    'export pdf to word',
+    'convert pdf to doc online',
     'convert pdf to word without uploading',
     'editable word from pdf',
     'pdf to word online private',

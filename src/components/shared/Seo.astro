@@ -100,6 +100,8 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} Blog RSS`} href="/rss.xml" />
 <link rel="alternate" type="text/plain" title={`${SITE_NAME} LLMs.txt`} href="/llms.txt" />
+<link rel="alternate" type="text/plain" title={`${SITE_NAME} LLMs Full`} href="/llms-full.txt" />
+{shouldLoadAds && <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />}
 <meta name="application-name" content={SITE_NAME} />
 <meta name="theme-color" content="#BE123C" />
 {

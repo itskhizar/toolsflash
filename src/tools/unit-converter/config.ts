@@ -5,9 +5,9 @@ export const unitConverterConfig: ToolConfig = {
   name: 'Unit Converter',
   category: 'calculator',
   privacyBadge: 'Calculated in your browser - no data sent',
-  seoTitle: 'Unit Converter Free - Length, Weight & Temp | ToolsFlash',
+  seoTitle: 'Unit Converter Free - Meters to Feet & More | ToolsFlash',
   seoDescription:
-    'Convert Length, Weight, Temperature (°F/°C/K), Area, Volume, Speed, and Digital Data units between US Imperial and Metric instantaneously.',
+    'Convert meters to feet, cubic inches to cubic feet, kg to lbs, °F to °C, area, volume, speed, and data units between Imperial and Metric in your browser.',
   h1: 'All-in-One Online Unit Converter',
   intro:
     'Unit Converter converts Length, Weight, Temperature, Area, Volume, Speed, and Digital Data between Imperial and Metric units, in your browser.',
@@ -39,8 +39,12 @@ export const unitConverterConfig: ToolConfig = {
   ],
   faq: [
     {
+      q: 'How many feet are in a meter?',
+      a: '1 meter equals exactly 3.28084 feet (or 39.3701 inches). To convert meters to feet, multiply meters by 3.28084—or enter any number in the Length tab for instant results.',
+    },
+    {
       q: 'Does this converter handle both US Imperial and Metric systems?',
-      a: 'Yes. Convert feet to meters, miles to kilometers, pounds to kilograms, Fahrenheit to Celsius, US gallons to liters, square feet to square meters, and more.',
+      a: 'Yes. Convert meters to feet, feet to meters, miles to kilometers, pounds to kilograms, Fahrenheit to Celsius, cubic inches to cubic feet, US gallons to liters, and more.',
     },
     {
       q: 'How are Temperature conversions handled?',
@@ -59,7 +63,10 @@ export const unitConverterConfig: ToolConfig = {
   keywords: [
     'unit converter',
     'metric to imperial converter',
+    'meter to feet',
+    'meters to feet conversion',
     'feet to meters',
+    'convert cubic inches to cubic feet',
     'fahrenheit to celsius',
     'lbs to kg',
   ],
