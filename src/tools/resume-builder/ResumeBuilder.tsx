@@ -9,6 +9,8 @@ import {
   Upload,
   FileJson,
   Sparkles,
+  Eye,
+  PenLine,
 } from 'lucide-react';
 import { downloadBlob, sanitizeFilename } from '@/lib/download';
 import {
@@ -29,6 +31,7 @@ const STORAGE_KEY = 'tf_resume_draft_v2';
 export const ResumeBuilder: React.FC = () => {
   const [data, setData] = useState<ResumeData>(DEFAULT_RESUME);
   const [showAtsPanel, setShowAtsPanel] = useState(false);
+  const [mobileTab, setMobileTab] = useState<'edit' | 'preview'>('edit');
   const importRef = useRef<HTMLInputElement | null>(null);
 
   const style: ResumeStyleOptions = { ...DEFAULT_RESUME_STYLE, ...(data.style || {}) };
@@ -287,9 +290,47 @@ export const ResumeBuilder: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* Mobile & Tablet Sticky Edit / Preview Switcher */}
+      <div className="sticky top-16 z-20 flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white/95 p-1.5 shadow-sm backdrop-blur lg:hidden">
+        <div className="grid flex-1 grid-cols-2 gap-1">
+          <button
+            type="button"
+            onClick={() => setMobileTab('edit')}
+            className={`inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              mobileTab === 'edit'
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            <PenLine className="h-3.5 w-3.5" />
+            Edit Resume
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab('preview')}
+            className={`inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              mobileTab === 'preview'
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            <Eye className="h-3.5 w-3.5" />
+            Live Preview
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={handleDownloadPdf}
+          className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white hover:opacity-90"
+        >
+          <Download className="h-3.5 w-3.5" />
+          PDF
+        </button>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12">
         {/* Form Column */}
-        <div className="space-y-4">
+        <div className={`space-y-4 lg:col-span-6 ${mobileTab === 'preview' ? 'hidden lg:block' : 'block'}`}>
           <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 sm:col-span-2">
               Personal Details
@@ -651,7 +692,24 @@ export const ResumeBuilder: React.FC = () => {
         </div>
 
         {/* Live ATS Resume Preview */}
-        <div className="lg:sticky lg:top-20 lg:self-start">
+        <div
+          className={`lg:col-span-6 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1 ${
+            mobileTab === 'edit' ? 'hidden lg:block' : 'block'
+          }`}
+        >
+          <div className="mb-2.5 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+            <span className="font-bold text-slate-700">
+              Live {style.pageFormat === 'a4' ? 'A4' : 'US Letter'} ATS Preview
+            </span>
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              className="inline-flex cursor-pointer items-center gap-1 font-bold text-primary hover:underline"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export PDF
+            </button>
+          </div>
           <div
             className="overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm"
             style={{

@@ -99,6 +99,8 @@ import { gpaCalculatorConfig } from '@/tools/gpa-calculator/config';
 import { dateDifferenceCalculatorConfig } from '@/tools/date-difference-calculator/config';
 import { salaryToHourlyCalculatorConfig } from '@/tools/salary-to-hourly-calculator/config';
 import { timeToDaysConverterConfig } from '@/tools/time-to-days-converter/config';
+import { weatherForecastConfig } from '@/tools/weather-forecast/config';
+import { worldClockTimezoneConfig } from '@/tools/world-clock-timezone-converter/config';
 
 // ============================================================================
 // Developer Tools (4 existing + 9 new = 13)
@@ -107,6 +109,7 @@ import { jsonFormatterConfig } from '@/tools/json-formatter/config';
 import { base64Config } from '@/tools/base64-encoder-decoder/config';
 import { passwordGeneratorConfig } from '@/tools/password-generator/config';
 import { qrCodeGeneratorConfig } from '@/tools/qr-code-generator/config';
+import { emailAliasGeneratorConfig } from '@/tools/email-alias-generator/config';
 import { csvToJsonConfig } from '@/tools/csv-to-json/config';
 import { regexTesterConfig } from '@/tools/regex-tester/config';
 import { urlEncoderDecoderConfig } from '@/tools/url-encoder-decoder/config';
@@ -155,6 +158,9 @@ const DEFAULT_LIBRARIES: Record<string, string> = {
   'base64-encoder-decoder': 'Web APIs',
   'password-generator': 'Web Crypto API',
   'qr-code-generator': 'qrcode',
+  'email-alias-generator': 'Pure TypeScript',
+  'weather-forecast': 'Open-Meteo Browser Fetch',
+  'world-clock-timezone-converter': 'Intl.DateTimeFormat',
 };
 
 const DEFAULT_APP_CATEGORY: Record<ToolCategory, string> = {
@@ -266,6 +272,8 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
   dateDifferenceCalculatorConfig,
   salaryToHourlyCalculatorConfig,
   timeToDaysConverterConfig,
+  weatherForecastConfig,
+  worldClockTimezoneConfig,
   bmiCalculatorConfig,
   ageCalculatorConfig,
   currencyConverterConfig,
@@ -278,6 +286,7 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
   base64Config,
   passwordGeneratorConfig,
   qrCodeGeneratorConfig,
+  emailAliasGeneratorConfig,
   urlEncoderDecoderConfig,
   hashGeneratorConfig,
   uuidGeneratorConfig,

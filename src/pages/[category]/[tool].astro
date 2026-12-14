@@ -89,12 +89,15 @@ import GpaCalculator from '@/tools/gpa-calculator/GpaCalculator';
 import DateDifferenceCalculator from '@/tools/date-difference-calculator/DateDifferenceCalculator';
 import SalaryToHourlyCalculator from '@/tools/salary-to-hourly-calculator/SalaryToHourlyCalculator';
 import TimeToDaysConverter from '@/tools/time-to-days-converter/TimeToDaysConverter';
+import WeatherForecast from '@/tools/weather-forecast/WeatherForecast';
+import WorldClockTimezoneConverter from '@/tools/world-clock-timezone-converter/WorldClockTimezoneConverter';
 
 // Developer Tools
 import JsonFormatter from '@/tools/json-formatter/JsonFormatter';
 import Base64Tool from '@/tools/base64-encoder-decoder/Base64Tool';
 import PasswordGenerator from '@/tools/password-generator/PasswordGenerator';
 import QrCodeGenerator from '@/tools/qr-code-generator/QrCodeGenerator';
+import EmailAliasGenerator from '@/tools/email-alias-generator/EmailAliasGenerator';
 import CsvToJson from '@/tools/csv-to-json/CsvToJson';
 import RegexTester from '@/tools/regex-tester/RegexTester';
 import UrlEncoderDecoder from '@/tools/url-encoder-decoder/UrlEncoderDecoder';
@@ -251,12 +254,15 @@ const relatedTools = getRelatedTools(config.related);
   {config.slug === 'date-difference-calculator' && <DateDifferenceCalculator client:idle />}
   {config.slug === 'salary-to-hourly-calculator' && <SalaryToHourlyCalculator client:idle />}
   {config.slug === 'time-to-days-converter' && <TimeToDaysConverter client:idle />}
+  {config.slug === 'weather-forecast' && <WeatherForecast client:idle />}
+  {config.slug === 'world-clock-timezone-converter' && <WorldClockTimezoneConverter client:idle />}
 
   {/* Developer Tools */}
   {config.slug === 'json-formatter' && <JsonFormatter client:idle />}
   {config.slug === 'base64-encoder-decoder' && <Base64Tool client:idle />}
   {config.slug === 'password-generator' && <PasswordGenerator client:idle />}
   {config.slug === 'qr-code-generator' && <QrCodeGenerator client:idle />}
+  {config.slug === 'email-alias-generator' && <EmailAliasGenerator client:idle />}
   {config.slug === 'csv-to-json' && <CsvToJson client:idle />}
   {config.slug === 'regex-tester' && <RegexTester client:idle />}
   {config.slug === 'url-encoder-decoder' && <UrlEncoderDecoder client:idle />}
