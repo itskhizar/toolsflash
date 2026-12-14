@@ -79,8 +79,12 @@ export const GET: APIRoute = async () => {
   </url>`);
   }
 
-  // Blog categories
+  // Blog categories (only include categories with >= 1 published indexable post to avoid thin/empty archive indexing)
+  const activeCategorySlugs = new Set(
+    indexablePosts.map((p) => p.category?.slug).filter((s): s is string => Boolean(s))
+  );
   for (const cat of categories) {
+    if (!activeCategorySlugs.has(cat.slug)) continue;
     entries.push(`  <url>
     <loc>${escapeXml(`${site}/blog/category/${cat.slug}`)}</loc>
     <lastmod>${now}</lastmod>
@@ -89,8 +93,12 @@ export const GET: APIRoute = async () => {
   </url>`);
   }
 
-  // Blog authors
+  // Blog authors (only include authors with >= 1 published indexable post)
+  const activeAuthorSlugs = new Set(
+    indexablePosts.map((p) => p.author?.slug).filter((s): s is string => Boolean(s))
+  );
   for (const author of authors) {
+    if (!activeAuthorSlugs.has(author.slug)) continue;
     entries.push(`  <url>
     <loc>${escapeXml(`${site}/blog/author/${author.slug}`)}</loc>
     <lastmod>${now}</lastmod>

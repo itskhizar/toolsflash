@@ -61,7 +61,7 @@ if (!activeCategory) {
         activeCategory.description || `Browse ${activeCategory.name} blog posts on the ToolsFlash Blog.`
       }
       canonicalPath={pagePath}
-      noindexFollow={isFilteredVariant}
+      noindexFollow={isFilteredVariant || !hasPosts}
       noAds={!hasPosts}
       schemas={[buildBreadcrumbSchema(breadcrumbs)]}
     >

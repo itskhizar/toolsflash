@@ -60,7 +60,7 @@ if (!author) {
       title={`${author.name} - Author at ToolsFlash Blog`}
       description={`Read articles written by ${author.name} on ToolsFlash.`}
       canonicalPath={pagePath}
-      noindexFollow={isFilteredVariant}
+      noindexFollow={isFilteredVariant || !hasPosts}
       noAds={!hasPosts}
       schemas={[buildBreadcrumbSchema(breadcrumbs), personSchema]}
     >

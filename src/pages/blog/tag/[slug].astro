@@ -33,6 +33,7 @@ const breadcrumbs = [
   description={`Read practical ToolsFlash guides tagged ${tagLabel} covering fast, private browser workflows.`}
   canonicalPath={`/blog/tag/${slug}`}
   noindex={!hasPosts}
+  noindexFollow={hasPosts}
   noAds={!hasPosts}
   schemas={[buildBreadcrumbSchema(breadcrumbs)]}
 >

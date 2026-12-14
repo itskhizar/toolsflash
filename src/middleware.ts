@@ -69,10 +69,23 @@ function renderGoneHtml(pathname: string): string {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const { url } = context;
+  const { url, request } = context;
   const rawPath = url.pathname;
   const normalized = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
   const lower = normalized.toLowerCase();
+
+  // 0. Enforce single canonical apex host (301 redirect www.toolsflash.org -> https://toolsflash.org)
+  if (!context.isPrerendered) {
+    const rawHost = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase()
+      .replace(/:\d+$/, '');
+    if (rawHost === 'www.toolsflash.org') {
+      const targetPath = normalized === '/' ? '/' : normalized;
+      return context.redirect(`https://toolsflash.org${targetPath}${url.search}`, 301);
+    }
+  }
 
   // 1. Permanently retired routes -> HTTP 410 Gone
   if (GONE_PATHS.has(lower)) {
