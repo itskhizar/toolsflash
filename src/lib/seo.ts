@@ -78,6 +78,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     slogan: SITE_TAGLINE,
     description: SITE_MISSION,
     url: siteUrl,
+    sameAs: ['https://github.com/itskhizar/toolsflash'],
     logo: {
       '@type': 'ImageObject',
       url: `${siteUrl}/favicon-192x192.png`,
