@@ -83,6 +83,14 @@ const bingVerification =
   process.env.PUBLIC_BING_VERIFICATION ??
   (typeof import.meta !== 'undefined' ? import.meta.env.PUBLIC_BING_VERIFICATION : '');
 
+const pinterestVerification =
+  process.env.PUBLIC_PINTEREST_VERIFICATION ??
+  (typeof import.meta !== 'undefined' ? import.meta.env.PUBLIC_PINTEREST_VERIFICATION : '') ??
+  '97f4c8d2b58222b3e42dad97d0782f06';
+
+const effectivePinterestVerification =
+  pinterestVerification || '97f4c8d2b58222b3e42dad97d0782f06';
+
 const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noindexFollow && !noAds;
 ---
 
@@ -118,6 +126,7 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
 }
 {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
 {bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
+{effectivePinterestVerification && <meta name="p:domain_verify" content={effectivePinterestVerification} />}
 
 <!-- Open Graph -->
 <meta property="og:locale" content="en_US" />

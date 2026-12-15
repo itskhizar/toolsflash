@@ -13,6 +13,8 @@ dist/
 !deploy/directus/.env.example
 
 # Secrets, SSH keys, and database data dumps
+google-service-account.json
+*service-account*.json
 *.dump
 *.sql.bak
 *.pem
