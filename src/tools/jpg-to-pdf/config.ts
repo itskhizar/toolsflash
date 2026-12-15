@@ -5,9 +5,9 @@ export const jpgToPdfConfig: ToolConfig = {
   name: 'JPG to PDF',
   category: 'pdf',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'JPG to PDF Converter Free - Images to PDF | ToolsFlash',
+  seoTitle: 'JPG to PDF Free - Convert Images to PDF | ToolsFlash',
   seoDescription:
-    'Convert JPG, PNG, and WebP images into a single clean PDF right in your browser. Customize page size, orientation, and margins with zero uploads.',
+    'Convert JPG, JPEG, PNG, and WebP images into one clean PDF right in your browser. Customize A4/Letter size, orientation, and margins with zero uploads.',
   h1: 'Convert JPG & Images to PDF',
   intro:
     'JPG to PDF combines one or more JPG, PNG, or WebP images into a cleanly sized PDF document, in your browser.',
@@ -60,5 +60,14 @@ export const jpgToPdfConfig: ToolConfig = {
     },
   ],
   related: ['merge-pdf', 'compress-image', 'heic-to-jpg'],
-  keywords: ['jpg to pdf', 'image to pdf', 'png to pdf', 'photos to pdf free', 'combine images to pdf'],
+  keywords: [
+    'jpg to pdf',
+    'jpeg to pdf',
+    'image to pdf',
+    'png to pdf',
+    'convert jpg to pdf online free',
+    'photos to pdf free',
+    'combine images to pdf',
+    'jpg to pdf without uploading',
+  ],
 };

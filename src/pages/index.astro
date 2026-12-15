@@ -32,23 +32,24 @@ Astro.response.headers.set(
 );
 
 const POPULAR_SLUGS = [
+  'jpg-to-pdf',
+  'pdf-to-word',
+  'pdf-to-jpg',
   'merge-pdf',
   'compress-pdf',
-  'pdf-to-word',
   'compress-image',
-  'jpg-to-pdf',
-  'split-pdf',
-  'word-counter',
+  'background-remover',
+  'crop-image',
   'csv-to-excel',
-  'qr-code-generator',
 ];
 
 const HERO_QUICK_LINKS = [
+  { label: 'JPG to PDF', href: '/pdf-tools/jpg-to-pdf' },
+  { label: 'PDF to Word', href: '/pdf-tools/pdf-to-word' },
+  { label: 'PDF to JPG', href: '/pdf-tools/pdf-to-jpg' },
   { label: 'Merge PDF', href: '/pdf-tools/merge-pdf' },
   { label: 'Compress PDF', href: '/pdf-tools/compress-pdf' },
-  { label: 'Compress Image', href: '/image-tools/compress-image' },
-  { label: 'JPG to PDF', href: '/pdf-tools/jpg-to-pdf' },
-  { label: 'CSV to Excel', href: '/file-tools/csv-to-excel' },
+  { label: 'Background Remover', href: '/image-tools/background-remover' },
 ];
 
 const popularTools = POPULAR_SLUGS.map((slug) => getToolConfigBySlug(slug)).filter(

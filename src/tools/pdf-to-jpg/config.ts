@@ -5,9 +5,9 @@ export const pdfToJpgConfig: ToolConfig = {
   name: 'PDF to JPG',
   category: 'pdf',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'PDF to JPG Converter Free - Export Images | ToolsFlash',
+  seoTitle: 'PDF to JPG Free - Convert PDF to Images | ToolsFlash',
   seoDescription:
-    'Convert PDF pages to high-resolution JPG or PNG images directly in your browser. Download single pages or all images in one ZIP with zero uploads.',
+    'Convert PDF pages to high-resolution JPG or PNG images free in your browser. Download single pages or all images in one ZIP—zero uploads or watermarks.',
   h1: 'Convert PDF to JPG Online',
   intro:
     'PDF to JPG renders every page of a PDF document into shareable JPG or PNG images, right in your browser.',
@@ -56,5 +56,13 @@ export const pdfToJpgConfig: ToolConfig = {
     },
   ],
   related: ['jpg-to-pdf', 'compress-image', 'split-pdf'],
-  keywords: ['pdf to jpg', 'convert pdf to image', 'pdf to png', 'extract pdf pages as jpg'],
+  keywords: [
+    'pdf to jpg',
+    'pdf to jpeg',
+    'convert pdf to image',
+    'save pdf as jpg',
+    'pdf to png',
+    'extract pdf pages as jpg',
+    'pdf to jpg high resolution free',
+  ],
 };

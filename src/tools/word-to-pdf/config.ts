@@ -56,5 +56,12 @@ export const wordToPdfConfig: ToolConfig = {
     },
   ],
   related: ['pdf-to-word', 'merge-pdf', 'resume-builder'],
-  keywords: ['word to pdf', 'docx to pdf', 'convert word to pdf free', 'docx to pdf browser'],
+  keywords: [
+    'word to pdf',
+    'docx to pdf',
+    'convert word to pdf free',
+    'convert doc to pdf online',
+    'microsoft word to pdf no upload',
+    'docx to pdf browser',
+  ],
 };

@@ -1150,6 +1150,309 @@ async function main() {
     );
     console.log('[db:init] Verified flagship Cubic Inches to Cubic Feet guide (/blog/cu-in-to-cu-ft).');
 
+    // 5g. Seed flagship JPG to PDF SEO/GEO/AEO guide (idempotent — ON CONFLICT DO NOTHING)
+    const jpgToPdfArticleHtml = `<p><strong>Quick answer:</strong> To convert JPG, PNG, or WebP photos into a clean PDF without uploading your files to a remote server, open <a href="/pdf-tools/jpg-to-pdf">ToolsFlash JPG to PDF</a>, drop your images in order, select <strong>A4</strong>, <strong>US Letter</strong>, or <strong>Fit to Image</strong>, and click <strong>Convert to PDF</strong>. Your document is assembled locally in browser memory via <code>pdf-lib</code> with zero watermarks and zero file uploads.</p>
+
+<h2>Why Convert JPG to PDF in Your Browser Instead of Cloud Converters?</h2>
+<p>Every day, millions of people search for a fast way to turn phone photos of receipts, passports, signed forms, or lecture slides into a single PDF attachment. Traditional cloud converters require you to transmit every image over the internet to third-party storage servers before sending a PDF back. With a browser-side <strong>jpg to pdf</strong> converter, your photos never leave your laptop or smartphone.</p>
+<ul>
+  <li><strong>Zero cloud uploads:</strong> Sensitive IDs, tax receipts, medical invoices, and family photos stay strictly inside your browser tab.</li>
+  <li><strong>No watermarks or page caps:</strong> Combine 2 or 50 photos into one clean document without signing up or hitting a 2-file paywall.</li>
+  <li><strong>Consistent page framing:</strong> Automatically match portrait and landscape orientations so every page prints cleanly without clipped edges.</li>
+  <li><strong>Multi-format support:</strong> Mix JPG/JPEG, PNG, and WebP images in the exact same PDF packet.</li>
+</ul>
+
+<h2>JPG to PDF Page Size &amp; Margin Comparison</h2>
+<p>Choosing the right page layout prevents awkward white borders or cropped text when your recipient prints the PDF. Use this quick reference table before clicking Convert:</p>
+<table>
+  <thead>
+    <tr>
+      <th>Page Mode</th>
+      <th>Dimensions</th>
+      <th>Best Use Case</th>
+      <th>Recommended Margin</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>A4 (Auto Orientation)</strong></td>
+      <td>210 &times; 297 mm</td>
+      <td>International visas, university admissions, UK/EU/Asia invoices</td>
+      <td>Small or Medium</td>
+    </tr>
+    <tr>
+      <td><strong>US Letter (Auto Orientation)</strong></td>
+      <td>8.5 &times; 11 in</td>
+      <td>North American tax filings, HR forms, standard US printers</td>
+      <td>Small or Medium</td>
+    </tr>
+    <tr>
+      <td><strong>Fit to Image</strong></td>
+      <td>Matches exact photo pixels</td>
+      <td>Presentation slides, design mockups, full-bleed digital portfolios</td>
+      <td>No Margin (0 px)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>How to Convert JPG to PDF Free in 4 Steps</h2>
+<ol>
+  <li><strong>Open the local converter:</strong> Visit <a href="/pdf-tools/jpg-to-pdf">ToolsFlash JPG to PDF</a> in Chrome, Safari, Edge, or Firefox on desktop or mobile.</li>
+  <li><strong>Add and reorder your images:</strong> Drag and drop one or more JPG, PNG, or WebP files into the workspace, then use the up/down arrows to set the exact reading sequence.</li>
+  <li><strong>Pick page size, orientation, and margins:</strong> Choose <strong>A4</strong> or <strong>US Letter</strong> with <strong>Auto Orientation</strong> for printable paperwork, or <strong>Fit to Image</strong> with <strong>No Margin</strong> for edge-to-edge slides.</li>
+  <li><strong>Build and download locally:</strong> Click <strong>Convert to PDF</strong> to package your pages with <code>pdf-lib</code> inside browser RAM, then save your watermark-free PDF instantly.</li>
+</ol>
+
+<h2>Pro Tips for Smaller, Cleaner Image-to-PDF Files</h2>
+<ul>
+  <li><strong>Convert iPhone HEIC photos first:</strong> Modern iPhones save camera shots as <code>.heic</code>. Run them through <a href="/image-tools/heic-to-jpg">ToolsFlash HEIC to JPG</a> locally before building your PDF.</li>
+  <li><strong>Shrink oversized phone photos before embedding:</strong> A 12-megapixel camera photo can weigh 4&ndash;6 MB. Run large batches through <a href="/image-tools/compress-image">ToolsFlash Compress Image</a> first or shrink the finished packet with <a href="/pdf-tools/compress-pdf">ToolsFlash Compress PDF</a> to stay under strict 1 MB or 2 MB upload limits.</li>
+  <li><strong>Combine with existing PDFs:</strong> Need your scanned ID photos attached behind a typed cover letter? Join them locally using <a href="/pdf-tools/merge-pdf">ToolsFlash Merge PDF</a>.</li>
+  <li><strong>Crop messy desk edges first:</strong> Trim table edges or shadows around paper scans with <a href="/image-tools/crop-image">ToolsFlash Crop Image</a> so your final PDF looks like a flat-bed office scan.</li>
+</ul>
+
+<blockquote><p><strong>Need the reverse conversion?</strong> Use <a href="/pdf-tools/pdf-to-jpg">ToolsFlash PDF to JPG</a> to export every PDF page as crisp JPG or PNG images bundled into a single ZIP file. Want to learn how browser tools protect your files? Read our <a href="/blog/are-free-online-pdf-tools-safe-browser-vs-cloud">Browser vs. Cloud PDF Safety Guide</a>.</p></blockquote>
+
+<h2>Privacy &amp; Honest Browser-Side Limits</h2>
+<p>ToolsFlash uses the open-source <code>pdf-lib</code> engine inside your browser tab, so zero image bytes touch a remote server. Keep two honest browser constraints in mind: first, embedded photos remain raster images inside the PDF (use <a href="/text-tools/ocr-image-to-text">OCR Image to Text</a> if you need selectable text from a scan); second, keep single batches under 100 MB on mobile devices so your phone browser stays responsive.</p>`;
+
+    const jpgToPdfWordCount = jpgToPdfArticleHtml
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .split(' ').length;
+    const jpgToPdfReadTime = Math.max(1, Math.ceil(jpgToPdfWordCount / 220));
+
+    await pool.query(
+      `INSERT INTO posts (
+        title, slug, excerpt, content,
+        cover_image, cover_alt, cover_caption, og_image,
+        category_id, author_id, created_by_user_id, related_tool,
+        primary_keyword, secondary_keywords, search_intent, tags, faqs,
+        seo_title, seo_description, word_count, reading_time_minutes,
+        status, publish_date, featured, noindex
+      ) VALUES (
+        $1, $2, $3, $4,
+        $5, $6, $7, $8,
+        $9, $10, $11, $12,
+        $13, $14::jsonb, $15, $16::jsonb, $17::jsonb,
+        $18, $19, $20, $21,
+        'published', NOW(), TRUE, FALSE
+      )
+      ON CONFLICT (slug) DO NOTHING`,
+      [
+        'How to Convert JPG to PDF Free Without Uploading (2026 Guide)',
+        'how-to-convert-jpg-to-pdf-free-without-uploading',
+        'Convert JPG, PNG, and WebP photos into a clean A4, US Letter, or Fit-to-Image PDF directly in your browser—zero server uploads, watermarks, or page limits.',
+        jpgToPdfArticleHtml,
+        '/images/blog/how-to-convert-jpg-to-pdf-free-without-uploading.webp',
+        'How to convert JPG to PDF free without uploading using ToolsFlash local browser pdf-lib processing',
+        'Turn JPG, PNG, and WebP images into a properly ordered PDF directly inside your browser—zero server uploads.',
+        '/images/blog/how-to-convert-jpg-to-pdf-free-without-uploading.webp',
+        catRow.rows[0]?.id ?? null,
+        authorRow.rows[0]?.id ?? null,
+        adminRow.rows[0]?.id ?? null,
+        'jpg-to-pdf',
+        'convert jpg to pdf free without uploading',
+        JSON.stringify([
+          'jpg to pdf',
+          'how to convert jpg to pdf',
+          'images to pdf free',
+          'png to pdf online no upload',
+          'combine photos into one pdf',
+          'jpeg to pdf converter',
+        ]),
+        'how-to',
+        JSON.stringify(['jpg-to-pdf', 'pdf-tools', 'image-to-pdf', 'privacy']),
+        JSON.stringify([
+          {
+            question: 'How do I convert multiple JPG images into one PDF for free?',
+            answer:
+              'Open ToolsFlash JPG to PDF, drag and drop all your JPG, PNG, or WebP photos at once, arrange them in the desired order, pick A4, US Letter, or Fit to Image, and click Convert to PDF to download one combined file.',
+          },
+          {
+            question: 'Can I convert JPG to PDF without uploading my photos to a server?',
+            answer:
+              'Yes. ToolsFlash runs pdf-lib strictly inside your web browser memory, so ID scans, receipts, and personal photos are never uploaded to external servers.',
+          },
+          {
+            question: 'Does JPG to PDF support PNG and WebP images too?',
+            answer:
+              'Yes. You can mix JPG/JPEG, PNG, and WebP images in a single PDF. For Apple HEIC photos, convert them locally with HEIC to JPG first.',
+          },
+          {
+            question: 'How do I keep my image-based PDF under 1 MB or 2 MB?',
+            answer:
+              'Run large smartphone photos through Compress Image before converting, or shrink the finished document using ToolsFlash Compress PDF.',
+          },
+          {
+            question: 'Will a watermark be added to my converted PDF?',
+            answer:
+              'Never. ToolsFlash exports clean, watermark-free PDFs with no signup walls or daily limits.',
+          },
+        ]),
+        'How to Convert JPG to PDF Free Without Uploading | ToolsFlash',
+        'Convert JPG, PNG, and WebP photos into one clean A4 or US Letter PDF right in your browser. Step-by-step guide with zero uploads, signups, or watermarks.',
+        jpgToPdfWordCount,
+        jpgToPdfReadTime,
+      ]
+    );
+    console.log('[db:init] Verified flagship JPG to PDF guide (/blog/how-to-convert-jpg-to-pdf-free-without-uploading).');
+
+    // 5h. Seed flagship Privacy & Browser vs Cloud PDF Safety guide (idempotent — ON CONFLICT DO NOTHING)
+    const pdfSafetyArticleHtml = `<p><strong>Quick answer:</strong> Free online PDF tools are only as safe as where your file is processed. Cloud-upload converters (such as iLovePDF, Smallpdf, or TinyWow) transmit your document to remote servers and typically auto-delete it after 1&ndash;2 hours, whereas <strong>browser-side tools like <a href="/pdf-tools">ToolsFlash</a> process PDFs 100% locally in your device RAM with zero server uploads</strong>.</p>
+
+<h2>Why Document Privacy Matters When Using Free Online PDF Tools</h2>
+<p>People routinely convert tax returns, bank statements, employment contracts, medical records, and passport scans with free web utilities. Even when a reputable cloud platform uses HTTPS encryption and schedules automatic file deletion, uploading confidential files still creates a temporary copy on third-party infrastructure outside your control—which can violate corporate NDA, HIPAA, or internal GDPR data-handling rules.</p>
+
+<h2>Browser-Side Local Tools vs. Cloud-Upload Auto-Delete Tools</h2>
+<p>Understanding the architectural difference helps you pick the right tool for every document:</p>
+<table>
+  <thead>
+    <tr>
+      <th>Security &amp; Workflow Factor</th>
+      <th>Browser-Side Tools (ToolsFlash)</th>
+      <th>Cloud-Upload Converters (iLovePDF, TinyWow, Smallpdf)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Where Files Are Processed</strong></td>
+      <td>100% locally inside your browser tab (RAM)</td>
+      <td>Uploaded to remote cloud servers</td>
+    </tr>
+    <tr>
+      <td><strong>Server Storage &amp; Retention</strong></td>
+      <td>Zero bytes ever leave your device</td>
+      <td>Stored temporarily (usually 1&ndash;2 hours before auto-deletion)</td>
+    </tr>
+    <tr>
+      <td><strong>Independent Verification</strong></td>
+      <td>Verifiable in Chrome/Edge DevTools (F12 &rarr; Network tab shows 0 upload requests)</td>
+      <td>Must trust vendor privacy policy &amp; server deletion logs</td>
+    </tr>
+    <tr>
+      <td><strong>Speed on Large Files</strong></td>
+      <td>Instant start (no upload/download wait)</td>
+      <td>Depends on internet upload bandwidth</td>
+    </tr>
+    <tr>
+      <td><strong>Daily Caps &amp; Account Walls</strong></td>
+      <td>Free, unlimited, zero watermarks</td>
+      <td>Often rate-limited or gated behind Pro tiers for batch/OCR jobs</td>
+    </tr>
+    <tr>
+      <td><strong>Best Fit</strong></td>
+      <td>Contracts, IDs, resumes, tax PDFs, daily private conversions</td>
+      <td>Heavy server-side OCR or enterprise cloud storage integrations</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>How to Verify Any Online PDF Tool Never Uploads Your Files (30-Second Test)</h2>
+<p>You never have to take a website&rsquo;s privacy badge on faith. Run this 4-step verification in any desktop browser before processing a sensitive document:</p>
+<ol>
+  <li><strong>Open Developer Tools:</strong> Press <code>F12</code> (Windows/Linux) or <code>Cmd + Option + I</code> (macOS) and click the <strong>Network</strong> tab.</li>
+  <li><strong>Clear the log:</strong> Click the clear icon and filter by <strong>Fetch/XHR</strong> so you only see data requests.</li>
+  <li><strong>Run a sample PDF action:</strong> Open <a href="/pdf-tools/merge-pdf">ToolsFlash Merge PDF</a> or <a href="/pdf-tools/compress-pdf">Compress PDF</a> and process a test file.</li>
+  <li><strong>Inspect network traffic:</strong> Confirm that zero <code>POST</code> or <code>PUT</code> file-upload requests appear. Because the work runs locally via <code>pdf-lib</code> and <code>PDF.js</code>, you can even toggle Airplane Mode after the page loads and keep converting.</li>
+</ol>
+
+<h2>Best Browser-Side Tools for Everyday Private Document Tasks</h2>
+<ul>
+  <li><strong>Combine contracts &amp; statements:</strong> <a href="/pdf-tools/merge-pdf">Merge PDF</a> joins files at the PDF object level while keeping selectable text intact.</li>
+  <li><strong>Shrink files for email or visa portals:</strong> <a href="/pdf-tools/compress-pdf">Compress PDF</a> offers Lossless, Balanced, and Maximum modes (see our <a href="/blog/how-to-compress-pdf-without-losing-quality">Compress PDF Quality Guide</a>).</li>
+  <li><strong>Turn ID or receipt photos into PDFs:</strong> <a href="/pdf-tools/jpg-to-pdf">JPG to PDF</a> packages photos locally without touching cloud servers.</li>
+  <li><strong>Edit text in Word or export pages as images:</strong> Use <a href="/pdf-tools/pdf-to-word">PDF to Word</a>, <a href="/pdf-tools/word-to-pdf">Word to PDF</a>, and <a href="/pdf-tools/pdf-to-jpg">PDF to JPG</a> locally.</li>
+  <li><strong>Sign or protect confidential PDFs:</strong> Add visual signatures with <a href="/pdf-tools/sign-pdf">Sign PDF</a> or lock files with <a href="/pdf-tools/protect-pdf">Protect PDF</a> right on your device.</li>
+</ul>
+
+<h2>Privacy &amp; Honest Browser-Side Limits</h2>
+<p>Client-side processing gives you maximum privacy, but it relies on your own device&rsquo;s CPU and browser memory. For very large 250 MB+ scanned archives or complex multi-column magazine layouts requiring server-grade AI OCR, dedicated desktop software or vetted enterprise cloud tools can be faster. For 95% of everyday office, student, and personal documents under 100 MB, browser-side processing delivers faster turnaround and stronger zero-upload privacy.</p>`;
+
+    const pdfSafetyWordCount = pdfSafetyArticleHtml
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .split(' ').length;
+    const pdfSafetyReadTime = Math.max(1, Math.ceil(pdfSafetyWordCount / 220));
+
+    await pool.query(
+      `INSERT INTO posts (
+        title, slug, excerpt, content,
+        cover_image, cover_alt, cover_caption, og_image,
+        category_id, author_id, created_by_user_id, related_tool,
+        primary_keyword, secondary_keywords, search_intent, tags, faqs,
+        seo_title, seo_description, word_count, reading_time_minutes,
+        status, publish_date, featured, noindex
+      ) VALUES (
+        $1, $2, $3, $4,
+        $5, $6, $7, $8,
+        $9, $10, $11, $12,
+        $13, $14::jsonb, $15, $16::jsonb, $17::jsonb,
+        $18, $19, $20, $21,
+        'published', NOW(), TRUE, FALSE
+      )
+      ON CONFLICT (slug) DO NOTHING`,
+      [
+        'Are Free Online PDF Tools Safe? Browser-Side vs. Cloud Uploads (2026)',
+        'are-free-online-pdf-tools-safe-browser-vs-cloud',
+        'Learn whether free online PDF converters are safe, how browser-side tools compare to cloud-upload sites like iLovePDF and TinyWow, and how to verify zero uploads in 30 seconds.',
+        pdfSafetyArticleHtml,
+        '/images/blog/are-free-online-pdf-tools-safe-browser-vs-cloud.webp',
+        'Comparison of browser-side local PDF processing versus cloud-upload auto-delete PDF tools for document privacy',
+        'Verify with your browser Network tab that sensitive PDFs never leave your device when using local browser tools.',
+        '/images/blog/are-free-online-pdf-tools-safe-browser-vs-cloud.webp',
+        catRow.rows[0]?.id ?? null,
+        authorRow.rows[0]?.id ?? null,
+        adminRow.rows[0]?.id ?? null,
+        'compress-pdf',
+        'are free online pdf tools safe',
+        JSON.stringify([
+          'safe pdf converter no upload',
+          'private pdf tools online',
+          'browser vs cloud pdf tools',
+          'is ilovepdf safe for confidential documents',
+          'offline browser pdf converter',
+          'gdpr safe pdf tools',
+        ]),
+        'comparison',
+        JSON.stringify(['pdf-privacy', 'security', 'pdf-tools', 'browser-tools']),
+        JSON.stringify([
+          {
+            question: 'Are free online PDF converters safe for tax returns or bank statements?',
+            answer:
+              'Cloud-upload converters temporarily store your files on remote servers even when they promise auto-deletion after 1 to 2 hours. For tax returns, IDs, or signed contracts, browser-side tools like ToolsFlash are significantly safer because files stay strictly in your local browser memory.',
+          },
+          {
+            question: 'How can I check if a PDF website actually uploads my file?',
+            answer:
+              'Open your browser Developer Tools (F12), switch to the Network tab, and run the tool on a test file. A true browser-side tool sends zero POST or PUT file upload requests.',
+          },
+          {
+            question: 'How does ToolsFlash compare to iLovePDF or TinyWow for privacy?',
+            answer:
+              'While iLovePDF and TinyWow upload files to remote servers and delete them later, ToolsFlash runs pdf-lib, PDF.js, and HTML5 Canvas directly inside your browser so your documents never leave your device.',
+          },
+          {
+            question: 'Do browser-side PDF tools work offline after the page loads?',
+            answer:
+              'Yes. For pure local tools like Merge PDF, Split PDF, JPG to PDF, and Compress PDF, once the page scripts are loaded in your tab, processing works without sending any document data over the internet.',
+          },
+          {
+            question: 'Are there any limitations to browser-side PDF processing?',
+            answer:
+              'Because processing uses your device RAM rather than a remote server cluster, keeping individual batches under 100 MB ensures fast, smooth performance on laptops and smartphones.',
+          },
+        ]),
+        'Are Free Online PDF Tools Safe? Browser vs Cloud | ToolsFlash',
+        'Compare browser-side zero-upload PDF tools against cloud auto-delete sites like iLovePDF and TinyWow. Learn the 30-second F12 test to verify file privacy.',
+        pdfSafetyWordCount,
+        pdfSafetyReadTime,
+      ]
+    );
+    console.log('[db:init] Verified flagship PDF Safety comparison guide (/blog/are-free-online-pdf-tools-safe-browser-vs-cloud).');
+
     // 6. Summary counts
     const counts = await pool.query(`
       SELECT
