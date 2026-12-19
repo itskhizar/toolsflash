@@ -47,6 +47,18 @@ const currentPath = Astro.url.pathname;
         }
       })();
     </script>
+    <!-- Canonical host guard: statically prerendered pages bypass server middleware, so force apex host client-side -->
+    <script is:inline>
+      (() => {
+        try {
+          if (location.hostname === 'www.toolsflash.org') {
+            location.replace('https://toolsflash.org' + location.pathname + location.search + location.hash);
+          }
+        } catch {
+          // Ignore
+        }
+      })();
+    </script>
     <Seo {...seoProps} />
   </head>
   <body class="flex min-h-screen flex-col bg-surface text-on-surface font-body antialiased">

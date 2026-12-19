@@ -31,6 +31,14 @@ export const STATIC_REDIRECTS: Record<string, string> = {
   '/blog/image-to-text-converter-extract-text-from-jpg-png-images': '/text-tools/ocr-image-to-text',
   '/blog/background-studio-as-an-ai-image-tool': '/image-tools/background-remover',
   '/blog/best-new-and-emerging-technologies-in-2026': '/blog',
+  '/pdf-merge': '/pdf-tools/merge-pdf',
+  '/merge': '/pdf-tools/merge-pdf',
+  '/bg-remove': '/image-tools/background-remover',
+  '/image-watermark': '/image-tools',
+  '/blog/bg-color-changer-replace-image-background-with-solid-colors-toolsflash': '/image-tools/background-remover',
+  '/blog/remove-image-background-free-online-a-simple-guide-to-clean-professional-images': '/image-tools/background-remover',
+  '/blog/why-do-we-use-an-image-compressor-benefits-uses-and-how-it-works': '/image-tools/compress-image',
+  '/blog/category/video-tools': '/blog',
 };
 
 /**
@@ -58,6 +66,9 @@ const GONE_PATHS = new Set([
   '/blog/revolutionizing-design-integrating-ai-image-generation-into-your-workflow',
   '/blog/url-shortener-what-it-is-how-it-works-and-how-to-shorten-a-link',
   '/blog/javatpoint',
+  '/image-generator',
+  '/blog/qissanect-com-technology-digital-innovation',
+  '/blog/spark-plug-gap-tool-a-complete-guide-for-accurate-spark-plug-adjustment',
 ]);
 
 function renderGoneHtml(pathname: string): string {

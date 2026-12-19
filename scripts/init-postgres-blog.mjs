@@ -1453,6 +1453,58 @@ async function main() {
     );
     console.log('[db:init] Verified flagship PDF Safety comparison guide (/blog/are-free-online-pdf-tools-safe-browser-vs-cloud).');
 
+    // 5i. Seed additional flagship guides from scripts/blog-guides.mjs (idempotent — never overwrites CMS edits)
+    const { FLAGSHIP_GUIDES } = await import('./blog-guides.mjs');
+    for (const g of FLAGSHIP_GUIDES) {
+      const gCat = await pool.query(`SELECT id FROM categories WHERE slug = $1 LIMIT 1`, [g.categorySlug]);
+      const plain = g.content.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const gWords = plain.split(' ').length;
+      const gRead = Math.max(1, Math.ceil(gWords / 220));
+      const cover = `/images/blog/${g.slug}.webp`;
+      await pool.query(
+        `INSERT INTO posts (
+          title, slug, excerpt, content,
+          cover_image, cover_alt, cover_caption, og_image,
+          category_id, author_id, created_by_user_id, related_tool,
+          primary_keyword, secondary_keywords, search_intent, tags, faqs,
+          seo_title, seo_description, canonical_url, noindex, is_featured,
+          word_count, reading_time, status, publish_date
+        ) VALUES (
+          $1, $2, $3, $4,
+          $5, $6, $7, $8,
+          $9, $10, $11, $12,
+          $13, $14::jsonb, $15, $16::jsonb, $17::jsonb,
+          $18, $19, '', FALSE, FALSE,
+          $20, $21, 'published', NOW()
+        )
+        ON CONFLICT (slug) DO NOTHING`,
+        [
+          g.title,
+          g.slug,
+          g.excerpt,
+          g.content,
+          cover,
+          g.coverAlt,
+          g.coverCaption,
+          cover,
+          gCat.rows[0]?.id ?? catRow.rows[0]?.id ?? null,
+          authorRow.rows[0]?.id ?? null,
+          adminRow.rows[0]?.id ?? null,
+          g.relatedTool,
+          g.primaryKeyword,
+          JSON.stringify(g.secondaryKeywords),
+          g.searchIntent,
+          JSON.stringify(g.tags),
+          JSON.stringify(g.faqs),
+          g.seoTitle,
+          g.seoDescription,
+          gWords,
+          gRead,
+        ]
+      );
+      console.log(`[db:init] Verified flagship guide (/blog/${g.slug}).`);
+    }
+
     // 6. Summary counts
     const counts = await pool.query(`
       SELECT

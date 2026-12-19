@@ -102,6 +102,7 @@ jobs:
             ecosystem.config.cjs
             scripts/test-smtp.mjs
             scripts/init-postgres-blog.mjs
+            scripts/blog-guides.mjs
             !dist/**/.env*
           retention-days: 3
 
@@ -156,6 +157,7 @@ jobs:
           scp -P "${{ secrets.VPS_PORT || 22 }}" \
             deploy_bundle/scripts/test-smtp.mjs \
             deploy_bundle/scripts/init-postgres-blog.mjs \
+            deploy_bundle/scripts/blog-guides.mjs \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/toolsflash/scripts/"
 
           scp -P "${{ secrets.VPS_PORT || 22 }}" \
