@@ -26,7 +26,11 @@ export const STATIC_REDIRECTS: Record<string, string> = {
   '/meme-generator': '/image-tools',
   '/blog/salary-to-hourly-calculator': '/calculators/salary-to-hourly-calculator',
   '/blog/image-rotator-a-simple-tool-for-perfect-image-orientation': '/image-tools/crop-image',
-  '/blog/image-compressor-to-50kb-compress-jpeg-png-online-for-free': '/image-tools/compress-image',
+  '/blog/image-compressor-to-50kb-compress-jpeg-png-online-for-free': '/blog/how-to-compress-image-to-50kb-100kb-200kb-online-free',
+  '/blog/compress-images-for-email-and-web': '/blog/how-to-compress-image-to-50kb-100kb-200kb-online-free',
+  '/blog/qr-code-generator-for-flash-tools-a-complete-guide': '/developer-tools/qr-code-generator',
+  '/blog/qr-scanner-a-fast-and-convenient-way-to-access-information': '/developer-tools/qr-code-generator',
+  '/blog/meme-generator-tools-create-and-share-funny-memes-easily': '/image-tools',
   '/blog/image-to-text-what-it-is-and-how-to-extract-text-from-images': '/text-tools/ocr-image-to-text',
   '/blog/image-to-text-converter-extract-text-from-jpg-png-images': '/text-tools/ocr-image-to-text',
   '/blog/background-studio-as-an-ai-image-tool': '/image-tools/background-remover',
@@ -69,6 +73,10 @@ const GONE_PATHS = new Set([
   '/image-generator',
   '/blog/qissanect-com-technology-digital-innovation',
   '/blog/spark-plug-gap-tool-a-complete-guide-for-accurate-spark-plug-adjustment',
+  '/blog/the-complete-guide-to-link-shorteners-why-they-matter-and-how-to-use-them',
+  '/blog/the-power-of-voice-over-bringing-words-to-life',
+  '/blog/noodletools-a-complete-guide-for-students-and-researchers',
+  '/blog/autocad-tool-a-complete-guide-for-designers-and-engineers',
 ]);
 
 function renderGoneHtml(pathname: string): string {
