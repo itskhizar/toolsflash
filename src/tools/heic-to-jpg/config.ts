@@ -57,5 +57,13 @@ export const heicToJpgConfig: ToolConfig = {
     },
   ],
   related: ['image-converter', 'compress-image', 'resize-image', 'jpg-to-pdf'],
-  keywords: ['heic to jpg', 'convert iphone photo to jpg', 'heif to jpeg', 'heic converter free'],
+  keywords: [
+    'heic to jpg',
+    'heic to jpg converter free',
+    'convert iphone photo to jpg',
+    'convert heic to jpg on windows',
+    'heif to jpeg',
+    'heic to png online',
+    'batch heic converter no upload',
+  ],
 };

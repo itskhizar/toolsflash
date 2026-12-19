@@ -60,8 +60,11 @@ export const loanEmiCalculatorConfig: ToolConfig = {
   keywords: [
     'loan calculator',
     'emi calculator',
+    'home loan emi calculator',
     'mortgage payment calculator',
     'auto loan calculator',
+    'personal loan calculator',
     'amortization schedule calculator',
+    'monthly interest calculator',
   ],
 };

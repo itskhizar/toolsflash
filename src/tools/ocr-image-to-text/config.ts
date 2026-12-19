@@ -6,9 +6,9 @@ export const ocrImageToTextConfig: ToolConfig = {
   category: 'text',
   badge: 'OCR',
   privacyBadge: 'Image stays local — language data loads on demand',
-  seoTitle: 'Free Image to Text (OCR) Online - Extract Text | ToolsFlash',
+  seoTitle: 'OCR Online Image to Text Free - Extract Text | ToolsFlash',
   seoDescription:
-    'Extract editable text from screenshots, scanned pages, and photos right in your browser using Tesseract.js OCR. Your image stays on your device.',
+    'Free online OCR image to text converter. Extract editable text from JPG, PNG screenshots, receipts, and scanned pages locally in your browser—zero uploads.',
   h1: 'Image to Text Converter (Free Online OCR)',
   intro:
     'OCR (Image to Text) extracts copyable, editable text from screenshots, receipts, and scanned document photos in your browser.',

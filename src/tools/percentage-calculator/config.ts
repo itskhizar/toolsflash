@@ -59,8 +59,12 @@ export const percentageCalculatorConfig: ToolConfig = {
   related: ['loan-emi-calculator', 'currency-converter', 'unit-converter'],
   keywords: [
     'percentage calculator',
+    'how to calculate percentage',
     'percent increase calculator',
+    'percentage decrease calculator',
+    'percentage difference calculator',
     'discount calculator',
+    'sales tax calculator',
     'percentage change formula',
   ],
 };

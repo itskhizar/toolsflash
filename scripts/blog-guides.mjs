@@ -254,4 +254,251 @@ export const FLAGSHIP_GUIDES = [
       },
     ],
   },
+  {
+    slug: 'how-to-extract-text-from-image-free-online-ocr',
+    title: 'How to Extract Text from an Image Free Online (Private OCR Guide)',
+    excerpt:
+      'Extract copyable text from JPG, PNG screenshots, receipts, and scanned pages free in your browser using local Tesseract.js OCR—zero image uploads.',
+    categorySlug: 'productivity',
+    relatedTool: 'ocr-image-to-text',
+    primaryKeyword: 'ocr online image to text',
+    secondaryKeywords: [
+      'extract text from image',
+      'image to text converter free',
+      'copy text from screenshot online',
+      'jpg to text ocr',
+      'private ocr without uploading',
+    ],
+    searchIntent: 'how-to',
+    tags: ['ocr', 'image-to-text', 'text-tools', 'privacy'],
+    seoTitle: 'How to Extract Text from an Image Free (OCR) | ToolsFlash',
+    seoDescription:
+      'Extract editable text from JPG, PNG screenshots, receipts, and scanned documents free with local browser OCR. Step-by-step accuracy tips, zero uploads.',
+    coverAlt: 'Screenshot and scanned page converted into editable copyable text using local browser OCR',
+    coverCaption: 'Copy text from screenshots, receipts, and scanned pages directly inside your browser.',
+    content: `<p><strong>Quick answer:</strong> To extract editable text from a JPG, PNG, or WebP screenshot without uploading your image to a cloud server, open <a href="/text-tools/ocr-image-to-text">ToolsFlash OCR (Image to Text)</a>, drop your image, select the matching language, and click <strong>Extract Text (OCR)</strong>. The open-source <code>Tesseract.js</code> WebAssembly engine scans your picture locally inside your browser tab.</p>
+
+<h2>When to Use Browser OCR vs. Direct PDF Extraction</h2>
+<p>Choosing the right extraction method saves time and improves word accuracy:</p>
+<table>
+  <thead>
+    <tr><th>Source File</th><th>Selectable Text?</th><th>Best ToolsFlash Tool</th><th>Expected Accuracy</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Screenshot / Phone Photo (JPG, PNG, WebP)</strong></td><td>No (flat pixels)</td><td><a href="/text-tools/ocr-image-to-text">OCR Image to Text</a></td><td>High on clear printed text</td></tr>
+    <tr><td><strong>Scanned Paper PDF</strong></td><td>No (raster scan)</td><td><a href="/pdf-tools/pdf-to-jpg">PDF to JPG</a> &rarr; <a href="/text-tools/ocr-image-to-text">OCR Image to Text</a></td><td>High at 2.5x High-Res scale</td></tr>
+    <tr><td><strong>Digitally Exported PDF</strong></td><td>Yes</td><td><a href="/pdf-tools/pdf-to-word">PDF to Word</a></td><td>Near 100% exact text</td></tr>
+  </tbody>
+</table>
+
+<h2>How to Extract Text from an Image in 4 Steps</h2>
+<ol>
+  <li><strong>Open the OCR tool:</strong> Visit <a href="/text-tools/ocr-image-to-text">OCR Image to Text</a> in any modern desktop or mobile browser.</li>
+  <li><strong>Drop your screenshot or scan:</strong> Add a JPG, PNG, or WebP file from your device.</li>
+  <li><strong>Choose the document language:</strong> Pick English, Spanish, French, German, or Portuguese to match the text in your image.</li>
+  <li><strong>Scan and copy:</strong> Click <strong>Extract Text (OCR)</strong>, review the recognized text, and click <strong>Copy Text</strong> or download as <code>.txt</code>.</li>
+</ol>
+
+<h2>4 Quick Tips to Boost OCR Accuracy</h2>
+<ul>
+  <li><strong>Crop out dark borders and desk backgrounds:</strong> Trim everything outside the text block first with <a href="/image-tools/crop-image">Crop Image</a> so Tesseract focuses strictly on letters.</li>
+  <li><strong>Use high-resolution exports for scanned PDFs:</strong> When converting a scanned PDF with <a href="/pdf-tools/pdf-to-jpg">PDF to JPG</a>, pick <strong>High-Res (2.5x)</strong> PNG output.</li>
+  <li><strong>Clean up or count extracted text:</strong> Check word length with <a href="/text-tools/word-counter">Word Counter</a> or convert the clean text straight into a document with <a href="/text-tools/text-to-pdf">Text to PDF</a>.</li>
+  <li><strong>Keep receipts and IDs off cloud servers:</strong> Learn why local browser processing protects sensitive files in our <a href="/blog/are-free-online-pdf-tools-safe-browser-vs-cloud">Browser vs. Cloud Safety Guide</a>.</li>
+</ul>
+
+<h2>Privacy &amp; Honest Browser Limits</h2>
+<p>Your image never leaves your device; your browser only fetches the open-source <code>Tesseract.js</code> language model on demand when you click scan. Honest limitations: cursive handwriting, heavy glare, or low-contrast stylized fonts reduce accuracy, and complex multi-column tables are extracted as plain linear text.</p>`,
+    faqs: [
+      {
+        question: 'How do I copy text from an image or screenshot for free?',
+        answer:
+          'Open ToolsFlash OCR (Image to Text), drop your JPG, PNG, or WebP screenshot, choose the language, and click Extract Text (OCR). You can copy the text or download a .txt file immediately.',
+      },
+      {
+        question: 'Are my receipts or scanned IDs uploaded to a cloud OCR server?',
+        answer:
+          'No. Tesseract.js runs locally inside your browser using WebAssembly. Only the open-source language training file is downloaded on demand while your image stays on your device.',
+      },
+      {
+        question: 'How can I extract text from a scanned PDF?',
+        answer:
+          'First render the scanned PDF pages to High-Res (2.5x) PNG images using ToolsFlash PDF to JPG, then run those images through OCR Image to Text.',
+      },
+      {
+        question: 'Why does cropping an image improve OCR accuracy?',
+        answer:
+          'Removing dark borders, shadows, and unrelated icons lets the OCR engine focus strictly on text lines, significantly reducing stray characters.',
+      },
+      {
+        question: 'Does browser OCR work on cursive handwriting?',
+        answer:
+          'Tesseract.js is designed for crisp printed or typed text. Clear block printing may recognize partially, while cursive handwriting and blurry photos have lower accuracy.',
+      },
+    ],
+  },
+  {
+    slug: 'how-to-convert-iphone-heic-to-jpg-free-on-windows-and-mac',
+    title: 'How to Convert iPhone HEIC to JPG Free on Windows & Mac (No Upload)',
+    excerpt:
+      'Convert Apple iPhone .heic and .heif photos to universal JPG or PNG on Windows, Mac, or Android free in your browser—batch ZIP export with zero uploads.',
+    categorySlug: 'image-optimization',
+    relatedTool: 'heic-to-jpg',
+    primaryKeyword: 'heic to jpg',
+    secondaryKeywords: [
+      'convert iphone photo to jpg',
+      'heic to jpg converter free',
+      'convert heic to jpg on windows',
+      'heif to jpeg online',
+      'batch heic to jpg no upload',
+    ],
+    searchIntent: 'how-to',
+    tags: ['heic-to-jpg', 'image-tools', 'iphone', 'privacy'],
+    seoTitle: 'Convert iPhone HEIC to JPG Free (Windows & Mac) | ToolsFlash',
+    seoDescription:
+      'Convert iPhone HEIC and HEIF photos to JPG or PNG free on Windows, Mac, or mobile without installing extensions or uploading personal photos.',
+    coverAlt: 'Apple iPhone HEIC photo batch converting to universal JPG format locally inside a browser',
+    coverCaption: 'Convert iPhone .heic photos to JPG or PNG on Windows and Mac without uploading files.',
+    content: `<p><strong>Quick answer:</strong> To convert iPhone <code>.heic</code> or <code>.heif</code> photos to universal JPG without paying for Windows extensions or uploading family photos to a server, open <a href="/image-tools/heic-to-jpg">ToolsFlash HEIC to JPG</a>, drop one or more HEIC files, choose <strong>JPG</strong> (90%&ndash;95% quality) or <strong>PNG</strong>, and download individual photos or a single ZIP archive.</p>
+
+<h2>Why Windows PCs &amp; Upload Forms Reject iPhone HEIC Files</h2>
+<p>Apple switched iPhones to <strong>HEIC (High Efficiency Image Container)</strong> because it stores photos at roughly half the file size of JPEG. However, Windows PCs without paid HEVC codecs, older Android apps, and most government, visa, or HR upload portals still require standard <code>.jpg</code> or <code>.png</code> files.</p>
+<table>
+  <thead>
+    <tr><th>Format</th><th>File Size</th><th>Windows / Portal Support</th><th>Best Use Case</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>HEIC / HEIF</strong></td><td>Smallest (Apple HEVC)</td><td>Limited on Windows &amp; web forms</td><td>Native iPhone storage only</td></tr>
+    <tr><td><strong>JPG (90%&ndash;95%)</strong></td><td>Balanced</td><td>100% universal everywhere</td><td>Email, forms, Windows, social media</td></tr>
+    <tr><td><strong>PNG</strong></td><td>Larger (lossless)</td><td>100% universal</td><td>Further editing without JPEG artifacts</td></tr>
+  </tbody>
+</table>
+
+<h2>How to Batch Convert HEIC to JPG in 4 Steps</h2>
+<ol>
+  <li><strong>Open the browser converter:</strong> Visit <a href="/image-tools/heic-to-jpg">ToolsFlash HEIC to JPG</a> on Windows, macOS, Linux, or mobile.</li>
+  <li><strong>Drop your iPhone photos:</strong> Select one or multiple <code>.heic</code> / <code>.heif</code> files at once.</li>
+  <li><strong>Pick output format &amp; quality:</strong> Choose <strong>JPG</strong> at 90%&ndash;95% quality for sharp photos and universal compatibility, or <strong>PNG</strong> for lossless editing.</li>
+  <li><strong>Convert &amp; save:</strong> Click <strong>Convert HEIC</strong> to decode locally via <code>heic2any</code>, then download photos individually or click <strong>Download All as ZIP</strong>.</li>
+</ol>
+
+<h2>Next Steps After Converting iPhone Photos</h2>
+<ul>
+  <li><strong>Need photos under 50 KB or 200 KB for a form?</strong> Run your converted JPGs through <a href="/image-tools/compress-image">Compress Image</a> (see our <a href="/blog/how-to-compress-image-to-50kb-100kb-200kb-online-free">50KB/100KB/200KB Compression Guide</a>).</li>
+  <li><strong>Need to combine receipt or ID photos into one PDF?</strong> Drop the converted JPGs into <a href="/pdf-tools/jpg-to-pdf">JPG to PDF</a>.</li>
+  <li><strong>Want iPhone to shoot JPG automatically in the future?</strong> On iOS, go to <em>Settings &rarr; Camera &rarr; Formats</em> and select <strong>Most Compatible</strong>.</li>
+</ul>
+
+<h2>Privacy &amp; Honest Browser Limits</h2>
+<p>ToolsFlash decodes HEIC containers locally in browser memory via <code>heic2any</code> so personal photos never touch a cloud server. Because HEVC decoding in JavaScript is CPU-intensive, keep batches to 10&ndash;20 photos at a time on older devices; Apple Live Photo motion clips are not exported (only the still frame).</p>`,
+    faqs: [
+      {
+        question: 'How do I convert HEIC to JPG on Windows 10 or Windows 11 for free?',
+        answer:
+          'Open ToolsFlash HEIC to JPG in Chrome or Edge, drag in your .heic files, choose JPG at 90%–95% quality, and download the converted images—no Microsoft Store HEVC extension needed.',
+      },
+      {
+        question: 'Are my iPhone photos uploaded to a server during conversion?',
+        answer:
+          'No. ToolsFlash decodes .heic and .heif files locally inside your browser tab using heic2any, keeping personal photos private on your device.',
+      },
+      {
+        question: 'Can I convert multiple HEIC photos to JPG at the same time?',
+        answer:
+          'Yes. Drop a batch of HEIC photos together and save them individually or bundled in one ZIP file with a single click.',
+      },
+      {
+        question: 'Does converting HEIC to JPG reduce photo quality?',
+        answer:
+          'At 90% to 95% JPEG quality, visual detail and colors remain virtually identical to the original iPhone photo while becoming universally compatible.',
+      },
+      {
+        question: 'Can I turn my converted iPhone photos straight into a PDF?',
+        answer:
+          'Yes. After converting HEIC to JPG, drop the resulting JPG files into ToolsFlash JPG to PDF to build a clean A4 or US Letter PDF.',
+      },
+    ],
+  },
+  {
+    slug: 'percentage-calculator-guide-formulas-increase-decrease-discounts',
+    title: 'Percentage Calculator Guide: Formulas for % Increase, Decrease & Discounts',
+    excerpt:
+      'Master every everyday percentage formula—% of a number, percentage increase/decrease, store discounts, and sales tax—with worked examples and a free calculator.',
+    categorySlug: 'productivity',
+    relatedTool: 'percentage-calculator',
+    primaryKeyword: 'percentage calculator',
+    secondaryKeywords: [
+      'how to calculate percentage',
+      'percentage increase formula',
+      'percentage decrease calculator',
+      'discount calculator formula',
+      'percentage change examples',
+    ],
+    searchIntent: 'informational',
+    tags: ['percentage-calculator', 'calculators', 'math', 'finance'],
+    seoTitle: 'Percentage Calculator Guide & Formulas (2026) | ToolsFlash',
+    seoDescription:
+      'Learn how to calculate percentages, percentage increase or decrease, store discounts, and sales tax with clear formulas, examples, and a free online calculator.',
+    coverAlt: 'Percentage calculator formulas for percentage increase, decrease, discounts, and sales tax',
+    coverCaption: 'All four everyday percentage formulas with clear worked examples and instant browser math.',
+    content: `<p><strong>Quick answer:</strong> To find <strong>X% of Y</strong>, multiply <code>(X &divide; 100) &times; Y</code>. To find <strong>percentage increase or decrease</strong>, compute <code>((New &minus; Old) &divide; |Old|) &times; 100</code>. For instant step-by-step answers on discounts, sales tax, raises, and test scores, use the free <a href="/calculators/percentage-calculator">ToolsFlash Percentage Calculator</a> directly in your browser.</p>
+
+<h2>The 4 Essential Percentage Formulas (Cheat Sheet)</h2>
+<p>Nearly every shopping, finance, school, or business percentage question reduces to one of these four formulas:</p>
+<table>
+  <thead>
+    <tr><th>Question</th><th>Formula</th><th>Worked Example</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>What is X% of Y?</strong></td><td><code>(X / 100) &times; Y</code></td><td>15% of 240 = <code>0.15 &times; 240 = 36</code></td></tr>
+    <tr><td><strong>X is what % of Y?</strong></td><td><code>(X / Y) &times; 100</code></td><td>42 out of 50 = <code>(42 / 50) &times; 100 = 84%</code></td></tr>
+    <tr><td><strong>% Increase or Decrease</strong></td><td><code>((New &minus; Old) / |Old|) &times; 100</code></td><td>$80 to $100 = <code>(20 / 80) &times; 100 = +25%</code></td></tr>
+    <tr><td><strong>Add / Subtract % (Tax or Discount)</strong></td><td><code>Price &times; (1 &plusmn; Rate/100)</code></td><td>20% off $150 = <code>150 &times; 0.80 = $120</code></td></tr>
+  </tbody>
+</table>
+
+<h2>How to Calculate Percentages Instantly in 3 Steps</h2>
+<ol>
+  <li><strong>Open the calculator:</strong> Go to <a href="/calculators/percentage-calculator">ToolsFlash Percentage Calculator</a>.</li>
+  <li><strong>Pick your mode:</strong> Choose <em>% of a Number</em>, <em>X is What % of Y</em>, <em>Percentage Increase/Decrease</em>, or <em>Add / Subtract %</em>.</li>
+  <li><strong>Enter your numbers:</strong> Read the live result and exact formula underneath—no page reload and zero data sent to any server.</li>
+</ol>
+
+<h2>Common Percentage Mistakes to Avoid</h2>
+<ul>
+  <li><strong>Reversing a percentage drop is not symmetric:</strong> A 50% drop from 100 to 50 requires a <strong>100% increase</strong> (not 50%) to return to 100.</li>
+  <li><strong>Stacking discounts multiplies rather than adds:</strong> A 20% discount followed by an extra 10% off equals <code>0.80 &times; 0.90 = 0.72</code> (28% total off, not 30%).</li>
+  <li><strong>Comparing monthly loan interest or salary rates?</strong> Use <a href="/calculators/loan-emi-calculator">Loan &amp; EMI Calculator</a> for amortized mortgages/loans, <a href="/calculators/salary-to-hourly-calculator">Salary to Hourly Calculator</a> for paychecks, or <a href="/calculators/unit-converter">Unit Converter</a> for metric/imperial conversions.</li>
+</ul>
+
+<h2>Privacy &amp; Honest Browser Limits</h2>
+<p>Every calculation runs locally in JavaScript with zero server requests. Results round cleanly up to 4 decimal places; for compound interest or multi-year loan amortization, use our dedicated <a href="/calculators/loan-emi-calculator">Loan &amp; EMI Calculator</a> instead of sequential percentages.</p>`,
+    faqs: [
+      {
+        question: 'How do I calculate percentage increase between two numbers?',
+        answer:
+          'Subtract the old value from the new value, divide by the absolute old value, and multiply by 100: ((New − Old) / |Old|) × 100. For example, moving from 80 to 100 is a 25% increase.',
+      },
+      {
+        question: 'How do I calculate a 20% discount on a price?',
+        answer:
+          'Multiply the original price by 0.20 to find the savings, or multiply by 0.80 to get the final price directly. For example, 20% off $150 saves $30 and costs $120.',
+      },
+      {
+        question: 'Why does a 50% decrease followed by a 50% increase not return to the original number?',
+        answer:
+          'Because the second percentage applies to the smaller number: 50% off 100 is 50, and a 50% increase on 50 adds only 25 (giving 75). Returning from 50 to 100 requires a 100% increase.',
+      },
+      {
+        question: 'How do I calculate what percentage one number is of another?',
+        answer:
+          'Divide the part by the whole and multiply by 100. For example, scoring 42 out of 50 equals (42 ÷ 50) × 100 = 84%.',
+      },
+      {
+        question: 'Is ToolsFlash Percentage Calculator free and accurate for decimals?',
+        answer:
+          'Yes. It is 100% free in your browser, handles decimal rates like 8.25% sales tax cleanly, and shows the exact formula alongside every answer.',
+      },
+    ],
+  },
 ];
