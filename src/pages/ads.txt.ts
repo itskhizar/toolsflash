@@ -13,16 +13,15 @@ export const GET: APIRoute = async () => {
     ''
   ).trim();
 
-  const pubId = rawClient
-    ? rawClient.replace(/^ca-/i, '')
-    : 'pub-XXXXXXXXXXXXXXXX';
-
-  const lines = [
-    rawClient
-      ? '# Authorized Digital Sellers for toolsflash.org'
-      : '# Placeholder ads.txt — set PUBLIC_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX in .env after AdSense approval',
-    `google.com, ${pubId}, DIRECT, f08c47fec0942fa0`,
-  ];
+  const lines = rawClient
+    ? [
+        '# Authorized Digital Sellers for toolsflash.org',
+        `google.com, ${rawClient.replace(/^ca-/i, '')}, DIRECT, f08c47fec0942fa0`,
+      ]
+    : [
+        '# Authorized Digital Sellers for toolsflash.org',
+        '# Configure PUBLIC_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX in .env once AdSense publisher ID is issued.',
+      ];
 
   return new Response(lines.join('\n') + '\n', {
     status: 200,

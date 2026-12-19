@@ -58,8 +58,20 @@ export const GET: APIRoute = async () => {
   </url>`);
   }
 
-  // Published blog post cover + inline images
-  for (const post of posts.filter((p) => !p.noindex)) {
+  const REDIRECTED_BLOG_SLUGS = new Set([
+    'salary-to-hourly-calculator',
+    'image-rotator-a-simple-tool-for-perfect-image-orientation',
+    'image-compressor-to-50kb-compress-jpeg-png-online-for-free',
+    'image-to-text-what-it-is-and-how-to-extract-text-from-images',
+    'image-to-text-converter-extract-text-from-jpg-png-images',
+    'background-studio-as-an-ai-image-tool',
+    'best-new-and-emerging-technologies-in-2026',
+  ]);
+
+  // Published blog post cover + inline images (exclude noindex and redirected legacy slugs)
+  for (const post of posts.filter(
+    (p) => !p.noindex && !REDIRECTED_BLOG_SLUGS.has(p.slug.toLowerCase())
+  )) {
     const imgs: { loc: string; title: string; caption: string }[] = [];
     if (post.cover_image_url) {
       imgs.push({

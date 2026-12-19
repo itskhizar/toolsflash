@@ -478,9 +478,10 @@ describe('Utility, Directus & Admin Auth', () => {
     expect(multi).toHaveLength(3);
     expect(multi[1]).toContain('-4x3.webp');
     expect(multi[2]).toContain('-1x1.webp');
-    expect(buildCoverSrcSet('/images/blog/merge-pdf-files-privately-in-browser.webp')).toContain(
-      '480w'
-    );
+    const srcSet = buildCoverSrcSet('/images/blog/merge-pdf-files-privately-in-browser.webp');
+    expect(srcSet).toContain('480w');
+    expect(srcSet).toContain('/images/blog/merge-pdf-files-privately-in-browser.webp 1200w');
+    expect(srcSet).not.toContain('-1200w.webp');
   });
 
   it('enforces Part 0 & Part 1 policy compliance (no Video Downloader, no banned words in tagline/mission, no risky slugs)', () => {

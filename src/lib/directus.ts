@@ -153,7 +153,7 @@ export function buildCoverSrcSet(coverUrl?: string): string | undefined {
   if (!coverUrl) return undefined;
   if (/^\/images\/blog\/[^/]+\.webp$/i.test(coverUrl) && !/-(4x3|1x1|\d+w)\.webp$/i.test(coverUrl)) {
     const base = coverUrl.replace(/\.webp$/i, '');
-    return `${base}-480w.webp 480w, ${base}-800w.webp 800w, ${base}-1200w.webp 1200w`;
+    return `${base}-480w.webp 480w, ${base}-800w.webp 800w, ${coverUrl} 1200w`;
   }
   return undefined;
 }
