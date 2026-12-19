@@ -2,8 +2,8 @@ name: ToolsFlash Auto-Blog Scheduler (Through Jan 4, 2027)
 
 on:
   schedule:
-    # Runs every 30 minutes 24/7 in GitHub Actions even when local PC is off
-    - cron: '*/30 * * * *'
+    # Runs daily at 13:35 UTC (6:35 PM PKT) — 5 minutes after the 6:30 PM PKT scheduled slot
+    - cron: '35 13 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -58,15 +58,15 @@ jobs:
         if: steps.window.outputs.active == 'true'
         run: npm ci
 
-      - name: Write temporary Google Service Account key
+      - name: Write optional Google Service Account key (if configured)
         if: steps.window.outputs.active == 'true'
         shell: bash
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
           if [ -z "$GOOGLE_SERVICE_ACCOUNT_JSON" ]; then
-            echo "ERROR: GOOGLE_SERVICE_ACCOUNT_JSON repository secret is missing."
-            exit 1
+            echo "INFO: GOOGLE_SERVICE_ACCOUNT_JSON secret not set — scheduler will use built-in alternate-day schedule."
+            exit 0
           fi
           printf '%s' "$GOOGLE_SERVICE_ACCOUNT_JSON" > ./google-service-account.json
           chmod 600 ./google-service-account.json

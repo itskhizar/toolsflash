@@ -62,6 +62,9 @@ export const compressImageConfig: ToolConfig = {
   related: ['resize-image', 'image-converter', 'heic-to-jpg', 'jpg-to-pdf'],
   keywords: [
     'compress image',
+    'image compress',
+    'compress image to 50kb',
+    'compress image to 100kb',
     'reduce image size',
     'compress jpg online',
     'png compressor',

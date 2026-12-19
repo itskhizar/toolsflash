@@ -57,5 +57,13 @@ export const ocrImageToTextConfig: ToolConfig = {
     },
   ],
   related: ['text-to-pdf', 'word-counter', 'pdf-to-jpg', 'pdf-to-word'],
-  keywords: ['ocr online', 'image to text', 'extract text from image', 'screenshot to text free'],
+  keywords: [
+    'ocr online',
+    'image to text',
+    'image to text converter',
+    'extract text from image',
+    'extract text from jpg png images',
+    'jpg to text ocr free',
+    'screenshot to text free',
+  ],
 };

@@ -26,7 +26,19 @@ export const GET: APIRoute = async () => {
     getBlogAuthors(),
   ]);
 
-  const indexablePosts = allPosts.filter((p) => !p.noindex);
+  // Exclude noindex posts and any legacy blog slugs permanently redirected by middleware
+  const REDIRECTED_BLOG_SLUGS = new Set([
+    'salary-to-hourly-calculator',
+    'image-rotator-a-simple-tool-for-perfect-image-orientation',
+    'image-compressor-to-50kb-compress-jpeg-png-online-for-free',
+    'image-to-text-what-it-is-and-how-to-extract-text-from-images',
+    'image-to-text-converter-extract-text-from-jpg-png-images',
+    'background-studio-as-an-ai-image-tool',
+    'best-new-and-emerging-technologies-in-2026',
+  ]);
+  const indexablePosts = allPosts.filter(
+    (p) => !p.noindex && !REDIRECTED_BLOG_SLUGS.has(p.slug.toLowerCase())
+  );
   const now = new Date().toISOString();
   const entries: string[] = [];
 

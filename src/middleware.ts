@@ -2,7 +2,7 @@ import { defineMiddleware } from 'astro:middleware';
 import { getRedirectTarget } from '@/lib/content';
 import { getLegacyToolRedirect } from '@/lib/tools-registry';
 
-const STATIC_REDIRECTS: Record<string, string> = {
+export const STATIC_REDIRECTS: Record<string, string> = {
   '/privacy': '/privacy-policy',
   '/terms-of-service': '/terms',
   '/tos': '/terms',
@@ -21,9 +21,16 @@ const STATIC_REDIRECTS: Record<string, string> = {
   '/bg-crop': '/image-tools/crop-image',
   '/bg-rotate': '/image-tools/crop-image',
   '/image-resize': '/image-tools/resize-image',
+  '/image-compress': '/image-tools/compress-image',
   '/image-compressor': '/image-tools/compress-image',
   '/meme-generator': '/image-tools',
   '/blog/salary-to-hourly-calculator': '/calculators/salary-to-hourly-calculator',
+  '/blog/image-rotator-a-simple-tool-for-perfect-image-orientation': '/image-tools/crop-image',
+  '/blog/image-compressor-to-50kb-compress-jpeg-png-online-for-free': '/image-tools/compress-image',
+  '/blog/image-to-text-what-it-is-and-how-to-extract-text-from-images': '/text-tools/ocr-image-to-text',
+  '/blog/image-to-text-converter-extract-text-from-jpg-png-images': '/text-tools/ocr-image-to-text',
+  '/blog/background-studio-as-an-ai-image-tool': '/image-tools/background-remover',
+  '/blog/best-new-and-emerging-technologies-in-2026': '/blog',
 };
 
 /**
@@ -46,6 +53,11 @@ const GONE_PATHS = new Set([
   '/ai-text-summarizer',
   '/room-layout-planner',
   '/receipt-splitter',
+  '/blog/video-downloader-a-complete-guide',
+  '/blog/5e-tools-a-complete-guide-for-dd-players-and-dungeon-masters',
+  '/blog/revolutionizing-design-integrating-ai-image-generation-into-your-workflow',
+  '/blog/url-shortener-what-it-is-how-it-works-and-how-to-shorten-a-link',
+  '/blog/javatpoint',
 ]);
 
 function renderGoneHtml(pathname: string): string {

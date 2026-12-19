@@ -6,8 +6,9 @@ import {
 } from 'googleapis/build/src/apis/calendar/index.js';
 import cron from 'node-cron';
 import { isWithinCampaignWindow, loadAutomationConfig, type AutomationConfig } from './config';
-import { publishPostToCms } from './cmsClient';
+import { fetchExistingPosts, publishPostToCms } from './cmsClient';
 import { generateSeoGeoPost } from './generatePost';
+import { ALTERNATE_DAY_SCHEDULE } from './seedCalendar';
 
 export interface SchedulerCycleSummary {
   checkedAt: string;
@@ -218,11 +219,138 @@ export async function runSchedulerOnce(opts?: { dryRun?: boolean }): Promise<Sch
     };
   }
 
-  if (!fs.existsSync(config.googleServiceAccountPath)) {
-    throw new Error(
-      `Google Service Account file not found at ${config.googleServiceAccountPath}. ` +
-        `Configure GOOGLE_SERVICE_ACCOUNT_PATH before running the scheduler.`
+  const hasCms = Boolean(
+    (config.directusUrl && config.directusToken) || config.databaseUrl
+  );
+  const hasCalendar =
+    Boolean(config.googleCalendarId) && fs.existsSync(config.googleServiceAccountPath);
+
+  if (!config.geminiApiKey || !hasCms) {
+    const missing: string[] = [];
+    if (!config.geminiApiKey) missing.push('GEMINI_API_KEY');
+    if (!hasCms) missing.push('DATABASE_URL (or DIRECTUS_URL + DIRECTUS_TOKEN)');
+    const reason = `Auto-blog secrets not configured yet (${missing.join(', ')}). Skipping cleanly without error.`;
+    console.warn(`[scheduler] ${reason}`);
+    return {
+      checkedAt,
+      withinWindow: true,
+      dueEventsFound: 0,
+      skippedReason: reason,
+    };
+  }
+
+  // Fallback Mode: Built-in Alternate-Day Editorial Schedule (no Google Calendar key required)
+  if (!hasCalendar) {
+    console.log(
+      '[scheduler] Google Calendar credentials not configured — using built-in alternate-day schedule (6:30 PM PKT).'
     );
+    const { posts: existingPosts, lastPublishedAt } = await fetchExistingPosts(config);
+
+    // Respect cadence guard (default 40h gap between automated posts)
+    if (lastPublishedAt && !opts?.dryRun) {
+      const hoursSinceLast = (now.getTime() - lastPublishedAt.getTime()) / (1000 * 60 * 60);
+      if (hoursSinceLast < config.minGapHours) {
+        const reason = `Cadence guard active: last post published ${hoursSinceLast.toFixed(1)}h ago (min gap ${config.minGapHours}h).`;
+        console.log(`[scheduler] ${reason}`);
+        return {
+          checkedAt,
+          withinWindow: true,
+          dueEventsFound: 0,
+          skippedReason: reason,
+        };
+      }
+    }
+
+    const existingTools = new Set(
+      existingPosts.map((p) => (p.relatedTool || '').toLowerCase()).filter(Boolean)
+    );
+    const existingKeywords = new Set(
+      existingPosts.map((p) => (p.primaryKeyword || '').toLowerCase()).filter(Boolean)
+    );
+
+    // Anchor campaign at Dec 15, 2026 PKT so dayOffset=1 is Dec 16, 2026 18:30 PKT (13:30 UTC)
+    const campaignBaseUtc = Date.UTC(2026, 11, 15, 13, 30, 0);
+    const nextDue = ALTERNATE_DAY_SCHEDULE.find((item) => {
+      const slotTime = campaignBaseUtc + item.dayOffset * 24 * 60 * 60 * 1000;
+      if (slotTime > now.getTime()) return false;
+      if (existingKeywords.has(item.primaryKeyword.toLowerCase())) return false;
+      if (existingTools.has(item.targetToolSlug.toLowerCase())) return false;
+      return true;
+    });
+
+    if (!nextDue) {
+      console.log(`[scheduler] ${checkedAt} — No due unpublished topics in built-in schedule.`);
+      return {
+        checkedAt,
+        withinWindow: true,
+        dueEventsFound: 0,
+      };
+    }
+
+    console.log(`[scheduler] Processing built-in scheduled topic: "${nextDue.summary}"`);
+    const generated = await generateSeoGeoPost({
+      topic: nextDue.summary,
+      notes: `${nextDue.intentNote}\nPrimary Keyword: ${nextDue.primaryKeyword}\nPinterest Board: ${nextDue.pinterestBoard}`,
+      targetToolSlug: nextDue.targetToolSlug,
+      config,
+      saveImagesLocally: !config.directusUrl && Boolean(config.databaseUrl),
+    });
+
+    const finalStatus: 'draft' | 'published' = generated.policy.canAutoPublish
+      ? 'published'
+      : 'draft';
+
+    if (opts?.dryRun) {
+      console.log(
+        `[scheduler] Dry run — would create "${finalStatus}" post at ${config.siteUrl}/blog/${generated.article.slug} (score ${generated.policy.seoReport.score}/100)`
+      );
+      return {
+        checkedAt,
+        withinWindow: true,
+        dueEventsFound: 1,
+        processedEventId: nextDue.seedKey,
+        publishedUrl: `${config.siteUrl}/blog/${generated.article.slug}`,
+        postStatus: finalStatus,
+      };
+    }
+
+    const receipt = await publishPostToCms({
+      config,
+      article: generated.article,
+      status: finalStatus,
+      coverBuffer: generated.cover.buffer,
+      coverFilename: generated.cover.filename,
+      localCoverPath: generated.cover.localPath,
+      jsonLd: generated.jsonLd,
+      wordCount: generated.policy.seoReport.wordCount,
+      readingTimeMinutes: generated.policy.seoReport.readingTimeMinutes,
+      publishDateIso: checkedAt,
+    });
+
+    if (receipt.status === 'published') {
+      await triggerOptionalWebhook('Astro deploy', config.astroDeployWebhookUrl, {
+        event: 'blog_published',
+        slug: receipt.slug,
+        url: receipt.liveUrl,
+        timestamp: checkedAt,
+      });
+      await triggerOptionalWebhook('Zapier Pinterest', config.zapierPinterestWebhookUrl, {
+        title: generated.article.pinterestTitle,
+        description: generated.article.pinterestDescription,
+        url: receipt.liveUrl,
+        image_url: receipt.imageUrl,
+        board: generated.article.pinterestBoard,
+      });
+    }
+
+    return {
+      checkedAt,
+      withinWindow: true,
+      dueEventsFound: 1,
+      processedEventId: nextDue.seedKey,
+      publishedUrl: receipt.liveUrl,
+      postStatus: receipt.status,
+    };
   }
 
   const auth = new googleAuth.GoogleAuth({

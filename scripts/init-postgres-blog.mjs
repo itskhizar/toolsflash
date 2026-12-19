@@ -1229,15 +1229,15 @@ async function main() {
         cover_image, cover_alt, cover_caption, og_image,
         category_id, author_id, created_by_user_id, related_tool,
         primary_keyword, secondary_keywords, search_intent, tags, faqs,
-        seo_title, seo_description, word_count, reading_time_minutes,
-        status, publish_date, featured, noindex
+        seo_title, seo_description, canonical_url, noindex, is_featured,
+        word_count, reading_time, status, publish_date
       ) VALUES (
         $1, $2, $3, $4,
         $5, $6, $7, $8,
         $9, $10, $11, $12,
         $13, $14::jsonb, $15, $16::jsonb, $17::jsonb,
-        $18, $19, $20, $21,
-        'published', NOW(), TRUE, FALSE
+        $18, $19, '', FALSE, TRUE,
+        $20, $21, 'published', NOW()
       )
       ON CONFLICT (slug) DO NOTHING`,
       [
@@ -1383,15 +1383,15 @@ async function main() {
         cover_image, cover_alt, cover_caption, og_image,
         category_id, author_id, created_by_user_id, related_tool,
         primary_keyword, secondary_keywords, search_intent, tags, faqs,
-        seo_title, seo_description, word_count, reading_time_minutes,
-        status, publish_date, featured, noindex
+        seo_title, seo_description, canonical_url, noindex, is_featured,
+        word_count, reading_time, status, publish_date
       ) VALUES (
         $1, $2, $3, $4,
         $5, $6, $7, $8,
         $9, $10, $11, $12,
         $13, $14::jsonb, $15, $16::jsonb, $17::jsonb,
-        $18, $19, $20, $21,
-        'published', NOW(), TRUE, FALSE
+        $18, $19, '', FALSE, TRUE,
+        $20, $21, 'published', NOW()
       )
       ON CONFLICT (slug) DO NOTHING`,
       [
