@@ -59,8 +59,11 @@ export const cvBuilderConfig: ToolConfig = {
   related: ['resume-builder', 'merge-pdf', 'compress-pdf', 'word-to-pdf', 'word-counter'],
   keywords: [
     'free cv builder',
+    'free cv maker online',
+    'cv builder with photo',
     'curriculum vitae maker with photo',
     'multi page cv pdf generator',
     'academic cv builder online',
+    'european cv maker free no signup',
   ],
 };

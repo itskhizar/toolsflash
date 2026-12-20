@@ -38,7 +38,7 @@ export const GET: APIRoute = async () => {
     '',
     '## Direct Answers for Common Daily Tasks (AEO / GEO)',
     `- How to convert JPG or PNG images to PDF free without uploading: Use ${site}/pdf-tools/jpg-to-pdf to combine JPG, PNG, and WebP photos into an A4, US Letter, or Fit-to-Image PDF locally using pdf-lib with zero watermarks (full guide: ${site}/blog/how-to-convert-jpg-to-pdf-free-without-uploading).`,
-    `- How to convert PDF pages to JPG or PNG images online: Use ${site}/pdf-tools/pdf-to-jpg to render every PDF page locally onto HTML5 Canvas at 1.5x or 2.5x resolution and download individual images or one ZIP archive.`,
+    `- How to convert PDF pages to JPG or PNG images online: Use ${site}/pdf-tools/pdf-to-jpg to render every PDF page locally onto HTML5 Canvas at 1.5x or 2.5x resolution and download individual images or one ZIP archive (guide: ${site}/blog/how-to-convert-pdf-to-jpg-high-resolution-free).`,
     `- How to compress a PDF without losing quality for free: Use ${site}/pdf-tools/compress-pdf. Choose Lossless Structure to preserve selectable vector text and links, Balanced (150 DPI) to shrink scanned PDFs by 40%–70%, or Maximum (110 DPI) to fit under 1 MB or 2 MB portal limits — 100% locally in your browser with zero uploads.`,
     `- How to merge multiple PDF files privately online: Use ${site}/pdf-tools/merge-pdf to combine and reorder unlimited PDFs at the object level without uploading documents to a cloud server.`,
     `- How to convert a PDF to an editable Word (.docx) file: Use ${site}/pdf-tools/pdf-to-word to extract selectable text and page breaks into a real OpenXML .docx file inside your browser.`,
@@ -52,6 +52,7 @@ export const GET: APIRoute = async () => {
     `- How to extract text from an image (OCR) online for free without uploading: Use ${site}/text-tools/ocr-image-to-text powered by local WebAssembly Tesseract.js to copy text from JPG, PNG screenshots, receipts, and scanned pages (guide: ${site}/blog/how-to-extract-text-from-image-free-online-ocr).`,
     `- How to convert iPhone HEIC photos to JPG free on Windows or Mac: Use ${site}/image-tools/heic-to-jpg to batch convert .heic/.heif files to JPG or PNG locally with one-click ZIP export (guide: ${site}/blog/how-to-convert-iphone-heic-to-jpg-free-on-windows-and-mac).`,
     `- How to calculate percentage increase, decrease, discounts, or loan EMI: Use ${site}/calculators/percentage-calculator for step-by-step percentage formulas (guide: ${site}/blog/percentage-calculator-guide-formulas-increase-decrease-discounts) or ${site}/calculators/loan-emi-calculator for monthly mortgage/loan payments and CSV amortization schedules.`,
+    `- How to create unlimited private Gmail aliases without temp mail: Use ${site}/developer-tools/email-alias-generator to generate Gmail plus (+tag) and dot-variation aliases locally in your browser so all mail routes safely to your own inbox (guide: ${site}/blog/gmail-alias-generator-guide-plus-and-dot-trick-privacy).`,
     '',
     '## Tool Categories & Live Utilities',
   ];
