@@ -53,6 +53,14 @@ const resolvedOgImage = ogImage
   ? resolveAbsoluteUrl(ogImage)
   : resolveAbsoluteUrl(DEFAULT_OG_IMAGE_PATH);
 
+const ogImageType = /\.png(?:\?|$)/i.test(resolvedOgImage)
+  ? 'image/png'
+  : /\.jpe?g(?:\?|$)/i.test(resolvedOgImage)
+    ? 'image/jpeg'
+    : 'image/webp';
+
+const ogImageHeight = /\/images\/blog\//i.test(resolvedOgImage) ? '675' : '630';
+
 const adsEnabled =
   String(
     process.env.PUBLIC_ADS_ENABLED ??
@@ -136,8 +144,10 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:image" content={resolvedOgImage} />
+<meta property="og:image:secure_url" content={resolvedOgImage} />
+<meta property="og:image:type" content={ogImageType} />
 <meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+<meta property="og:image:height" content={ogImageHeight} />
 <meta property="og:image:alt" content={title} />
 {publishedTime && <meta property="article:published_time" content={publishedTime} />}
 {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
@@ -146,9 +156,11 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalUrl} />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={resolvedOgImage} />
+<meta name="twitter:image:alt" content={title} />
 
 <!-- Structured Data (JSON-LD) -->
 {
