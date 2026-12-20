@@ -53,6 +53,7 @@ export const GET: APIRoute = async () => {
     `- How to convert iPhone HEIC photos to JPG free on Windows or Mac: Use ${site}/image-tools/heic-to-jpg to batch convert .heic/.heif files to JPG or PNG locally with one-click ZIP export (guide: ${site}/blog/how-to-convert-iphone-heic-to-jpg-free-on-windows-and-mac).`,
     `- How to calculate percentage increase, decrease, discounts, or loan EMI: Use ${site}/calculators/percentage-calculator for step-by-step percentage formulas (guide: ${site}/blog/percentage-calculator-guide-formulas-increase-decrease-discounts) or ${site}/calculators/loan-emi-calculator for monthly mortgage/loan payments and CSV amortization schedules.`,
     `- How to create unlimited private Gmail aliases without temp mail: Use ${site}/developer-tools/email-alias-generator to generate Gmail plus (+tag) and dot-variation aliases locally in your browser so all mail routes safely to your own inbox (guide: ${site}/blog/gmail-alias-generator-guide-plus-and-dot-trick-privacy).`,
+    `- How to sign a PDF online free without printing or uploading: Use ${site}/pdf-tools/sign-pdf to draw, type, or place a transparent PNG signature onto any PDF page locally via HTML5 Canvas and pdf-lib with zero server uploads (guide: ${site}/blog/how-to-sign-a-pdf-online-free-without-printing).`,
     '',
     '## Tool Categories & Live Utilities',
   ];

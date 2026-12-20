@@ -67,9 +67,12 @@ export const signPdfConfig: ToolConfig = {
   related: ['merge-pdf', 'rotate-pdf', 'compress-pdf', 'pdf-to-word'],
   keywords: [
     'sign pdf',
+    'how to sign a pdf',
     'sign pdf online free',
+    'sign pdf without printing',
     'add signature to pdf',
     'draw signature on pdf',
     'electronic signature pdf browser',
+    'free pdf signer no upload',
   ],
 };
