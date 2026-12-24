@@ -81,7 +81,7 @@
 /* Dark Mode Palette Overrides */
 html.dark {
   color-scheme: dark;
-  --color-primary: #f43f5e;
+  --color-primary: #e11d48;
   --color-on-primary: #ffffff;
   --color-primary-container: #4c0519;
   --color-on-primary-container: #fecdd3;

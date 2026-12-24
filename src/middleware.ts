@@ -77,6 +77,7 @@ const GONE_PATHS = new Set([
   '/blog/the-power-of-voice-over-bringing-words-to-life',
   '/blog/noodletools-a-complete-guide-for-students-and-researchers',
   '/blog/autocad-tool-a-complete-guide-for-designers-and-engineers',
+  '/blog/pawl',
 ]);
 
 function renderGoneHtml(pathname: string): string {
@@ -113,14 +114,19 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const normalized = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
   const lower = normalized.toLowerCase();
 
-  // 0. Enforce single canonical apex host (301 redirect www.toolsflash.org -> https://toolsflash.org)
+  // 0. Enforce HTTPS + single canonical apex host (301 redirect www or plain HTTP -> https://toolsflash.org)
   if (!context.isPrerendered) {
     const rawHost = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '')
       .split(',')[0]
       .trim()
       .toLowerCase()
       .replace(/:\d+$/, '');
-    if (rawHost === 'www.toolsflash.org') {
+    const forwardedProto = (request.headers.get('x-forwarded-proto') || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase();
+    const isProductionHost = rawHost === 'toolsflash.org' || rawHost === 'www.toolsflash.org';
+    if (rawHost === 'www.toolsflash.org' || (isProductionHost && forwardedProto === 'http')) {
       const targetPath = normalized === '/' ? '/' : normalized;
       return context.redirect(`https://toolsflash.org${targetPath}${url.search}`, 301);
     }
@@ -199,6 +205,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
     if (!response.headers.has('X-Frame-Options')) {
       response.headers.set('X-Frame-Options', isPrivateRoute ? 'DENY' : 'SAMEORIGIN');
+    }
+    const respHost = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase()
+      .replace(/:\d+$/, '');
+    if (respHost === 'toolsflash.org' && !response.headers.has('Strict-Transport-Security')) {
+      response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
   }
 

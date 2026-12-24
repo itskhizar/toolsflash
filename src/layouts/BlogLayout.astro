@@ -12,7 +12,6 @@ import {
 } from '@/lib/seo';
 import { FEATURES } from '@/config/features';
 import { buildCoverSrcSet, type BlogPost, type TocItem } from '@/lib/content';
-import { slugifyText } from '@/lib/directus';
 import { getActiveCategories, getToolConfigBySlug } from '@/lib/tools-registry';
 import { CATEGORIES, getToolUrl, type CategoryMeta } from '@/lib/tool-types';
 
@@ -379,12 +378,11 @@ if (keepReadingLinks.length < 3) {
                   Tags:
                 </span>
                 {post.tags.map((tag) => (
-                  <a
-                    href={`/blog/tag/${slugifyText(tag)}`}
-                    class="rounded-full bg-surface-container px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-primary-container hover:text-on-primary-container"
+                  <span
+                    class="rounded-full bg-surface-container px-3 py-1 text-xs font-medium text-slate-700"
                   >
                     #{tag}
-                  </a>
+                  </span>
                 ))}
               </div>
             ) : (

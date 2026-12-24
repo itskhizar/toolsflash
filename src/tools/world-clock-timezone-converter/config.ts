@@ -59,6 +59,9 @@ export const worldClockTimezoneConfig: ToolConfig = {
   related: ['weather-forecast', 'time-to-days-converter', 'date-difference-calculator', 'age-calculator'],
   keywords: [
     'world clock',
+    'world clock converter',
+    'world time converter',
+    'world clock time converter',
     'time zone converter',
     'meeting time converter',
     'est to pkt converter',

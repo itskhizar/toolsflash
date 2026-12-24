@@ -912,6 +912,10 @@ async function main() {
       ]
     );
     console.log('[db:init] Verified flagship Pawl Meaning & Definition post (/blog/pawl).');
+    await pool.query(
+      `UPDATE posts SET status = 'archived', noindex = TRUE WHERE slug = 'pawl'`
+    );
+    console.log('[db:init] Archived off-topic /blog/pawl post for strict topical focus & AdSense quality.');
 
     // 5e. Idempotent flagship Meters to Feet guide (matches live GSC 183-impression / 83-query slug /blog/meters-to-feet)
     const metersToFeetHtml = `<p><strong>Quick answer:</strong> <strong>1 meter equals exactly 3.28084 feet</strong> (or 3 feet 3.37 inches). To convert <strong>meters to feet (m to ft)</strong>, multiply the number of meters by <code>3.28084</code>—or divide meters by <code>0.3048</code>. For instant conversions across length, area, and volume, open our free <a href="/calculators/unit-converter">ToolsFlash Unit Converter</a>.</p>
