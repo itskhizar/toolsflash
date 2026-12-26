@@ -1,18 +1,9 @@
-<<<<<<< HEAD
-.env
-.env.*
-node_modules/
-dist/
-dist.prev/
-database/
-uploads/
-*.log
-=======
 # Dependencies
 node_modules/
 
 # Build output
 dist/
+dist.prev/
 .astro/
 
 # Environment variables (keep *.example templates tracked)
@@ -57,4 +48,3 @@ uploads/
 .tmp/
 test-results/
 playwright-report/
->>>>>>> 9a56a00bd962227583537888493bcf609ac990d8
