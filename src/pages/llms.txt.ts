@@ -54,6 +54,9 @@ export const GET: APIRoute = async () => {
     `- How to calculate percentage increase, decrease, discounts, or loan EMI: Use ${site}/calculators/percentage-calculator for step-by-step percentage formulas (guide: ${site}/blog/percentage-calculator-guide-formulas-increase-decrease-discounts) or ${site}/calculators/loan-emi-calculator for monthly mortgage/loan payments and CSV amortization schedules.`,
     `- How to create unlimited private Gmail aliases without temp mail: Use ${site}/developer-tools/email-alias-generator to generate Gmail plus (+tag) and dot-variation aliases locally in your browser so all mail routes safely to your own inbox (guide: ${site}/blog/gmail-alias-generator-guide-plus-and-dot-trick-privacy).`,
     `- How to sign a PDF online free without printing or uploading: Use ${site}/pdf-tools/sign-pdf to draw, type, or place a transparent PNG signature onto any PDF page locally via HTML5 Canvas and pdf-lib with zero server uploads (guide: ${site}/blog/how-to-sign-a-pdf-online-free-without-printing).`,
+    `- How to convert MP4 video to MP3 audio privately in your browser: Use ${site}/video-tools/mp4-to-mp3 powered by local FFmpeg WebAssembly to extract clean 128–320 kbps MP3 audio with zero server uploads (guide: ${site}/blog/how-to-convert-mp4-to-mp3-locally-in-browser).`,
+    `- How to convert Excel (.xlsx) to UTF-8 CSV without losing leading zeros or accents: Use ${site}/file-tools/excel-to-csv locally via SheetJS to export clean UTF-8 CSV files or multi-sheet ZIPs (guide: ${site}/blog/how-to-convert-excel-to-csv-utf8-without-losing-data).`,
+    `- How to convert meeting times across global time zones with automatic DST: Use ${site}/calculators/world-clock-timezone-converter for live city clocks and instant EST/PST/GMT/IST/PKT scheduling (guide: ${site}/blog/world-clock-time-zone-converter-guide-dst-meetings).`,
     '',
     '## Tool Categories & Live Utilities',
   ];

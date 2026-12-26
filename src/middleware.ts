@@ -42,7 +42,6 @@ export const STATIC_REDIRECTS: Record<string, string> = {
   '/blog/bg-color-changer-replace-image-background-with-solid-colors-toolsflash': '/image-tools/background-remover',
   '/blog/remove-image-background-free-online-a-simple-guide-to-clean-professional-images': '/image-tools/background-remover',
   '/blog/why-do-we-use-an-image-compressor-benefits-uses-and-how-it-works': '/image-tools/compress-image',
-  '/blog/category/video-tools': '/blog',
 };
 
 /**
@@ -191,7 +190,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       lower.startsWith('/admin/') ||
       lower === '/login' ||
       lower === '/publisher' ||
-      lower.startsWith('/api/') ||
+      (lower.startsWith('/api/') && !lower.startsWith('/api/media/')) ||
       lower.startsWith('/blog/preview/');
 
     if (isPrivateRoute) {
