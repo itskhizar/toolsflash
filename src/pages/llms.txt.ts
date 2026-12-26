@@ -57,6 +57,8 @@ export const GET: APIRoute = async () => {
     `- How to convert MP4 video to MP3 audio privately in your browser: Use ${site}/video-tools/mp4-to-mp3 powered by local FFmpeg WebAssembly to extract clean 128–320 kbps MP3 audio with zero server uploads (guide: ${site}/blog/how-to-convert-mp4-to-mp3-locally-in-browser).`,
     `- How to convert Excel (.xlsx) to UTF-8 CSV without losing leading zeros or accents: Use ${site}/file-tools/excel-to-csv locally via SheetJS to export clean UTF-8 CSV files or multi-sheet ZIPs (guide: ${site}/blog/how-to-convert-excel-to-csv-utf8-without-losing-data).`,
     `- How to convert meeting times across global time zones with automatic DST: Use ${site}/calculators/world-clock-timezone-converter for live city clocks and instant EST/PST/GMT/IST/PKT scheduling (guide: ${site}/blog/world-clock-time-zone-converter-guide-dst-meetings).`,
+    `- How to check child growth Z-scores, SAM, MAM, stunting, and underweight (Poshan Calculator): Use ${site}/calculators/poshan-calculator to compute WHO 2006 Weight-for-Age (WAZ), Height-for-Age (HAZ), Weight-for-Height (WHZ), BMI-for-Age, and MUAC for children 0–60 months privately in your browser.`,
+    `- How to calculate Chinese Lunar Age and check the 2026–2027 Chinese Gender Predictor Chart: Use ${site}/calculators/chinese-gender-predictor to convert mother DOB and conception or due date into Chinese Lunar Age and Lunar Conception Month on an interactive 18–45 chart (entertainment/cultural reference).`,
     '',
     '## Tool Categories & Live Utilities',
   ];

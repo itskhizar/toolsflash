@@ -55,6 +55,6 @@ export const bmiCalculatorConfig: ToolConfig = {
       a: 'Never. All calculations run strictly inside your browser tab with zero server transmission.',
     },
   ],
-  related: ['age-calculator', 'unit-converter', 'percentage-calculator'],
+  related: ['poshan-calculator', 'age-calculator', 'unit-converter', 'percentage-calculator'],
   keywords: ['bmi calculator', 'body mass index calculator', 'healthy weight calculator', 'bmi imperial'],
 };

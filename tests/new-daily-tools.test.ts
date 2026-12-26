@@ -13,6 +13,12 @@ import {
   WORLD_CITIES,
   zonedWallTimeToUtc,
 } from '@/tools/world-clock-timezone-converter/logic';
+import { assessPoshanGrowth, evaluateMuac } from '@/tools/poshan-calculator/logic';
+import {
+  estimateConceptionFromDueDate,
+  gregorianToChineseLunar,
+  predictChineseGender,
+} from '@/tools/chinese-gender-predictor/logic';
 
 describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock', () => {
   it('generates plus, dot, and random privacy aliases locally without servers', () => {
@@ -54,5 +60,44 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     const schedule = buildMeetingScheduleText(instant, WORLD_CITIES.slice(0, 3), true);
     expect(schedule).toContain('New York');
     expect(schedule).toContain('London');
+  });
+
+  it('evaluates WHO 2006 child growth Z-scores, SAM/MAM, and MUAC in Poshan Calculator', () => {
+    const healthy = assessPoshanGrowth({
+      gender: 'boy',
+      ageMonths: 24,
+      weightKg: 12.15,
+      heightCm: 87.1,
+      muacCm: 14.2,
+    });
+    expect(Math.abs(healthy.waz.zScore)).toBeLessThan(0.2);
+    expect(Math.abs(healthy.haz.zScore)).toBeLessThan(0.2);
+    expect(healthy.overallLevel).toBe('normal');
+    expect(healthy.muac?.status).toBe('Normal MUAC');
+
+    const sam = assessPoshanGrowth({
+      gender: 'girl',
+      ageMonths: 24,
+      weightKg: 7.4,
+      heightCm: 85.0,
+      muacCm: 11.1,
+    });
+    expect(sam.whz.zScore).toBeLessThan(-3);
+    expect(sam.whz.status).toContain('SAM');
+    expect(sam.overallLevel).toBe('severe');
+    expect(evaluateMuac(12.0, 24)?.status).toContain('MAM');
+  });
+
+  it('converts Gregorian dates to Chinese Lunar Age and predicts from the 18–45 chart', () => {
+    // Jan 15, 2027 is before CNY (Feb 6, 2027) -> lunar year 2026
+    const beforeCny = gregorianToChineseLunar('2027-01-15');
+    expect(beforeCny.lunarYear).toBe(2026);
+    const afterCny = gregorianToChineseLunar('2027-02-10');
+    expect(afterCny.lunarYear).toBe(2027);
+
+    const pred = predictChineseGender('1995-03-15', '2027-03-15');
+    expect(pred.lunarAge).toBe(33);
+    expect(['Boy', 'Girl']).toContain(pred.prediction);
+    expect(estimateConceptionFromDueDate('2027-06-08')).toBe('2026-09-15');
   });
 });

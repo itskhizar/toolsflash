@@ -101,6 +101,8 @@ import { salaryToHourlyCalculatorConfig } from '@/tools/salary-to-hourly-calcula
 import { timeToDaysConverterConfig } from '@/tools/time-to-days-converter/config';
 import { weatherForecastConfig } from '@/tools/weather-forecast/config';
 import { worldClockTimezoneConfig } from '@/tools/world-clock-timezone-converter/config';
+import { poshanCalculatorConfig } from '@/tools/poshan-calculator/config';
+import { chineseGenderPredictorConfig } from '@/tools/chinese-gender-predictor/config';
 
 // ============================================================================
 // Developer Tools (4 existing + 9 new = 13)
@@ -161,6 +163,8 @@ const DEFAULT_LIBRARIES: Record<string, string> = {
   'email-alias-generator': 'Pure TypeScript',
   'weather-forecast': 'Open-Meteo Browser Fetch',
   'world-clock-timezone-converter': 'Intl.DateTimeFormat',
+  'poshan-calculator': 'WHO 2006 LMS Tables (Pure TypeScript)',
+  'chinese-gender-predictor': 'Intl Chinese Lunar Calendar (Pure TypeScript)',
 };
 
 const DEFAULT_APP_CATEGORY: Record<ToolCategory, string> = {
@@ -274,6 +278,8 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
   timeToDaysConverterConfig,
   weatherForecastConfig,
   worldClockTimezoneConfig,
+  poshanCalculatorConfig,
+  chineseGenderPredictorConfig,
   bmiCalculatorConfig,
   ageCalculatorConfig,
   currencyConverterConfig,

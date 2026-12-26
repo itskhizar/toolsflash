@@ -91,6 +91,8 @@ import SalaryToHourlyCalculator from '@/tools/salary-to-hourly-calculator/Salary
 import TimeToDaysConverter from '@/tools/time-to-days-converter/TimeToDaysConverter';
 import WeatherForecast from '@/tools/weather-forecast/WeatherForecast';
 import WorldClockTimezoneConverter from '@/tools/world-clock-timezone-converter/WorldClockTimezoneConverter';
+import PoshanCalculator from '@/tools/poshan-calculator/PoshanCalculator';
+import ChineseGenderPredictor from '@/tools/chinese-gender-predictor/ChineseGenderPredictor';
 
 // Developer Tools
 import JsonFormatter from '@/tools/json-formatter/JsonFormatter';
@@ -256,6 +258,8 @@ const relatedTools = getRelatedTools(config.related);
   {config.slug === 'time-to-days-converter' && <TimeToDaysConverter client:idle />}
   {config.slug === 'weather-forecast' && <WeatherForecast client:idle />}
   {config.slug === 'world-clock-timezone-converter' && <WorldClockTimezoneConverter client:idle />}
+  {config.slug === 'poshan-calculator' && <PoshanCalculator client:idle />}
+  {config.slug === 'chinese-gender-predictor' && <ChineseGenderPredictor client:idle />}
 
   {/* Developer Tools */}
   {config.slug === 'json-formatter' && <JsonFormatter client:idle />}

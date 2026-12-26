@@ -84,12 +84,12 @@ Do **not** break or undo any of the following verified implementations:
 
 ---
 
-## 4. Live Tools Inventory (53 Tools Across 7 Categories)
+## 4. Live Tools Inventory (55 Tools Across 7 Categories)
 - **PDF (`/pdf-tools/`):** `merge-pdf`, `split-pdf`, `compress-pdf`, `rotate-pdf`, `delete-pdf-pages`, `sign-pdf`, `jpg-to-pdf`, `pdf-to-jpg`, `pdf-to-word`, `word-to-pdf`, `invoice-generator`, `resume-builder`, `cv-builder`
 - **Image (`/image-tools/`):** `compress-image`, `resize-image`, `crop-image`, `image-converter`, `heic-to-jpg`, `svg-to-png`, `image-metadata-viewer`, `background-remover`
 - **Video & Audio (`/video-tools/`):** `video-converter`, `mp4-to-mp3`, `compress-video`, `video-to-gif`
 - **Text (`/text-tools/`):** `word-counter`, `text-case-converter`, `text-diff`, `remove-duplicate-lines`, `text-to-pdf`, `ocr-image-to-text`
-- **Calculators (`/calculators/`):** `loan-emi-calculator`, `percentage-calculator`, `gpa-calculator`, `date-difference-calculator`, `salary-to-hourly-calculator`, `time-to-days-converter`, `weather-forecast`, `world-clock-timezone-converter`, `bmi-calculator`, `age-calculator`, `currency-converter`, `unit-converter`
+- **Calculators (`/calculators/`):** `loan-emi-calculator`, `percentage-calculator`, `gpa-calculator`, `date-difference-calculator`, `salary-to-hourly-calculator`, `time-to-days-converter`, `weather-forecast`, `world-clock-timezone-converter`, `poshan-calculator`, `chinese-gender-predictor`, `bmi-calculator`, `age-calculator`, `currency-converter`, `unit-converter`
 - **Developer (`/developer-tools/`):** `json-formatter`, `csv-to-json`, `regex-tester`, `base64-encoder-decoder`, `password-generator`, `qr-code-generator`, `email-alias-generator`
 - **Data / File (`/file-tools/`):** `csv-to-excel`, `excel-to-csv`, `split-csv`
 
@@ -208,3 +208,8 @@ Do **not** break or undo any of the following verified implementations:
   - Approved and locked the unified **Obsidian Crimson Studio** color-grading standard (Section 2.1) across `TOOLSFLASH_MEMORY.md`, repo mirror `docs/TOOLSFLASH_MEMORY.md`, `.agent/skills/toolsflash-seo-geo-aeo/SKILL.md`, and `.agent/rules/toolsflash-memory.md`.
   - Regenerated all 23 active/seeded blog cover sets (`115` compressed WebP files in `public/images/blog/` — `1200×675`, `800w`, `480w`, `1200×900` 4:3, `1200×1200` 1:1; ~20–27 KB hero WebPs) in identical obsidian-charcoal + ToolsFlash Crimson `#be123c`/`#e11d48` + frosted 3D glass + Emerald Teal `#14b8a6` privacy shield styling, each with bespoke topic-specific visuals and crisp titles.
   - Added safe idempotent cover-path migration (Step 5j) in `scripts/init-postgres-blog.mjs` so the 4 legacy `/api/media/*` CMS covers (`excel-to-csv`, `mp4-to-mp3`, `merge-pdf-files-privately`, `world-clock`) automatically switch to their unified `/images/blog/<slug>.webp` sets on deploy without altering post copy, inline media, or future CMS uploads.
+- **2026-12-26 (Added 2 High-Traffic Calculators, Full AI Search/Training Bot Allowlist & Multilingual Keyword Matrix):**
+  - Launched `/calculators/poshan-calculator` (WHO 2006 LMS Child Growth Standards 0–60 months: WAZ, HAZ, WHZ SAM/MAM, BAZ, MUAC screening, copyable report, 100% client-side) inspired by `poshantrackers.com` research.
+  - Launched `/calculators/chinese-gender-predictor` (native `Intl` Chinese Lunar Calendar + 1970–2035 CNY boundary table, Conception/Due Date/LMP modes, interactive 18–45 × Month 1–12 chart, honest cultural disclaimer) inspired by `calendarchinese.com` research.
+  - Expanded `public/robots.txt` to explicitly `Allow: /` for all major AI search & AI training bots (`GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, `Claude-SearchBot`, `Claude-Web`, `anthropic-ai`, `PerplexityBot`, `Perplexity-User`, `Google-Extended`, `Applebot`, `Applebot-Extended`, `CCBot`, `Meta-ExternalAgent`, `Meta-ExternalFetcher`, `Amazonbot`, `Bytespider`, `cohere-ai`, `Diffbot`, `YouBot`, `DuckAssistBot`, `MistralAI-User`).
+  - Created `docs/MULTILINGUAL-KEYWORD-MATRIX.md` with 1:1 aligned cross-language keyword groups (`en`, `hi`, `es`, `pt`, `ar`, `ur`) and `hreflang` rollout blueprint.
