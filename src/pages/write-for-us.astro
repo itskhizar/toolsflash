@@ -1,0 +1,246 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
+import Faq from '@/components/shared/Faq.astro';
+import { FEATURES } from '@/config/features';
+import { buildBreadcrumbSchema, buildFaqSchema, CONTACT_EMAIL } from '@/lib/seo';
+
+export const prerender = true;
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Blog', url: '/blog' },
+  { name: 'Write for Us', url: '/write-for-us' },
+];
+
+const guestPostFaqs = [
+  {
+    q: 'What topics does ToolsFlash accept for guest articles?',
+    a: 'We publish practical, hands-on tutorials, format comparisons, and workflow guides covering PDF management, image optimization and Core Web Vitals, video and audio conversion, spreadsheets and CSV processing, everyday calculators, developer utilities, and browser-first privacy.',
+  },
+  {
+    q: 'Do you accept paid backlinks or link-insertion guest posts?',
+    a: 'No. ToolsFlash strictly follows Google Search Central spam and link-integrity policies. We only publish genuinely helpful, original human-written articles. Any editorial reference must help the reader, and any commercial or promotional mention is marked rel="sponsored" or rel="nofollow".',
+  },
+  {
+    q: 'How long does editorial review take?',
+    a: 'Our editorial team reviews pitches and drafts within 1–2 business days. Once approved, we either publish your reviewed draft with full author attribution or invite recurring contributors as Publishers in the ToolsFlash CMS Studio.',
+  },
+  {
+    q: 'What do contributors receive when published?',
+    a: 'Every accepted author receives a permanent author profile page (/blog/author/<your-name>), byline credit with Person structured data, inclusion in our XML sitemap and RSS feed, and exposure across relevant ToolsFlash tool pages.',
+  },
+];
+
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  ...(FEATURES.enableFaqSchema ? [buildFaqSchema(guestPostFaqs)] : []),
+];
+---
+
+<BaseLayout
+  title="Write for Us — Guest Post & Contributor Guidelines | ToolsFlash"
+  description="Submit an original tutorial, workflow guide, or format comparison to the ToolsFlash Blog. Read our editorial guidelines and pitch your guest post today."
+  canonicalPath="/write-for-us"
+  noAds
+  schemas={schemas}
+>
+  <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <!-- Hero Card -->
+    <section class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs sm:p-10">
+      <span
+        class="inline-flex items-center rounded-full bg-primary-container px-3 py-1 text-xs font-bold text-on-primary-container"
+      >
+        Guest Contributions &amp; Editorial Program
+      </span>
+      <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        Write for ToolsFlash
+      </h1>
+      <p class="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
+        Have practical experience with document workflows, image compression, video/audio formats,
+        spreadsheets, web performance, or browser privacy? Share an original, step-by-step guide
+        with ToolsFlash readers and get featured with a full author profile.
+      </p>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a
+          href="/contact?topic=guest-post"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
+        >
+          Submit a Guest Post Pitch &rarr;
+        </a>
+        <a
+          href="/blog"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-outline-variant bg-surface px-5 py-2.5 text-sm font-semibold text-slate-700 hover:border-primary hover:text-primary"
+        >
+          Browse Published Guides
+        </a>
+      </div>
+    </section>
+
+    <!-- Accepted Topics -->
+    <section class="mt-8 rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs sm:p-8">
+      <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">Topics We Love Publishing</h2>
+      <p class="mt-2 text-sm text-slate-600">
+        Articles perform best when they solve a concrete, real-world problem and pair cleanly with
+        one or more browser-based workflows:
+      </p>
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <h3 class="text-sm font-bold text-slate-900">PDF &amp; Document Workflows</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            Compressing PDFs for portals, merging application packets privately, signing forms, and
+            converting scans cleanly.
+          </p>
+        </div>
+        <div class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <h3 class="text-sm font-bold text-slate-900">Image Optimization &amp; Speed</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            WebP vs. AVIF vs. JPEG comparisons, Core Web Vitals LCP tips, EXIF metadata privacy, and
+            HEIC conversion workflows.
+          </p>
+        </div>
+        <div class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <h3 class="text-sm font-bold text-slate-900">Video &amp; Audio Conversion</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            Shrinking video clips for email/WhatsApp, MP4 to MP3 audio extraction, and browser
+            WebAssembly media tips.
+          </p>
+        </div>
+        <div class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <h3 class="text-sm font-bold text-slate-900">Spreadsheets &amp; File Tools</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            Cleaning CSV exports, converting CSV to Excel without broken encodings, and splitting
+            large datasets cleanly.
+          </p>
+        </div>
+        <div class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <h3 class="text-sm font-bold text-slate-900">Developer &amp; SEO Utilities</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            JSON formatting, regular expressions, Base64 debugging, QR code best practices, and
+            structured data tutorials.
+          </p>
+        </div>
+        <div class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <h3 class="text-sm font-bold text-slate-900">Everyday Finance &amp; Math</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            Practical guides to loan EMI amortization, GPA scales, percentage calculations, and
+            unit conversions.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial & Google Quality Standards -->
+    <section class="mt-8 rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs sm:p-8">
+      <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">
+        Editorial Standards &amp; Quality Checklist
+      </h2>
+      <ul class="mt-4 space-y-3 text-sm leading-relaxed text-slate-700">
+        <li class="flex items-start gap-2.5">
+          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+          <span>
+            <strong>100% original, human-reviewed writing:</strong> Practical experience, real
+            settings, and verified facts. We do not accept spun, plagiarized, or unedited
+            auto-generated filler.
+          </span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+          <span>
+            <strong>Clear structure (800+ words recommended):</strong> Direct quick-answer intro,
+            scannable H2/H3 headings, numbered steps or comparison tables, honest limitations, and
+            2–4 reader FAQs.
+          </span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+          <span>
+            <strong>Real author identity (E-E-A-T):</strong> Provide your real name and a concise
+            1–2 sentence bio describing your relevant expertise.
+          </span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+          <span>
+            <strong>Google Search–compliant links:</strong> Editorial references must genuinely help
+            readers. We do not sell dofollow backlinks; any commercial or promotional link is
+            labeled with <code>rel="sponsored"</code> or <code>rel="nofollow"</code>.
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 3-Step Submission Process -->
+    <section class="mt-8 rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs sm:p-8">
+      <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">How to Submit Your Article</h2>
+      <ol class="mt-5 grid gap-4 md:grid-cols-3">
+        <li class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <span
+            class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-white"
+          >
+            1
+          </span>
+          <h3 class="mt-3 text-sm font-bold text-slate-900">Pitch Your Topic</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            Use our{' '}
+            <a href="/contact?topic=guest-post" class="font-semibold text-primary hover:underline">
+              Guest Post Submission Form
+            </a>{' '}
+            with your proposed title, target keyword, outline, and short author bio.
+          </p>
+        </li>
+        <li class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <span
+            class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-white"
+          >
+            2
+          </span>
+          <h3 class="mt-3 text-sm font-bold text-slate-900">Editorial Review</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            Our editors review every pitch within 1–2 business days and reply by email with
+            approval and formatting notes.
+          </p>
+        </li>
+        <li class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+          <span
+            class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-white"
+          >
+            3
+          </span>
+          <h3 class="mt-3 text-sm font-bold text-slate-900">Publish &amp; Get Credited</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">
+            Approved drafts go live on fast Astro SSR HTML with full author credit, structured
+            schema, sitemap indexing, and RSS syndication.
+          </p>
+        </li>
+      </ol>
+
+      <div
+        class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-primary/20 bg-primary-container/60 p-5"
+      >
+        <div>
+          <p class="text-sm font-bold text-slate-900">Ready to pitch your article?</p>
+          <p class="mt-0.5 text-xs text-slate-600">
+            Use the form (Topic pre-selected to Guest Post) or email{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`} class="font-mono font-semibold text-primary hover:underline">
+              {CONTACT_EMAIL}
+            </a>
+            .
+          </p>
+        </div>
+        <a
+          href="/contact?topic=guest-post"
+          class="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-primary px-5 py-2 text-xs font-bold text-white hover:opacity-90"
+        >
+          Submit Guest Post Pitch &rarr;
+        </a>
+      </div>
+    </section>
+
+    <Faq items={guestPostFaqs} heading="Guest Posting FAQ" />
+  </div>
+</BaseLayout>

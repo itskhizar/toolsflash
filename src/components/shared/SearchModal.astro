@@ -1,0 +1,316 @@
+---
+/**
+ * Global lightweight instant tool search dialog.
+ * Triggered by clicking the header Search button or pressing `/` or `Ctrl+K` / `Cmd+K`.
+ * Fetches build-time `/search-index.json` lazily on first open for zero initial bundle overhead.
+ */
+---
+
+<div
+  id="tf-search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Search ToolsFlash utilities"
+  hidden
+  class="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/50 p-4 pt-[10vh] backdrop-blur-xs"
+>
+  <div
+    class="w-full max-w-xl overflow-hidden rounded-2xl border border-outline-variant bg-surface shadow-2xl"
+    data-search-panel
+  >
+    <div class="flex items-center gap-3 border-b border-outline-variant px-4 py-3.5">
+      <svg
+        class="h-5 w-5 shrink-0 text-outline"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+        ></path>
+      </svg>
+      <label for="tf-global-search-input" class="sr-only">Search tools</label>
+      <input
+        id="tf-global-search-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Search for a tool, e.g. merge, compress, convert"
+        class="w-full bg-transparent text-sm text-on-surface placeholder:text-outline focus:outline-none sm:text-base"
+      />
+      <button
+        type="button"
+        id="tf-search-close"
+        class="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg border border-outline-variant px-2 text-xs font-semibold text-on-surface-variant hover:bg-surface-container"
+        aria-label="Close search"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div
+      id="tf-search-results"
+      role="listbox"
+      aria-label="Matching tools"
+      class="max-h-[60vh] overflow-y-auto p-2"
+    >
+      <p class="px-3 py-6 text-center text-sm text-on-surface-variant">
+        Start typing to find any PDF, image, text, QR, calculator, or developer tool.
+      </p>
+    </div>
+
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant bg-surface-container-low px-4 py-2.5 text-[11px] text-on-surface-variant"
+    >
+      <span>Use <kbd class="rounded border border-outline-variant bg-surface px-1.5 py-0.5 font-mono">↑</kbd> <kbd class="rounded border border-outline-variant bg-surface px-1.5 py-0.5 font-mono">↓</kbd> to navigate, <kbd class="rounded border border-outline-variant bg-surface px-1.5 py-0.5 font-mono">Enter</kbd> to open</span>
+      <a href="/tools" class="font-semibold text-primary hover:underline">Browse all tools &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const modal = document.getElementById('tf-search-modal');
+    const input = document.getElementById('tf-global-search-input');
+    const resultsEl = document.getElementById('tf-search-results');
+    const closeBtn = document.getElementById('tf-search-close');
+    if (!modal || !input || !resultsEl) return;
+
+    let indexItems = null;
+    let loadingIndex = false;
+    let activeIdx = 0;
+    let currentMatches = [];
+    let lastFocus = null;
+
+    const POPULAR_SLUGS = [
+      'merge-pdf',
+      'compress-image',
+      'jpg-to-pdf',
+      'split-pdf',
+      'qr-code-generator',
+      'text-to-pdf',
+    ];
+
+    const escapeHtml = (str) =>
+      String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const fuzzySubseq = (needle, haystack) => {
+      let i = 0;
+      for (let j = 0; j < haystack.length && i < needle.length; j++) {
+        if (needle[i] === haystack[j]) i++;
+      }
+      return i === needle.length;
+    };
+
+    const scoreItem = (item, rawQuery) => {
+      const q = rawQuery.trim().toLowerCase();
+      if (!q) return POPULAR_SLUGS.includes(item.slug) ? 10 : 1;
+
+      const name = item.name.toLowerCase();
+      const terms = item.terms || '';
+      const desc = (item.description || '').toLowerCase();
+
+      if (name === q) return 120;
+      if (name.startsWith(q)) return 95;
+      if (name.includes(q)) return 75;
+      if (terms.includes(q)) return 60;
+
+      const tokens = q.split(/\s+/).filter(Boolean);
+      if (tokens.length > 1) {
+        let matched = 0;
+        for (const t of tokens) {
+          if (name.includes(t) || terms.includes(t) || desc.includes(t)) matched++;
+        }
+        if (matched === tokens.length) return 55;
+        if (matched > 0) return matched * 18;
+      }
+
+      if (q.length >= 3 && fuzzySubseq(q.replace(/\s+/g, ''), name.replace(/\s+/g, ''))) {
+        return 25;
+      }
+      return 0;
+    };
+
+    const render = (query) => {
+      if (!indexItems) {
+        resultsEl.innerHTML =
+          '<p class="px-3 py-6 text-center text-sm text-on-surface-variant">Loading tool directory...</p>';
+        return;
+      }
+
+      const trimmed = query.trim();
+      if (!trimmed) {
+        currentMatches = indexItems.filter((it) => POPULAR_SLUGS.includes(it.slug));
+        if (!currentMatches.length) currentMatches = indexItems.slice(0, 6);
+      } else {
+        currentMatches = indexItems
+          .map((it) => ({ it, score: scoreItem(it, trimmed) }))
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 8)
+          .map((x) => x.it);
+      }
+
+      activeIdx = 0;
+
+      if (!currentMatches.length) {
+        const suggestions = indexItems
+          .filter((it) => POPULAR_SLUGS.includes(it.slug))
+          .slice(0, 4)
+          .map(
+            (it) =>
+              `<a href="${escapeHtml(it.url)}" class="rounded-full border border-outline-variant bg-surface px-3 py-1.5 text-xs font-semibold text-on-surface hover:border-primary hover:text-primary">${escapeHtml(it.name)}</a>`
+          )
+          .join('');
+        resultsEl.innerHTML = `
+          <div class="px-4 py-7 text-center">
+            <p class="text-sm font-semibold text-on-surface">No tools matched "${escapeHtml(trimmed)}"</p>
+            <p class="mt-1 text-xs text-on-surface-variant">Try keywords like "merge PDF", "photo to PDF", "compress image", "QR code", or "loan".</p>
+            <div class="mt-4 flex flex-wrap justify-center gap-2">${suggestions}</div>
+          </div>`;
+        return;
+      }
+
+      const header = trimmed
+        ? `<p class="px-3 pt-1 pb-2 text-[11px] font-semibold uppercase tracking-wider text-outline">Matching Tools</p>`
+        : `<p class="px-3 pt-1 pb-2 text-[11px] font-semibold uppercase tracking-wider text-outline">Popular Tools</p>`;
+
+      resultsEl.innerHTML =
+        header +
+        currentMatches
+          .map(
+            (it, idx) => `
+          <a
+            href="${escapeHtml(it.url)}"
+            role="option"
+            data-search-idx="${idx}"
+            aria-selected="${idx === 0 ? 'true' : 'false'}"
+            class="flex items-start justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors ${
+              idx === 0
+                ? 'bg-primary-container text-on-primary-container'
+                : 'text-on-surface hover:bg-surface-container'
+            }"
+          >
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-sm">${escapeHtml(it.name)}</span>
+                <span class="rounded-full border border-outline-variant bg-surface px-2 py-0.5 text-[10px] font-semibold text-on-surface-variant">${escapeHtml(it.categoryName)}</span>
+              </div>
+              <p class="mt-0.5 truncate text-xs text-on-surface-variant">${escapeHtml(it.description)}</p>
+            </div>
+            <span class="shrink-0 self-center text-xs font-semibold text-primary">&rarr;</span>
+          </a>`
+          )
+          .join('');
+    };
+
+    const syncHighlight = () => {
+      const options = resultsEl.querySelectorAll('[data-search-idx]');
+      options.forEach((el, idx) => {
+        const selected = idx === activeIdx;
+        el.setAttribute('aria-selected', String(selected));
+        el.classList.toggle('bg-primary-container', selected);
+        el.classList.toggle('text-on-primary-container', selected);
+        if (selected) el.scrollIntoView({ block: 'nearest' });
+      });
+    };
+
+    const loadIndex = async () => {
+      if (indexItems || loadingIndex) return;
+      loadingIndex = true;
+      try {
+        const res = await fetch('/search-index.json');
+        if (res.ok) {
+          const data = await res.json();
+          indexItems = Array.isArray(data.items) ? data.items : [];
+          render(input.value);
+        }
+      } catch {
+        indexItems = [];
+      } finally {
+        loadingIndex = false;
+      }
+    };
+
+    const openModal = (initialQuery) => {
+      lastFocus = document.activeElement;
+      modal.removeAttribute('hidden');
+      document.body.style.overflow = 'hidden';
+      if (typeof initialQuery === 'string') {
+        input.value = initialQuery;
+      }
+      render(input.value);
+      loadIndex();
+      requestAnimationFrame(() => input.focus());
+    };
+
+    const closeModal = () => {
+      modal.setAttribute('hidden', '');
+      document.body.style.overflow = '';
+      if (lastFocus && typeof lastFocus.focus === 'function') {
+        lastFocus.focus();
+      }
+    };
+
+    window.__tfOpenSearch = openModal;
+
+    document.querySelectorAll('[data-open-search]').forEach((btn) => {
+      btn.addEventListener('click', () => openModal());
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    input.addEventListener('input', () => render(input.value));
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+      } else if (e.key === 'ArrowDown' && currentMatches.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % currentMatches.length;
+        syncHighlight();
+      } else if (e.key === 'ArrowUp' && currentMatches.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + currentMatches.length) % currentMatches.length;
+        syncHighlight();
+      } else if (e.key === 'Enter' && currentMatches[activeIdx]) {
+        e.preventDefault();
+        window.location.href = currentMatches[activeIdx].url;
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const target = e.target;
+      const inField =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.hasAttribute('hidden')) openModal();
+        else closeModal();
+      } else if (e.key === '/' && !inField && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape' && !modal.hasAttribute('hidden')) {
+        closeModal();
+      }
+    });
+  })();
+</script>

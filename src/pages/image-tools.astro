@@ -1,0 +1,6 @@
+---
+import CategoryPage from '@/components/shared/CategoryPage.astro';
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+---
+<CategoryPage categorySlug="image" />

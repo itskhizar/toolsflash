@@ -1,0 +1,118 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
+import GuidesFeed from '@/components/shared/GuidesFeed.astro';
+import AdSlot from '@/components/shared/AdSlot.astro';
+import NotFoundPage from '@/components/shared/NotFoundPage.astro';
+import {
+  BLOG_FEED_PAGE_SIZE,
+  getBlogCategories,
+  getPublishedPosts,
+  hasNonIndexableFeedParams,
+  type BlogCategory,
+  type BlogPost,
+} from '@/lib/directus';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+export const prerender = false;
+
+const rawPage = Number(Astro.params.page);
+if (rawPage === 1) {
+  return Astro.redirect('/blog', 301);
+}
+
+let isNotFound = !Number.isInteger(rawPage) || rawPage < 1;
+let posts: BlogPost[] = [];
+let totalPages = 1;
+let categories: BlogCategory[] = [];
+
+if (!isNotFound) {
+  const [paginated, cats] = await Promise.all([
+    getPublishedPosts({ page: rawPage, pageSize: BLOG_FEED_PAGE_SIZE }),
+    getBlogCategories(),
+  ]);
+  posts = paginated.posts;
+  totalPages = paginated.totalPages;
+  categories = cats;
+  if (rawPage > totalPages || posts.length === 0) {
+    isNotFound = true;
+  }
+}
+
+if (isNotFound) {
+  Astro.response.status = 404;
+} else {
+  Astro.response.headers.set(
+    'Cache-Control',
+    'public, s-maxage=3600, stale-while-revalidate=86400'
+  );
+}
+
+const pagePath = `/blog/page/${rawPage}`;
+const prevHref = rawPage === 2 ? '/blog' : `/blog/page/${rawPage - 1}`;
+const nextHref = rawPage < totalPages ? `/blog/page/${rawPage + 1}` : undefined;
+const isFilteredVariant = hasNonIndexableFeedParams(Astro.url);
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Blog', url: '/blog' },
+  { name: `Page ${rawPage}`, url: pagePath },
+];
+---
+
+{
+  isNotFound ? (
+    <NotFoundPage />
+  ) : (
+    <BaseLayout
+      title={`ToolsFlash Blog - Page ${rawPage}`}
+      description={`Browse page ${rawPage} of practical blog posts on PDF Tools, Image Tools, Text Tools, Calculators, and Developer Tools on the ToolsFlash Blog.`}
+      canonicalPath={pagePath}
+      prevUrl={prevHref}
+      nextUrl={nextHref}
+      noindexFollow={isFilteredVariant}
+      schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+    >
+      <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <Breadcrumbs items={breadcrumbs} />
+
+        <header class="mb-8">
+          <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            Blog &mdash; Page {rawPage}
+          </h1>
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-slate-600">
+            Page {rawPage} of {totalPages} in the ToolsFlash Blog archive.
+          </p>
+
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a
+              href="/blog"
+              class="inline-flex min-h-[38px] items-center rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-white"
+            >
+              All Posts
+            </a>
+            {categories.map((cat) => (
+              <a
+                href={`/blog/category/${cat.slug}`}
+                class="inline-flex min-h-[38px] items-center rounded-full border border-outline-variant bg-surface px-4 py-1.5 text-xs font-semibold text-slate-700 hover:border-primary hover:text-primary"
+              >
+                {cat.name}
+              </a>
+            ))}
+          </div>
+        </header>
+
+        <GuidesFeed
+          posts={posts}
+          currentPage={rawPage}
+          totalPages={totalPages}
+          firstImageIsLcp={true}
+          feedId={`blog-page-${rawPage}-feed`}
+          headingLevel="h2"
+        />
+
+        <AdSlot format="leaderboard" slotId="blog-page-bottom" />
+      </div>
+    </BaseLayout>
+  )
+}

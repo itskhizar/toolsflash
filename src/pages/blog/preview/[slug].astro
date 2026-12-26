@@ -1,0 +1,48 @@
+---
+import BlogLayout from '@/layouts/BlogLayout.astro';
+import NotFoundPage from '@/components/shared/NotFoundPage.astro';
+import { getPostPreviewBySlug, processHtmlWithToc, type BlogPost } from '@/lib/directus';
+import { getSessionFromRequest } from '@/lib/server/auth';
+import { cmsDb, isPostgresCmsConfigured } from '@/lib/server/cms-db';
+
+export const prerender = false;
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+
+const { slug } = Astro.params;
+const previewToken = Astro.url.searchParams.get('token') || '';
+const session = getSessionFromRequest(Astro.request);
+
+let post: BlogPost | null = null;
+if (slug) {
+  // Allow logged-in Admin or Publisher to preview any draft/scheduled post directly
+  if (session && isPostgresCmsConfigured()) {
+    post = await cmsDb.getPostBySlugAnyStatus(slug).catch(() => null);
+  } else if (previewToken) {
+    post = await getPostPreviewBySlug(slug, previewToken);
+  }
+}
+
+if (!post) {
+  Astro.response.status = 404;
+}
+
+const processed = post ? processHtmlWithToc(post.content || '') : { html: '', toc: [] };
+---
+
+{
+  post ? (
+    <BlogLayout
+      post={post}
+      toc={processed.toc}
+      relatedPosts={[]}
+      keepReadingPosts={[]}
+      isPreview={true}
+    >
+      <Fragment set:html={processed.html} />
+    </BlogLayout>
+  ) : (
+    <NotFoundPage />
+  )
+}

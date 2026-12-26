@@ -1,0 +1,55 @@
+---
+export interface Props {
+  slotId?: string;
+  format?: 'leaderboard' | 'rectangle' | 'in-article';
+  label?: string;
+}
+
+const { slotId = 'auto', format = 'leaderboard', label = 'Advertisement' } = Astro.props;
+
+// Ads stay completely disabled by default until AdSense approval (PUBLIC_ADS_ENABLED=true)
+const adsEnabled =
+  String(
+    process.env.PUBLIC_ADS_ENABLED ??
+      (typeof import.meta !== 'undefined' ? import.meta.env.PUBLIC_ADS_ENABLED : 'false')
+  ).toLowerCase() === 'true';
+
+const adsenseClient =
+  process.env.PUBLIC_ADSENSE_CLIENT ??
+  (typeof import.meta !== 'undefined' ? import.meta.env.PUBLIC_ADSENSE_CLIENT : '');
+
+const shouldRenderAd = adsEnabled && Boolean(adsenseClient && adsenseClient.trim().length > 0);
+
+// Fixed min-height & min-width prevent Cumulative Layout Shift (CLS < 0.1)
+const sizeClasses: Record<typeof format, string> = {
+  leaderboard: 'min-h-[100px] sm:min-h-[116px]',
+  rectangle: 'min-h-[266px]',
+  'in-article': 'min-h-[136px]',
+};
+---
+
+{
+  shouldRenderAd && (
+    <aside
+      class:list={[
+        'my-6 flex w-full min-w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low/60 px-4 py-3 text-center',
+        sizeClasses[format],
+      ]}
+      aria-label={label}
+      data-ad-slot-wrapper={slotId}
+    >
+      <span class="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-outline">
+        {label}
+      </span>
+      <ins
+        class="adsbygoogle block w-full"
+        style="display:block;min-height:90px"
+        data-ad-client={adsenseClient}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+        data-tf-lazy-ad="true"
+      />
+    </aside>
+  )
+}

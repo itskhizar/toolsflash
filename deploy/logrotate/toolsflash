@@ -1,0 +1,12 @@
+# Install at: /etc/logrotate.d/toolsflash
+# Prevents PM2 & backup logs from filling the 40 GB VPS disk.
+
+/var/log/pm2/*.log /var/log/toolsflash-backup.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

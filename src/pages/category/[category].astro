@@ -1,0 +1,18 @@
+---
+import NotFoundPage from '@/components/shared/NotFoundPage.astro';
+import { CATEGORIES, type ToolCategory } from '@/lib/tool-types';
+
+export const prerender = false;
+
+const slug = Astro.params.category;
+if (slug === 'qr') {
+  return Astro.redirect('/developer-tools', 301);
+}
+if (slug && slug in CATEGORIES) {
+  return Astro.redirect(`/${CATEGORIES[slug as ToolCategory].urlSlug}`, 301);
+}
+
+Astro.response.status = 404;
+---
+
+<NotFoundPage />

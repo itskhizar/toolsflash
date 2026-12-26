@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#18181B" />
+  <circle cx="1040" cy="110" r="240" fill="#BE123C" fill-opacity="0.24" />
+  <circle cx="170" cy="540" r="200" fill="#CA8A04" fill-opacity="0.18" />
+  <rect x="88" y="136" width="96" height="96" rx="20" fill="#BE123C" />
+  <path d="M142 152L112 190H133L127 218L160 179H139L142 152Z" fill="#FEF9C3" />
+  <text x="210" y="205" fill="#FFFFFF" font-family="Space Grotesk, system-ui, sans-serif" font-size="68" font-weight="700" letter-spacing="-1.5">ToolsFlash</text>
+  <text x="88" y="320" fill="#FAFAFA" font-family="DM Sans, system-ui, sans-serif" font-size="40" font-weight="600">Fast Browser-Only PDF, Image &amp; QR Tools</text>
+  <text x="88" y="384" fill="#D4D4D8" font-family="DM Sans, system-ui, sans-serif" font-size="26">100% Free • Runs Locally in Your Browser • Zero File Uploads</text>
+  <rect x="88" y="454" width="350" height="56" rx="28" fill="#0F766E" fill-opacity="0.28" stroke="#0F766E" stroke-width="2" />
+  <text x="122" y="491" fill="#CCFBF1" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="500">toolsflash.org</text>
+</svg>

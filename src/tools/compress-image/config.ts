@@ -1,0 +1,73 @@
+import type { ToolConfig } from '@/lib/tool-types';
+
+export const compressImageConfig: ToolConfig = {
+  slug: 'compress-image',
+  name: 'Compress Image',
+  category: 'image',
+  privacyBadge: 'Processed in your browser - no uploads',
+  seoTitle: 'Compress Image Free - Shrink JPG, PNG & WebP | ToolsFlash',
+  seoDescription:
+    'Shrink JPEG, PNG, and WebP file sizes directly in your browser using a fast Web Worker. Adjust quality, max size, and format with zero uploads.',
+  h1: 'Compress Image Online (JPG, PNG & WebP)',
+  intro:
+    'Compress Image shrinks JPG, PNG, and WebP file sizes while keeping visual details sharp, right in your browser.',
+  shortDescription: 'Shrink JPG, PNG, and WebP photos with quality and max-size controls.',
+  icon: 'compress',
+  howTo: [
+    'Drop a JPEG, PNG, or WebP image into the workspace or click "Choose File".',
+    'Set your Quality slider, optional Max Size (MB) target, Max Dimension, and desired Output Format.',
+    'Click "Compress Image" to encode the optimized photo inside a local browser Web Worker.',
+    'Compare the before-and-after file sizes and live preview, then click "Download Compressed Image".',
+  ],
+  whyUse: [
+    'Cuts heavy smartphone photos by 50% to 85% so websites load faster and emails stay below attachment caps.',
+    'Runs inside a background Web Worker so the page stays responsive even on 20-megapixel camera files.',
+    'Gives direct control over quality percentage, max dimensions, output format, and target megabyte budget.',
+    'Free to use with live before-and-after byte savings and zero watermarks or signup screens.',
+  ],
+  tips: [
+    'For blog posts and web pages, export to WebP at 78% to 84% quality and cap max width to 1200 px to 1600 px.',
+    'For email attachments and government or HR upload portals, choose JPEG at 75% to 80% quality with a 1920 px cap.',
+    'When hitting strict 100 KB or 200 KB portal limits, reduce pixel dimensions first instead of crushing quality below 40%.',
+  ],
+  privacyNote:
+    'Compress Image processes every photo locally inside your browser using browser-image-compression in a Web Worker. Your images are never uploaded or stored on ToolsFlash servers.',
+  limitations: [
+    'Supports JPG, PNG, and WebP inputs; convert Apple iPhone .heic files with HEIC to JPG first.',
+    'Animated GIFs or multi-frame WebP animations are flattened to a single static frame when compressed.',
+    'Very large files above 50 MB depend on available device memory and may take longer on older mobile browsers.',
+  ],
+  faq: [
+    {
+      q: 'How much smaller will my compressed images get?',
+      a: 'Typical smartphone JPEGs and large PNG screenshots shrink by 50% to 85% at 75% to 85% quality with almost no visible difference. Exporting as WebP often saves another 25% over JPEG.',
+    },
+    {
+      q: 'Does Compress Image upload my photos to a server?',
+      a: 'No. Image encoding runs inside a local Web Worker in your own browser tab, so personal photos, ID scans, and client assets never leave your device.',
+    },
+    {
+      q: 'Should I choose JPEG, WebP, or PNG as the output format?',
+      a: 'Choose WebP for the smallest file sizes on websites, JPEG for universal compatibility with email and forms, or PNG when you need crisp transparency or sharp UI graphics.',
+    },
+    {
+      q: 'Can I set a strict maximum file size like 0.5 MB or 1 MB?',
+      a: 'Yes. Enter your target limit in the Max Size (MB) field and the compressor iteratively tunes output parameters to stay beneath that ceiling.',
+    },
+    {
+      q: 'Why does the tool run in a Web Worker?',
+      a: 'Offloading pixel encoding to a background Web Worker keeps scrolling and buttons smooth while large high-resolution photos are processed.',
+    },
+  ],
+  related: ['resize-image', 'image-converter', 'heic-to-jpg', 'jpg-to-pdf'],
+  keywords: [
+    'compress image',
+    'image compress',
+    'compress image to 50kb',
+    'compress image to 100kb',
+    'reduce image size',
+    'compress jpg online',
+    'png compressor',
+    'webp image optimizer',
+  ],
+};

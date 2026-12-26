@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 .env
 .env.*
 node_modules/
@@ -6,3 +7,54 @@ dist.prev/
 database/
 uploads/
 *.log
+=======
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+
+# Environment variables (keep *.example templates tracked)
+.env
+.env.*
+!.env.example
+!directus/.env.example
+!deploy/directus/.env.example
+
+# Secrets, SSH keys, and database data dumps
+google-service-account.json
+*service-account*.json
+*.dump
+*.sql.bak
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# Local Antigravity skills/workspace customizations
+.agent/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Local Docker / Directus / Built-in CMS runtime data
+directus/data/
+directus/uploads/
+pgdata/
+/data/
+uploads/
+.tmp/
+test-results/
+playwright-report/
+>>>>>>> 9a56a00bd962227583537888493bcf609ac990d8

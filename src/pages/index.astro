@@ -1,0 +1,781 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolCard from '@/components/shared/ToolCard.astro';
+import GuidesFeed from '@/components/shared/GuidesFeed.astro';
+import AdSlot from '@/components/shared/AdSlot.astro';
+import Faq from '@/components/shared/Faq.astro';
+import CommunityCta from '@/components/shared/CommunityCta.astro';
+import {
+  getActiveCategories,
+  getToolConfigBySlug,
+  getToolsByCategory,
+} from '@/lib/tools-registry';
+import type { RegisteredToolConfig } from '@/lib/tool-types';
+import { FEATURES } from '@/config/features';
+import {
+  BLOG_FEED_PAGE_SIZE,
+  getPublishedPosts,
+  hasNonIndexableFeedParams,
+} from '@/lib/content';
+import {
+  buildFaqSchema,
+  buildItemListSchema,
+  buildOrganizationSchema,
+  buildWebsiteSchema,
+} from '@/lib/seo';
+
+export const prerender = false;
+
+Astro.response.headers.set(
+  'Cache-Control',
+  'public, s-maxage=3600, stale-while-revalidate=86400'
+);
+
+const POPULAR_SLUGS = [
+  'jpg-to-pdf',
+  'pdf-to-word',
+  'pdf-to-jpg',
+  'merge-pdf',
+  'compress-pdf',
+  'compress-image',
+  'background-remover',
+  'crop-image',
+  'csv-to-excel',
+];
+
+const HERO_QUICK_LINKS = [
+  { label: 'JPG to PDF', href: '/pdf-tools/jpg-to-pdf' },
+  { label: 'PDF to Word', href: '/pdf-tools/pdf-to-word' },
+  { label: 'PDF to JPG', href: '/pdf-tools/pdf-to-jpg' },
+  { label: 'Merge PDF', href: '/pdf-tools/merge-pdf' },
+  { label: 'Compress PDF', href: '/pdf-tools/compress-pdf' },
+  { label: 'Background Remover', href: '/image-tools/background-remover' },
+];
+
+const popularTools = POPULAR_SLUGS.map((slug) => getToolConfigBySlug(slug)).filter(
+  (t): t is RegisteredToolConfig => Boolean(t)
+);
+
+const categories = getActiveCategories();
+const latestFeed = await getPublishedPosts({ page: 1, pageSize: BLOG_FEED_PAGE_SIZE });
+const isFilteredVariant = hasNonIndexableFeedParams(Astro.url);
+
+const homeFaqs = [
+  {
+    q: 'Are ToolsFlash utilities really free to use?',
+    a: 'Yes. Every tool across PDF Tools, Image Tools, Video & Audio, Text Tools, Calculators, Developer Tools, and File Tools is free to use with no account creation, no subscriptions, and no watermarks added to your downloads.',
+  },
+  {
+    q: 'Do my PDFs, images, videos, or spreadsheets get uploaded to a server?',
+    a: 'No. File processing runs directly inside your web browser using JavaScript, HTML5 Canvas, WebAssembly, and Web Workers, so your files remain on your own device. Four specialized utilities fetch public open-source assets directly from your browser when used: Currency Converter fetches public exchange rates (with offline fallback), Weather Forecast queries open meteorological data from Open-Meteo, OCR downloads language packs, and Video & Audio tools load the FFmpeg WebAssembly engine on first use while keeping your files local.',
+  },
+  {
+    q: 'Can I verify that my files never leave my device?',
+    a: 'Yes. Open your browser Developer Tools (F12), switch to the Network tab, and run a file tool such as Merge PDF or Compress Image. You will see zero file upload requests sent to any external server.',
+  },
+  {
+    q: 'Do ToolsFlash tools work on phones and tablets?',
+    a: 'Yes. Every tool page is responsive and touch-friendly, working smoothly in modern browsers on iOS, Android, Windows, macOS, and Linux.',
+  },
+  {
+    q: 'Are there file size limits for browser-based tools?',
+    a: 'Because processing runs in your device memory, there are no artificial server paywalls. For smooth speed on mobile and desktop browsers, we recommend keeping individual PDF or image batches under 100 MB.',
+  },
+  {
+    q: 'Do I need to install any software or sign up?',
+    a: 'No downloads, browser extensions, or accounts are required. Open any tool page, drop your file or enter your data, and download the finished result right away.',
+  },
+];
+
+const schemas = [
+  buildWebsiteSchema(),
+  buildOrganizationSchema(),
+  buildItemListSchema({
+    name: 'ToolsFlash Free Online Tool Categories',
+    description:
+      'Browse browser-based PDF, image, video & audio, text, calculator, developer, and file conversion utilities.',
+    url: '/',
+    items: categories.map((cat) => ({
+      name: cat.name,
+      url: `/${cat.urlSlug}`,
+      description: cat.description,
+    })),
+  }),
+  ...(FEATURES.enableFaqSchema ? [buildFaqSchema(homeFaqs)] : []),
+];
+---
+
+<BaseLayout
+  title="ToolsFlash — Free Online PDF, Image, Video & Excel Tools"
+  description="ToolsFlash (toolsflash.org) offers free browser tools with no signup or uploads. Merge & compress PDFs, resize images, convert video, calculate EMI & split Excel."
+  canonicalPath="/"
+  noindexFollow={isFilteredVariant}
+  nextUrl={latestFeed.totalPages > 1 ? '/blog/page/2' : undefined}
+  schemas={schemas}
+>
+  <!-- 1. Hero + Instant Search (Purpose First) -->
+  <section class="relative overflow-hidden border-b border-outline-variant bg-surface">
+    <div
+      class="pointer-events-none absolute inset-x-0 -top-24 h-80 bg-gradient-to-b from-primary-container/80 via-primary-container/30 to-transparent"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div class="relative mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-20">
+      <div
+        class="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-container px-4 py-1 text-xs font-semibold text-on-primary-container"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+        ToolsFlash.org &bull; One Platform. Every Tool You Need.
+      </div>
+
+      <h1
+        class="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12]"
+      >
+        ToolsFlash: Free Tools for{' '}
+        <span
+          id="tf-hero-rotator"
+          class="inline-grid align-bottom text-left"
+          aria-live="polite"
+        >
+          <span
+            data-rotate-word
+            class="col-start-1 row-start-1 whitespace-nowrap bg-gradient-to-r from-primary to-rose-500 bg-clip-text text-transparent transition-all duration-500 ease-out opacity-100 translate-y-0"
+          >
+            Daily Life
+          </span>
+          <span
+            data-rotate-word
+            aria-hidden="true"
+            class="col-start-1 row-start-1 whitespace-nowrap bg-gradient-to-r from-primary to-rose-500 bg-clip-text text-transparent transition-all duration-500 ease-out opacity-0 translate-y-2 pointer-events-none"
+          >
+            PDFs &amp; Images
+          </span>
+          <span
+            data-rotate-word
+            aria-hidden="true"
+            class="col-start-1 row-start-1 whitespace-nowrap bg-gradient-to-r from-primary to-rose-500 bg-clip-text text-transparent transition-all duration-500 ease-out opacity-0 translate-y-2 pointer-events-none"
+          >
+            Your Business
+          </span>
+          <span
+            data-rotate-word
+            aria-hidden="true"
+            class="col-start-1 row-start-1 whitespace-nowrap bg-gradient-to-r from-primary to-rose-500 bg-clip-text text-transparent transition-all duration-500 ease-out opacity-0 translate-y-2 pointer-events-none"
+          >
+            Study &amp; Exams
+          </span>
+          <span
+            data-rotate-word
+            aria-hidden="true"
+            class="col-start-1 row-start-1 whitespace-nowrap bg-gradient-to-r from-primary to-rose-500 bg-clip-text text-transparent transition-all duration-500 ease-out opacity-0 translate-y-2 pointer-events-none"
+          >
+            Data &amp; Files
+          </span>
+          <span
+            data-rotate-word
+            aria-hidden="true"
+            class="col-start-1 row-start-1 whitespace-nowrap bg-gradient-to-r from-primary to-rose-500 bg-clip-text text-transparent transition-all duration-500 ease-out opacity-0 translate-y-2 pointer-events-none"
+          >
+            Web Developers
+          </span>
+        </span>
+      </h1>
+
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+        <strong>ToolsFlash</strong> lets you merge &amp; compress PDFs, build ATS resumes &amp; CVs,
+        resize images, convert video &amp; audio, calculate salary &amp; EMI, format JSON, and split
+        CSV/Excel — 100% free and private in your browser with no signup or uploads.
+      </p>
+
+      <!-- Instant Search Box (with live fuzzy & synonym dropdown) -->
+      <div class="relative mx-auto mt-8 max-w-xl text-left">
+        <label for="home-hero-search" class="sr-only">Search tools</label>
+        <div
+          class="flex items-center rounded-2xl border border-slate-300 bg-white px-4 py-2.5 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15"
+        >
+          <svg
+            class="h-5 w-5 shrink-0 text-slate-400"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+            ></path>
+          </svg>
+          <input
+            id="home-hero-search"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Search for a tool, e.g. merge, compress, convert"
+            aria-autocomplete="list"
+            aria-controls="home-hero-results"
+            aria-expanded="false"
+            class="w-full bg-transparent px-3 py-1 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-base"
+          />
+          <kbd
+            class="hidden shrink-0 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-500 sm:inline"
+          >
+            Ctrl+K
+          </kbd>
+        </div>
+
+        <!-- Instant Search Results Panel -->
+        <div
+          id="home-hero-results"
+          role="listbox"
+          hidden
+          class="absolute right-0 left-0 z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-outline-variant bg-surface p-2 shadow-xl"
+        >
+        </div>
+      </div>
+
+      <!-- High-Demand 1-Click Tool Shortcuts -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+        <span class="font-semibold text-slate-500">Popular:</span>
+        {
+          HERO_QUICK_LINKS.map((item) => (
+            <a
+              href={item.href}
+              class="rounded-full bg-primary-container/70 px-3 py-1 font-semibold text-on-primary-container transition-colors hover:bg-primary hover:text-white"
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </div>
+
+      <!-- Quick Category Shortcuts -->
+      <nav
+        aria-label="Tool categories"
+        class="mt-6 flex flex-wrap items-center justify-center gap-2"
+      >
+        {
+          categories.map((cat) => (
+            <a
+              href={`/${cat.urlSlug}`}
+              class="inline-flex min-h-[38px] items-center rounded-full border border-outline-variant bg-surface px-4 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary"
+            >
+              {cat.name}
+            </a>
+          ))
+        }
+      </nav>
+
+      <!-- Trust Highlights -->
+      <div
+        class="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-600 sm:text-sm"
+      >
+        <span class="inline-flex items-center gap-1.5">
+          <svg
+            class="h-4 w-4 text-emerald-600"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+          </svg>
+          Runs in Your Browser
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <svg
+            class="h-4 w-4 text-emerald-600"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+          </svg>
+          No Signup or Install
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <svg
+            class="h-4 w-4 text-emerald-600"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+          </svg>
+          Free With No Watermarks
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <svg
+            class="h-4 w-4 text-emerald-600"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+          </svg>
+          Desktop &amp; Mobile Ready
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Popular Tools -->
+  <section class="mx-auto max-w-6xl px-4 pt-12 pb-6 sm:px-6" aria-labelledby="popular-tools-heading">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 id="popular-tools-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
+          Popular Tools
+        </h2>
+        <p class="mt-1 text-sm text-slate-600">
+          Start immediately with our most-used tools for PDFs, images, writing, and QR codes.
+        </p>
+      </div>
+      <a href="/tools" class="text-sm font-semibold text-primary hover:underline">
+        See all tools &rarr;
+      </a>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {popularTools.map((tool) => <ToolCard tool={tool} featured />)}
+    </div>
+
+    <AdSlot format="leaderboard" slotId="home-below-quick" />
+  </section>
+
+  <!-- 3. Category Sections -->
+  <section class="mx-auto max-w-6xl space-y-14 px-4 py-10 sm:px-6" aria-label="Tools by category">
+    {
+      categories.map((cat) => {
+        const catTools = getToolsByCategory(cat.slug);
+        return (
+          <div aria-labelledby={`home-cat-${cat.slug}`}>
+            <div class="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-outline-variant pb-3">
+              <div>
+                <h2
+                  id={`home-cat-${cat.slug}`}
+                  class="text-xl font-bold text-slate-900 sm:text-2xl"
+                >
+                  <a href={`/${cat.urlSlug}`} class="hover:text-primary">
+                    {cat.name}
+                  </a>
+                </h2>
+                <p class="mt-1 text-sm text-slate-600">{cat.description}</p>
+              </div>
+              <a
+                href={`/${cat.urlSlug}`}
+                class="shrink-0 text-sm font-semibold text-primary hover:underline"
+              >
+                {cat.seeAllLabel} &rarr;
+              </a>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {catTools.map((tool) => (
+                <ToolCard tool={tool} />
+              ))}
+            </div>
+          </div>
+        );
+      })
+    }
+  </section>
+
+  <!-- 4. Latest from the Blog ("Keep reading" crawl-safe hub; hidden when no published posts exist) -->
+  {
+    latestFeed.posts.length > 0 && (
+      <section
+        class="border-y border-outline-variant bg-surface py-16"
+        aria-labelledby="home-blog-heading"
+      >
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+          <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 id="home-blog-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
+                Latest from the Blog
+              </h2>
+              <p class="mt-1 text-sm text-slate-600">
+                Step-by-step tutorials, format comparisons, and practical tips for everyday file,
+                writing, calculation, and developer workflows.
+              </p>
+            </div>
+            <a href="/blog" class="text-sm font-semibold text-primary hover:underline">
+              Visit the Blog &rarr;
+            </a>
+          </div>
+
+          <GuidesFeed
+            posts={latestFeed.posts}
+            currentPage={1}
+            totalPages={latestFeed.totalPages}
+            firstImageIsLcp={false}
+            feedId="home-blog-feed"
+            headingLevel="h3"
+            showBlogFallbackWhenSinglePage={true}
+          />
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 5. Trust ("Why ToolsFlash") + How It Works + FAQ -->
+  <section
+    class="mx-auto max-w-6xl px-4 py-16 sm:px-6"
+    aria-labelledby="why-toolsflash-heading"
+  >
+    <div class="max-w-2xl">
+      <h2 id="why-toolsflash-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
+        Why People Use ToolsFlash
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+        Most online file converters upload personal documents to remote servers, slow you down with
+        queues, or lock downloads behind signup walls. ToolsFlash brings everyday tools together in
+        one fast, private, and free workspace.
+      </p>
+    </div>
+
+    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+        <div
+          class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+            ></path>
+          </svg>
+        </div>
+        <h3 class="mt-4 text-base font-bold text-slate-900">Private by Design</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+          Your PDFs, images, text notes, and passwords stay inside your browser tab rather than
+          being uploaded to ToolsFlash servers.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+        <div
+          class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-container text-primary"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M13 10V3L4 14h7v7l9-11h-7z"
+            ></path>
+          </svg>
+        </div>
+        <h3 class="mt-4 text-base font-bold text-slate-900">Instant Browser Speed</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+          Skip file upload wait times and server queues. Your device handles conversions and
+          calculations in seconds, even on modest connections.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+        <div
+          class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-800"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            ></path>
+          </svg>
+        </div>
+        <h3 class="mt-4 text-base font-bold text-slate-900">Free With Zero Watermarks</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+          Download clean PDFs, optimized images, resumes, invoices, and SVG QR codes with no
+          account registration or surprise paywalls.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+        <div
+          class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-700"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+            ></path>
+          </svg>
+        </div>
+        <h3 class="mt-4 text-base font-bold text-slate-900">Works on Any Device</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+          Clean, mobile-friendly controls with comfortable tap targets across Windows, macOS,
+          Linux, iPhone, and Android browsers.
+        </p>
+      </div>
+    </div>
+
+    <!-- How It Works (3 Steps) -->
+    <div class="mt-16 border-t border-outline-variant pt-14" aria-labelledby="how-it-works-heading">
+      <div class="text-center">
+        <h2 id="how-it-works-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
+          How ToolsFlash Works
+        </h2>
+        <p class="mx-auto mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
+          Finish everyday PDF, image, text, calculator, and developer tasks in three simple steps.
+        </p>
+      </div>
+
+      <ol class="mt-10 grid gap-6 md:grid-cols-3">
+        <li class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white"
+          >
+            1
+          </span>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">Pick a Tool</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Browse a category or press{' '}
+            <kbd class="rounded border border-slate-200 px-1.5 py-0.5 font-mono text-xs">/</kbd> to
+            jump straight to the PDF, image, text, calculator, or developer tool you need.
+          </p>
+        </li>
+        <li class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white"
+          >
+            2
+          </span>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">Process Right in Your Browser</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Drop your files or enter your input. Conversions, compression, formatting, and
+            calculations run locally in seconds with clear status feedback.
+          </p>
+        </li>
+        <li class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white"
+          >
+            3
+          </span>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">Download &amp; Continue</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Save your finished file or copy your result immediately with zero watermarks. Close the
+            tab when you finish and nothing stays behind on any server.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Visible FAQ (matches FAQPage JSON-LD) + Community Tool Request / Guest Post CTA -->
+  <div class="mx-auto max-w-4xl px-4 pb-6 sm:px-6">
+    <Faq items={homeFaqs} heading="Frequently Asked Questions" />
+    <CommunityCta variant="tool" />
+  </div>
+
+  <script is:inline>
+    (() => {
+      const input = document.getElementById('home-hero-search');
+      const panel = document.getElementById('home-hero-results');
+      if (!input || !panel) return;
+
+      let items = null;
+      let loading = false;
+
+      const esc = (s) =>
+        String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+
+      const fuzzy = (needle, hay) => {
+        let i = 0;
+        for (let j = 0; j < hay.length && i < needle.length; j++) {
+          if (needle[i] === hay[j]) i++;
+        }
+        return i === needle.length;
+      };
+
+      const score = (it, q) => {
+        const name = it.name.toLowerCase();
+        const terms = it.terms || '';
+        const desc = (it.description || '').toLowerCase();
+        if (name === q) return 120;
+        if (name.startsWith(q)) return 95;
+        if (name.includes(q)) return 75;
+        if (terms.includes(q)) return 60;
+        const toks = q.split(/\s+/).filter(Boolean);
+        if (toks.length > 1) {
+          const hits = toks.filter((t) => name.includes(t) || terms.includes(t) || desc.includes(t)).length;
+          if (hits === toks.length) return 55;
+          if (hits > 0) return hits * 18;
+        }
+        if (q.length >= 3 && fuzzy(q.replace(/\s+/g, ''), name.replace(/\s+/g, ''))) return 25;
+        return 0;
+      };
+
+      const loadIndex = async () => {
+        if (items || loading) return;
+        loading = true;
+        try {
+          const res = await fetch('/search-index.json');
+          if (res.ok) {
+            const data = await res.json();
+            items = Array.isArray(data.items) ? data.items : [];
+            render();
+          }
+        } catch {
+          items = [];
+        } finally {
+          loading = false;
+        }
+      };
+
+      const hide = () => {
+        panel.setAttribute('hidden', '');
+        input.setAttribute('aria-expanded', 'false');
+      };
+
+      const render = () => {
+        const q = input.value.trim().toLowerCase();
+        if (!q) {
+          hide();
+          return;
+        }
+        if (!items) {
+          panel.innerHTML =
+            '<p class="px-3 py-4 text-center text-xs text-slate-500">Searching...</p>';
+          panel.removeAttribute('hidden');
+          input.setAttribute('aria-expanded', 'true');
+          return;
+        }
+
+        const matches = items
+          .map((it) => ({ it, s: score(it, q) }))
+          .filter((x) => x.s > 0)
+          .sort((a, b) => b.s - a.s)
+          .slice(0, 7)
+          .map((x) => x.it);
+
+        if (!matches.length) {
+          const reqRef = encodeURIComponent(input.value.trim().slice(0, 60));
+          panel.innerHTML = `
+            <div class="px-4 py-5 text-center">
+              <p class="text-sm font-semibold text-slate-900">No tools matched "${esc(input.value.trim())}"</p>
+              <p class="mt-1 text-xs text-slate-500">Try "merge PDF", "photo to PDF", "compress image", "QR code", or "loan".</p>
+              <div class="mt-3 flex flex-wrap items-center justify-center gap-3 text-xs font-semibold">
+                <a href="/tools" class="text-primary hover:underline">See all tools &rarr;</a>
+                <a href="/contact?topic=tool-request&ref=${reqRef}" class="rounded-lg bg-primary px-3 py-1 text-white hover:opacity-90">Request this tool &rarr;</a>
+              </div>
+            </div>`;
+        } else {
+          panel.innerHTML = matches
+            .map(
+              (it) => `
+            <a
+              href="${esc(it.url)}"
+              role="option"
+              aria-selected="false"
+              class="flex items-start justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-primary-container"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-semibold text-slate-900">${esc(it.name)}</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600">${esc(it.categoryName)}</span>
+                </div>
+                <p class="mt-0.5 truncate text-xs text-slate-500">${esc(it.description)}</p>
+              </div>
+              <span class="shrink-0 self-center text-xs font-semibold text-primary">&rarr;</span>
+            </a>`
+            )
+            .join('');
+        }
+
+        panel.removeAttribute('hidden');
+        input.setAttribute('aria-expanded', 'true');
+      };
+
+      input.addEventListener('focus', loadIndex);
+      input.addEventListener('input', () => {
+        if (!items) loadIndex();
+        render();
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          hide();
+          input.blur();
+        } else if (e.key === 'Enter') {
+          const first = panel.querySelector('a[role="option"]');
+          if (first) {
+            e.preventDefault();
+            window.location.href = first.getAttribute('href') || '/tools';
+          }
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!panel.contains(e.target) && e.target !== input) hide();
+      });
+
+      // Zero-CLS rotating hero word animation (respects prefers-reduced-motion)
+      const rotator = document.getElementById('tf-hero-rotator');
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (rotator && !reducedMotion) {
+        const words = Array.from(rotator.querySelectorAll('[data-rotate-word]'));
+        if (words.length > 1) {
+          let activeIdx = 0;
+          window.setInterval(() => {
+            const prev = words[activeIdx];
+            activeIdx = (activeIdx + 1) % words.length;
+            const next = words[activeIdx];
+            prev.classList.remove('opacity-100', 'translate-y-0');
+            prev.classList.add('opacity-0', '-translate-y-2');
+            prev.setAttribute('aria-hidden', 'true');
+            next.classList.remove('opacity-0', 'translate-y-2', '-translate-y-2');
+            next.classList.add('opacity-100', 'translate-y-0');
+            next.removeAttribute('aria-hidden');
+            window.setTimeout(() => {
+              prev.classList.remove('-translate-y-2');
+              prev.classList.add('translate-y-2');
+            }, 520);
+          }, 2600);
+        }
+      }
+    })();
+  </script>
+</BaseLayout>

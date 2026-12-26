@@ -1,0 +1,341 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
+import AdSlot from '@/components/shared/AdSlot.astro';
+import Faq from '@/components/shared/Faq.astro';
+import RelatedTools from '@/components/shared/RelatedTools.astro';
+import CommunityCta from '@/components/shared/CommunityCta.astro';
+import { FEATURES } from '@/config/features';
+import { CATEGORIES, getToolUrl, type ToolConfig } from '@/lib/tool-types';
+import { buildCoverSrcSet, type BlogPost } from '@/lib/content';
+import {
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+  buildFaqSchema,
+  buildHowToSchema,
+  buildSoftwareApplicationSchema,
+} from '@/lib/seo';
+
+export interface Props {
+  config: ToolConfig;
+  relatedTools: ToolConfig[];
+  relatedPosts?: BlogPost[];
+}
+
+const { config, relatedTools, relatedPosts = [] } = Astro.props;
+const category = CATEGORIES[config.category];
+const pagePath = getToolUrl(config);
+const pageUrl = buildCanonicalUrl(pagePath);
+
+const privacyBadge = config.privacyBadge || 'Processed in your browser — zero uploads';
+const whyUseItems = config.whyUse ?? [];
+const tipItems = config.tips ?? [];
+const limitationItems = config.limitations ?? [];
+const extraSections = config.sections ?? [];
+const privacyStatement =
+  config.privacyNote ||
+  `${config.name} runs directly inside your browser tab without uploading your files to ToolsFlash servers, and requires no account or signup.`;
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: category.name, url: `/${category.urlSlug}` },
+  { name: config.name, url: pagePath },
+];
+
+const schemas: Record<string, unknown>[] = [
+  buildSoftwareApplicationSchema({
+    name: config.name,
+    description: config.seoDescription,
+    url: pageUrl,
+    category: category.name,
+    applicationCategory: config.applicationCategory,
+    image: category.coverImage,
+    featureList: whyUseItems,
+  }),
+  ...(FEATURES.enableHowToSchema && config.howTo.length > 0
+    ? [
+        buildHowToSchema({
+          name: config.name,
+          description: config.intro,
+          steps: config.howTo,
+        }),
+      ]
+    : []),
+  ...(FEATURES.enableFaqSchema && config.faq.length > 0 ? [buildFaqSchema(config.faq)] : []),
+  buildBreadcrumbSchema(breadcrumbs),
+];
+---
+
+<BaseLayout
+  title={config.seoTitle}
+  description={config.seoDescription}
+  canonicalPath={pagePath}
+  ogImage={category.coverImage}
+  schemas={schemas}
+>
+  <div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+    <!-- 1. Breadcrumb (BreadcrumbList schema) -->
+    <Breadcrumbs items={breadcrumbs} />
+
+    <!-- 2. Descriptive H1 immediately above the tool (Main Content First — no intro wall) -->
+    <header class="mb-5">
+      <div class="mb-2.5 flex flex-wrap items-center gap-2">
+        <a
+          href={`/${category.urlSlug}`}
+          class:list={[
+            'inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold transition-opacity hover:opacity-85',
+            category.badgeClass,
+          ]}
+        >
+          {category.name}
+        </a>
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-xs font-medium text-emerald-700"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+          {privacyBadge}
+        </span>
+      </div>
+
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        {config.h1}
+      </h1>
+    </header>
+
+    <!-- 3. Interactive Tool Island (Main Content immediately below H1, zero ads above) -->
+    <section
+      class="rounded-2xl border border-outline-variant bg-surface p-5 shadow-sm sm:p-7"
+      aria-label={`${config.name} workspace`}
+    >
+      <slot />
+    </section>
+
+    <!-- 4. Fixed-height reserved ad slot below tool & result area (zero CLS, lazy-loaded) -->
+    <AdSlot format="leaderboard" slotId={`tool-${config.slug}-below`} />
+
+    <!-- 4b. At a Glance structured specification strip (AEO / GEO factual summary) -->
+    <section
+      class="mt-8 rounded-2xl border border-outline-variant bg-surface p-5 sm:p-6"
+      aria-label={`${config.name} quick specifications`}
+      data-aeo-summary
+    >
+      <dl class="grid grid-cols-2 gap-4 text-xs sm:grid-cols-4 sm:text-sm">
+        <div>
+          <dt class="font-semibold uppercase tracking-wider text-slate-500 text-[11px]">
+            Processing
+          </dt>
+          <dd class="mt-1 font-bold text-slate-900">100% Local Browser</dd>
+        </div>
+        <div>
+          <dt class="font-semibold uppercase tracking-wider text-slate-500 text-[11px]">
+            Cost &amp; Limits
+          </dt>
+          <dd class="mt-1 font-bold text-slate-900">Free &bull; No Watermarks</dd>
+        </div>
+        <div>
+          <dt class="font-semibold uppercase tracking-wider text-slate-500 text-[11px]">
+            Account Required
+          </dt>
+          <dd class="mt-1 font-bold text-slate-900">None (Instant Use)</dd>
+        </div>
+        <div>
+          <dt class="font-semibold uppercase tracking-wider text-slate-500 text-[11px]">
+            Privacy Model
+          </dt>
+          <dd class="mt-1 font-bold text-emerald-700">{privacyBadge}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- 5. How to use (numbered steps matching HowTo JSON-LD) -->
+    <section
+      class="mt-10 rounded-2xl border border-outline-variant bg-surface p-6 sm:p-8"
+      aria-labelledby="how-to-heading"
+    >
+      <h2 id="how-to-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
+        How to use {config.name}
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+        {config.intro}
+      </p>
+      <ol class="mt-5 space-y-4">
+        {
+          config.howTo.map((step, idx) => (
+            <li class="flex items-start gap-3.5">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
+                {idx + 1}
+              </span>
+              <p class="pt-0.5 text-sm leading-relaxed text-slate-700 sm:text-base">{step}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- 6. Original explanatory sections: Why use, Tips, Privacy, Limitations -->
+    {
+      whyUseItems.length > 0 && (
+        <section
+          class="mt-8 rounded-2xl border border-outline-variant bg-surface p-6 sm:p-8"
+          aria-labelledby="why-use-heading"
+        >
+          <h2 id="why-use-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
+            What {config.name} does well
+          </h2>
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+            {whyUseItems.map((benefit) => (
+              <li class="flex items-start gap-2.5 rounded-xl border border-outline-variant bg-surface-container-low/50 p-4">
+                <svg
+                  class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span class="text-sm leading-relaxed text-slate-700">{benefit}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      tipItems.length > 0 && (
+        <section
+          class="mt-8 rounded-2xl border border-outline-variant bg-surface p-6 sm:p-8"
+          aria-labelledby="tips-heading"
+        >
+          <h2 id="tips-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
+            Tips and best settings
+          </h2>
+          <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-slate-700 sm:text-base">
+            {tipItems.map((tip) => (
+              <li class="flex items-start gap-2.5">
+                <span
+                  class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                  aria-hidden="true"
+                />
+                <span>{tip}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section
+      class="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 sm:p-6"
+      aria-labelledby="privacy-heading"
+    >
+      <h2 id="privacy-heading" class="text-sm font-bold uppercase tracking-wider text-emerald-700">
+        Privacy — Your files stay on your device
+      </h2>
+      <p class="mt-1.5 text-sm leading-relaxed text-slate-700 sm:text-base">{privacyStatement}</p>
+    </section>
+
+    {
+      limitationItems.length > 0 && (
+        <section
+          class="mt-8 rounded-2xl border border-outline-variant bg-surface p-6 sm:p-8"
+          aria-labelledby="limitations-heading"
+        >
+          <h2 id="limitations-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
+            Limits and compatibility
+          </h2>
+          <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
+            {limitationItems.map((item) => (
+              <li class="flex items-start gap-2.5">
+                <span
+                  class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400"
+                  aria-hidden="true"
+                />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      extraSections.length > 0 && (
+        <article class="mt-8 space-y-6 rounded-2xl border border-outline-variant bg-surface p-6 sm:p-8">
+          {extraSections.map((section) => (
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 sm:text-xl">{section.heading}</h2>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">{section.body}</p>
+            </div>
+          ))}
+        </article>
+      )
+    }
+
+    <!-- 7. FAQ (content stays in DOM and accessible) -->
+    <Faq items={config.faq} />
+
+    <!-- 8. Related tools + category hub link -->
+    <RelatedTools
+      tools={relatedTools}
+      heading="Related Tools"
+      categoryHref={`/${category.urlSlug}`}
+      categoryLabel={category.seeAllLabel}
+    />
+
+    <!-- Related blog posts (shown only when published posts exist) -->
+    {
+      relatedPosts.length > 0 && (
+        <section class="mt-12" aria-labelledby="related-blog-heading">
+          <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+            <h2 id="related-blog-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
+              Related from the Blog
+            </h2>
+            <a href="/blog" class="text-sm font-semibold text-primary hover:underline">
+              Visit the Blog &rarr;
+            </a>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedPosts.map((post) => {
+              const srcSet = buildCoverSrcSet(post.cover_image_url);
+              return (
+                <a
+                  href={`/blog/${post.slug}`}
+                  class="tf-card group flex flex-col overflow-hidden"
+                >
+                  {post.cover_image_url && (
+                    <img
+                      src={post.cover_image_url}
+                      srcset={srcSet}
+                      sizes={srcSet ? '(max-width: 768px) 100vw, 320px' : undefined}
+                      alt={post.cover_alt || post.title}
+                      width="800"
+                      height="450"
+                      loading="lazy"
+                      decoding="async"
+                      class="aspect-video w-full object-cover"
+                    />
+                  )}
+                  <div class="flex flex-1 flex-col p-4">
+                    <h3 class="text-sm font-bold text-slate-900 group-hover:text-primary">
+                      {post.title}
+                    </h3>
+                    <p class="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-slate-600">
+                      {post.excerpt}
+                    </p>
+                    <span class="mt-3 text-xs font-semibold text-primary">Read post &rarr;</span>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )
+    }
+    <!-- Visitor Engagement: Request a New Tool / Feedback / Write for Us -->
+    <CommunityCta variant="tool" contextName={config.name} contextSlug={config.slug} />
+  </div>
+</BaseLayout>

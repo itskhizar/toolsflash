@@ -1,0 +1,239 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
+import AdSlot from '@/components/shared/AdSlot.astro';
+import GuidesFeed from '@/components/shared/GuidesFeed.astro';
+import CommunityCta from '@/components/shared/CommunityCta.astro';
+import {
+  BLOG_FEED_PAGE_SIZE,
+  getBlogCategories,
+  getPublishedPosts,
+  hasNonIndexableFeedParams,
+} from '@/lib/directus';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+export const prerender = false;
+
+// Redirect legacy query-string pagination (?page=2) cleanly to crawlable /blog/page/2
+const rawPageParam = Astro.url.searchParams.get('page');
+if (rawPageParam) {
+  const parsed = Math.floor(Number(rawPageParam));
+  if (Number.isFinite(parsed) && parsed > 1) {
+    return Astro.redirect(`/blog/page/${parsed}`, 301);
+  }
+  return Astro.redirect('/blog', 301);
+}
+
+Astro.response.headers.set(
+  'Cache-Control',
+  'public, s-maxage=3600, stale-while-revalidate=86400'
+);
+
+const [paginated, categories] = await Promise.all([
+  getPublishedPosts({ page: 1, pageSize: BLOG_FEED_PAGE_SIZE }),
+  getBlogCategories(),
+]);
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Blog', url: '/blog' },
+];
+
+const hasPosts = paginated.posts.length > 0;
+const isFilteredVariant = hasNonIndexableFeedParams(Astro.url);
+---
+
+<BaseLayout
+  title="ToolsFlash Blog - Guides for PDF, Image & Everyday Tools"
+  description="Practical guides on merging and splitting PDFs, compressing images, formatting text, using calculators, and working privately in your browser."
+  canonicalPath="/blog"
+  noindex={!hasPosts}
+  noindexFollow={hasPosts && isFilteredVariant}
+  nextUrl={paginated.totalPages > 1 ? '/blog/page/2' : undefined}
+  noAds={!hasPosts}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="mb-8">
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        Guides &amp; Blog
+      </h1>
+      <p class="mt-2 max-w-2xl text-base leading-relaxed text-slate-600">
+        Step-by-step tutorials, format comparisons, and practical tips for managing PDFs,
+        optimizing images, cleaning text, running calculations, and working privately in your
+        browser.
+      </p>
+
+      <!-- Category pills -->
+      {
+        categories.length > 0 && (
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a
+              href="/blog"
+              aria-current="page"
+              class="inline-flex min-h-[38px] items-center rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-white"
+            >
+              All Guides
+            </a>
+            {categories.map((cat) => (
+              <a
+                href={`/blog/category/${cat.slug}`}
+                class="inline-flex min-h-[38px] items-center rounded-full border border-outline-variant bg-surface px-4 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary"
+              >
+                {cat.name}
+              </a>
+            ))}
+          </div>
+        )
+      }
+
+      <!-- Quick-Launch Popular Tools Strip (iLovePDF/TinyWow-style hub-to-tool internal linking) -->
+      <div class="mt-6 rounded-2xl border border-outline-variant bg-surface-container-low p-4 sm:p-5">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="text-xs font-bold tracking-wide text-primary uppercase">
+              100% Browser-Side &bull; Zero Server Uploads
+            </p>
+            <p class="mt-0.5 text-sm text-slate-600">
+              Jump straight into our most-used free PDF, image, and document tools:
+            </p>
+          </div>
+          <a
+            href="/tools"
+            class="shrink-0 text-xs font-semibold text-primary hover:underline"
+          >
+            Browse all tools &rarr;
+          </a>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <a
+            href="/pdf-tools/jpg-to-pdf"
+            class="inline-flex items-center rounded-lg border border-outline-variant bg-surface px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-primary hover:text-primary"
+          >
+            JPG to PDF
+          </a>
+          <a
+            href="/pdf-tools/pdf-to-word"
+            class="inline-flex items-center rounded-lg border border-outline-variant bg-surface px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-primary hover:text-primary"
+          >
+            PDF to Word
+          </a>
+          <a
+            href="/pdf-tools/pdf-to-jpg"
+            class="inline-flex items-center rounded-lg border border-outline-variant bg-surface px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-primary hover:text-primary"
+          >
+            PDF to JPG
+          </a>
+          <a
+            href="/pdf-tools/merge-pdf"
+            class="inline-flex items-center rounded-lg border border-outline-variant bg-surface px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-primary hover:text-primary"
+          >
+            Merge PDF
+          </a>
+          <a
+            href="/pdf-tools/compress-pdf"
+            class="inline-flex items-center rounded-lg border border-outline-variant bg-surface px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-primary hover:text-primary"
+          >
+            Compress PDF
+          </a>
+          <a
+            href="/image-tools/background-remover"
+            class="inline-flex items-center rounded-lg border border-outline-variant bg-surface px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-primary hover:text-primary"
+          >
+            Background Remover
+          </a>
+          <a
+            href="/image-tools/crop-image"
+            class="inline-flex items-center rounded-lg border border-outline-variant bg-surface px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-primary hover:text-primary"
+          >
+            Crop Image
+          </a>
+          <a
+            href="/image-tools/heic-to-jpg"
+            class="inline-flex items-center rounded-lg border border-outline-variant bg-surface px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-primary hover:text-primary"
+          >
+            HEIC to JPG
+          </a>
+        </div>
+      </div>
+    </header>
+
+    {
+      !hasPosts ? (
+        <section class="rounded-2xl border border-outline-variant bg-surface p-8 sm:p-10">
+          <h2 class="text-xl font-bold text-slate-900">Welcome to the ToolsFlash Blog</h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            We publish hands-on guides covering browser-side PDF workflows, WebP and JPEG image
+            compression, text formatting, everyday calculators, and developer utilities. No guides
+            are published right now—explore our free browser tools below:
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2.5">
+            <a
+              href="/pdf-tools"
+              class="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+            >
+              PDF Tools &rarr;
+            </a>
+            <a
+              href="/image-tools"
+              class="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+            >
+              Image Tools &rarr;
+            </a>
+            <a
+              href="/video-tools"
+              class="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+            >
+              Video &amp; Audio &rarr;
+            </a>
+            <a
+              href="/text-tools"
+              class="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+            >
+              Text Tools &rarr;
+            </a>
+            <a
+              href="/calculators"
+              class="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+            >
+              Calculators &rarr;
+            </a>
+            <a
+              href="/developer-tools"
+              class="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+            >
+              Developer Tools &rarr;
+            </a>
+            <a
+              href="/file-tools"
+              class="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+            >
+              File Tools &rarr;
+            </a>
+            <a
+              href="/tools"
+              class="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+            >
+              Browse All Tools &rarr;
+            </a>
+          </div>
+        </section>
+      ) : (
+        <GuidesFeed
+          posts={paginated.posts}
+          currentPage={1}
+          totalPages={paginated.totalPages}
+          firstImageIsLcp={true}
+          feedId="blog-index-feed"
+          headingLevel="h2"
+        />
+      )
+    }
+
+    {hasPosts && <AdSlot format="leaderboard" slotId="blog-index-bottom" />}
+
+    <CommunityCta variant="blog" />
+  </div>
+</BaseLayout>
