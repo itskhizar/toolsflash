@@ -1509,6 +1509,27 @@ async function main() {
       console.log(`[db:init] Verified flagship guide (/blog/${g.slug}).`);
     }
 
+    // 5j. Unify legacy /api/media/* cover_image paths to the locked Obsidian Crimson Studio WebP sets in /images/blog/
+    // Exact allowlist ensures future manual CMS cover uploads are never overwritten.
+    const unifiedLegacyCovers = [
+      ['how-to-convert-excel-to-csv-utf8-without-losing-data', '/api/media/how-to-convert-excel-to-csv-utf8-without-losing-data.webp'],
+      ['how-to-convert-mp4-to-mp3-locally-in-browser', '/api/media/how-to-convert-mp4-to-mp3-locally-in-browser.webp'],
+      ['how-to-merge-pdf-files-privately', '/api/media/how-to-merge-pdf-files-privately-a67b7e.webp'],
+      ['world-clock-time-zone-converter-guide-dst-meetings', '/api/media/world-clock-time-zone-converter-guide-dst-meetings.webp'],
+    ];
+    for (const [slug, legacyMediaPath] of unifiedLegacyCovers) {
+      const unifiedPath = `/images/blog/${slug}.webp`;
+      await pool.query(
+        `UPDATE posts
+         SET cover_image = $1,
+             og_image = $1
+         WHERE slug = $2
+           AND (cover_image = $3 OR cover_image IS NULL OR cover_image = '')`,
+        [unifiedPath, slug, legacyMediaPath]
+      );
+    }
+    console.log('[db:init] Synced unified Obsidian Crimson Studio blog covers (/images/blog/*.webp).');
+
     // 6. Summary counts
     const counts = await pool.query(`
       SELECT

@@ -1,0 +1,210 @@
+# ToolsFlash (`toolsflash.org`) — Master Implementation Memory & Changelog
+
+> **Purpose:** Single source of truth for everything implemented, fixed, audited, and locked on `toolsflash.org`.
+> **Rule for every future session:** Read this file BEFORE making any site, SEO, blog, UI/UX, or infra change. Do **not** revert, shuffle, or duplicate anything listed below. After shipping any new change, blog, tool, or skill, **append it** to the Changelog & Inventories below.
+
+---
+
+## 1. Platform & Deployment Architecture
+- **Domain:** `https://toolsflash.org` (canonical HTTPS, non-www).
+- **Stack:** Astro 7 (`@astrojs/node` SSR + prerendered static tool pages), React 19 interactive islands, Tailwind CSS v4, PostgreSQL Blog & RBAC CMS (`users`, `categories`, `authors`, `posts`, `contact_messages`, `redirects`), PM2 (`toolsflash-web` on `127.0.0.1:4321`).
+- **Source vs. VPS:**
+  - Source repo is on GitHub (`git@github.com:itskhizar/toolsflash.git`, `main` branch; CI builds and deploys to VPS `/var/www/toolsflash`).
+  - As of Dec 26, 2026 (`d9b8243`), `/var/www/toolsflash` on `server1` is also connected directly to `origin/main` (`git@github.com:itskhizar/toolsflash.git`). Whenever making permanent code/template/config edits directly on `server1`, push them back to GitHub and restore `deploy:deploy` ownership:
+    ```bash
+    cd /var/www/toolsflash
+    git status
+    git add .
+    git commit -m "Describe your update"
+    git push
+    chown -R deploy:deploy /var/www/toolsflash
+    ```
+  - Still **never treat VPS-only edits to `dist/` as permanent**, as `dist/` is gitignored and GitHub Actions deployments rebuild/overwrite `dist/`. Permanent code/template/script edits belong in tracked `src/`, `public/`, `scripts/`, etc.; blog posts persist in PostgreSQL + idempotent seeders (`scripts/blog-guides.mjs` / `scripts/init-postgres-blog.mjs`).
+- **Core Product Promise (Non-Negotiable):**
+  - 100% privacy-first browser-side processing (PDF.js, pdf-lib, FFmpeg WASM, Tesseract.js, browser-image-compression, etc.) — files never leave the user's device.
+  - Zero signup, zero watermarks, zero artificial paywalls.
+  - Always state honest browser limits (e.g., ~100 MB on mobile, scanned PDFs need OCR first).
+
+---
+
+## 2. Locked Technical SEO, Security, Accessibility & AdSense Guardrails (Verified through Commit `335090f`, Dec 24, 2026)
+
+Do **not** break or undo any of the following verified implementations:
+
+| Area | Status | Locked Implementation Details |
+| :--- | :--- | :--- |
+| **Robots & Crawl Hygiene** | Locked | `robots.txt` explicitly allows Search & AI crawlers (`GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, `Claude-SearchBot`, `PerplexityBot`, `Google-Extended`). Disallows `/admin`, `/login`, `/publisher`, `/blog/preview/`, `/api/` (with `Allow: /api/media/`), and search/filter params (`?q=`, `?search=`, `?sort=`, `?filter=`, `?tag=`, `?order=`). **`/*?topic=` and `/*?ref=` MUST stay removed** from `robots.txt` (fixed 24 "Blocked by robots.txt" pages). |
+| **Contact Links** | Locked | `/contact` declares canonical `https://toolsflash.org/contact`. Query links in `CommunityCta.astro` (`/contact?topic=...&ref=...`) carry `rel="nofollow"`. |
+| **Blog Tags & Noindex Hygiene** | Locked | `/blog/tag/*` pages are intentionally `noindex`. In `BlogLayout.astro`, tags are rendered as non-crawled `<span>` badges (fixed 20 "Excluded by 'noindex' tag" pages). Keep `/blog/category/*` links indexable. |
+| **Topical Focus & Retired Content** | Locked | Every published guide must directly support a live ToolsFlash browser tool. Off-topic `/blog/pawl` is permanently retired: `410 Gone` in `middleware.ts`, excluded from `sitemap-blog.xml.ts` & `sitemap-images.xml.ts`, and archived (`status = 'archived', noindex = TRUE`) in `init-postgres-blog.mjs`. Never publish off-topic dictionary/filler posts. |
+| **HTTPS & HSTS** | Locked | `middleware.ts` 301-redirects `www.` and plain `http://toolsflash.org` to `https://toolsflash.org` and sets `Strict-Transport-Security: max-age=31536000; includeSubDomains`. |
+| **WCAG AA Color Contrast** | Locked | Dark-mode `--color-primary` in `global.css` is `#e11d48` (4.71:1 WCAG AA pass with white button text; do NOT revert to `#f43f5e`). |
+| **Frontend Secret Hygiene** | Locked | Zero secrets/credentials in `src/components`, `src/tools`, `src/layouts`. Keep all keys server-side in `.env`. |
+| **Legal & Consent (AdSense)** | Locked | `/terms`, `/privacy-policy` (AdSense + GDPR/CCPA), `/cookie-policy`, `/disclaimer`, `/about`, `/contact`, plus `CookieBanner.astro` with Google Consent Mode v2. |
+| **Social / Meta / Favicons / 404** | Locked | `Seo.astro` emits `1200×630` PNG OG image (`toolsflash-og.png`), `og:image:secure_url`, `og:image:type`, `twitter:card="summary_large_image"`, and unique 50–60 char titles & meta descriptions. Custom `404.astro` (`NotFoundPage.astro`) and full favicon set (`favicon.svg`, 48/96/192 PNG, `apple-touch-icon.png`, `site.webmanifest`). |
+| **Images & Speed** | Locked | Every `<img>` requires descriptive `alt` text. **ALL blog cover images MUST follow the locked "Obsidian Crimson Studio" color-grading standard (Section 2.1 below)** and ship as compressed multi-ratio WebP sets in `/images/blog/`: `<slug>.webp` (1200×675), `<slug>-800w.webp` (800×450), `<slug>-480w.webp` (480×270), `<slug>-4x3.webp` (1200×900), `<slug>-1x1.webp` (1200×1200). Tool pages prerender zero-JS static HTML with isolated React islands. |
+| **Contact Form Security** | Locked | `api/contact.ts` enforces IP rate limit (5 req / 15 min), honeypot (`website`), timing check, optional Cloudflare Turnstile, and strict validation. |
+| **Analytics Hooks** | Ready | Consent-gated `PUBLIC_GA_ID`, `PUBLIC_CF_ANALYTICS_TOKEN`, and `PUBLIC_PLAUSIBLE_DOMAIN` wired in `Seo.astro`. |
+
+### 2.1 Locked Blog Cover Visual & Color-Grading Standard ("Obsidian Crimson Studio") — Approved Dec 26, 2026
+**MANDATORY FOR EVERY EXISTING AND FUTURE BLOG POST:** Every blog cover image on `toolsflash.org` MUST use the exact same unified color grading and editorial layout while customizing only the topic-specific 3D visual, category pill, and short headline:
+- **Canvas & Color Grading (Locked — Never Change Palette Per Post):**
+  - Background: Smooth deep obsidian charcoal studio gradient (`#0f0f12` → `#18141c`) with a soft ambient ToolsFlash Crimson studio rim glow (`#be123c` / `#e11d48`) behind the right-side hero visual and faint minimal dark geometric grid lines.
+  - Primary Accent: Rich ToolsFlash Crimson (`#be123c` / `#e11d48`) for the category pill, visual highlights, and brand lightning mark.
+  - Secondary Micro-Accent: Subtle Emerald Teal (`#14b8a6`) reserved strictly for a small privacy/verified shield checkmark or status dot.
+  - Typography Color: Crisp pure white (`#ffffff`) for the bold headline and soft cool silver (`#a1a1aa`) for the 1-line subtitle.
+- **Composition (Clean Asymmetric 16:9 Split — Zero Clutter):**
+  - **Left 45% (Editorial Text):** Small crimson pill badge (2-word category label, e.g. `PDF GUIDE`, `IMAGE GUIDE`, `VIDEO GUIDE`, `DATA GUIDE`, `PRIVACY GUIDE`, `CALCULATOR GUIDE`), large bold modern geometric sans-serif headline (2–3 short lines, 3–6 words max, high legibility on mobile thumbnails), 1 short privacy/value subline (e.g. `100% Local Browser Processing` or `Zero Uploads · 100% Private`), and bottom-left ToolsFlash crimson lightning square icon + crisp white `ToolsFlash` wordmark.
+  - **Right 55% (Blog-Specific Hero Visual):** Sleek, studio-lit, minimalist 3D frosted-glass and matte-obsidian editorial illustration directly depicting that blog's workflow (e.g., before→after file cards, waveform extraction, crop frame, OCR scan beam, world clock dial, spreadsheet-to-CSV flow) with at most 1 compact floating metric/result pill (e.g. `18 MB → 1.6 MB`, `2.4 MB → 50 KB`, `192 kbps MP3`) and a subtle teal privacy shield checkmark.
+  - **Strictly Forbidden:** Dense multi-box UI tables, walls of small text, random mismatched stock photos, bright/off-brand color schemes (no orange/blue/green theme overrides per post), or watermarks.
+- **Required Multi-Ratio WebP Export Set (in `public/images/blog/`):**
+  - `<slug>.webp` (`1200×675`, 16:9 hero & OG/Twitter image)
+  - `<slug>-800w.webp` (`800×450`, tablet/desktop `srcset`)
+  - `<slug>-480w.webp` (`480×270`, mobile `srcset`)
+  - `<slug>-4x3.webp` (`1200×900`, Google Images 4:3)
+  - `<slug>-1x1.webp` (`1200×1200`, Google Discover / Rich Results 1:1)
+
+---
+
+## 3. Baseline Performance Snapshot (Dec 24, 2026 — Commit `335090f`)
+- **GSC Indexing:** 129 indexed pages; `Discovered - currently not indexed` dropped 50 → 25; `Duplicate without user-selected canonical` dropped to 1.
+- **GSC Pending Validation:** Click **Start New Validation** in GSC → Indexing → Pages for `Blocked by robots.txt` (24) and `Excluded by 'noindex' tag` (20).
+- **Semrush (US):** 225 keywords (+118%), 46 monthly organic traffic (+77%), 303 referring domains, 1.1K backlinks.
+- **Live GSC Dec 17–23 Winners (93 ranking pages, 419 queries):**
+  - `/image-tools/crop-image` (pos 2.3)
+  - `/pdf-tools` (pos 4.4, 12.5% CTR)
+  - `/blog/are-free-online-pdf-tools-safe-browser-vs-cloud` (pos 5.0)
+  - `/calculators/currency-converter` (pos 5.5)
+  - `/blog/how-to-create-a-free-cv-online-with-photo` (pos 6.6)
+  - `/developer-tools/email-alias-generator` (pos 6.9, 75 imp)
+  - `/blog/how-to-compress-image-to-50kb-100kb-200kb-online-free` (pos 8.3)
+  - `/file-tools/excel-to-csv` (pos 8.5)
+  - `/calculators/weather-forecast` (pos 8.6)
+  - `/calculators/world-clock-timezone-converter` (92 imp, 1 click — updated `config.ts` with `world clock converter`, `world time converter`, `world clock time converter`).
+
+---
+
+## 4. Live Tools Inventory (53 Tools Across 7 Categories)
+- **PDF (`/pdf-tools/`):** `merge-pdf`, `split-pdf`, `compress-pdf`, `rotate-pdf`, `delete-pdf-pages`, `sign-pdf`, `jpg-to-pdf`, `pdf-to-jpg`, `pdf-to-word`, `word-to-pdf`, `invoice-generator`, `resume-builder`, `cv-builder`
+- **Image (`/image-tools/`):** `compress-image`, `resize-image`, `crop-image`, `image-converter`, `heic-to-jpg`, `svg-to-png`, `image-metadata-viewer`, `background-remover`
+- **Video & Audio (`/video-tools/`):** `video-converter`, `mp4-to-mp3`, `compress-video`, `video-to-gif`
+- **Text (`/text-tools/`):** `word-counter`, `text-case-converter`, `text-diff`, `remove-duplicate-lines`, `text-to-pdf`, `ocr-image-to-text`
+- **Calculators (`/calculators/`):** `loan-emi-calculator`, `percentage-calculator`, `gpa-calculator`, `date-difference-calculator`, `salary-to-hourly-calculator`, `time-to-days-converter`, `weather-forecast`, `world-clock-timezone-converter`, `bmi-calculator`, `age-calculator`, `currency-converter`, `unit-converter`
+- **Developer (`/developer-tools/`):** `json-formatter`, `csv-to-json`, `regex-tester`, `base64-encoder-decoder`, `password-generator`, `qr-code-generator`, `email-alias-generator`
+- **Data / File (`/file-tools/`):** `csv-to-excel`, `excel-to-csv`, `split-csv`
+
+---
+
+## 5. Live Blog Guides Inventory (23 Active Guides + 1 Retired)
+1. `are-free-online-pdf-tools-safe-browser-vs-cloud`
+2. `best-image-cropper-tool-for-perfect-photo-editing`
+3. `compress-images-for-email-and-web-webp`
+4. `create-static-qr-codes-wifi-and-links`
+5. `cu-in-to-cu-ft`
+6. `gmail-alias-generator-guide-plus-and-dot-trick-privacy`
+7. `how-to-compress-image-to-50kb-100kb-200kb-online-free`
+8. `how-to-compress-pdf-without-losing-quality`
+9. `how-to-convert-excel-to-csv-utf8-without-losing-data` *(File & Spreadsheet Guides, linked to `/file-tools/excel-to-csv`, 1,436 words, 0 linter FAILs/WARNs)*
+10. `how-to-convert-iphone-heic-to-jpg-free-on-windows-and-mac`
+11. `how-to-convert-jpg-to-pdf-free-without-uploading`
+12. `how-to-convert-pdf-to-jpg-high-resolution-free`
+13. `how-to-convert-pdf-to-word-free-without-losing-formatting`
+14. `how-to-create-a-free-cv-online-with-photo`
+15. `how-to-extract-text-from-image-free-online-ocr`
+16. `how-to-sign-a-pdf-online-free-without-printing`
+17. `how-to-split-pdf-and-extract-pages-free-online`
+18. `merge-pdf-files-privately-in-browser` *(live slug `how-to-merge-pdf-files-privately`)*
+19. `meters-to-feet`
+20. `percentage-calculator-guide-formulas-increase-decrease-discounts`
+21. `world-clock-time-zone-converter-guide-dst-meetings` *(Everyday Productivity, linked to `/calculators/world-clock-timezone-converter`, id `197`, 0 linter FAILs/WARNs)*
+22. `how-to-convert-mp4-to-mp3-locally-in-browser` *(NEW — Video & Audio Guides, linked to `/video-tools/mp4-to-mp3`, id `198`, 1,464 words, 0 linter FAILs/WARNs)*
+- **Retired (410 Gone / Archived):** `pawl` (410 Gone), `salary-to-hourly-calculator` (archived in DB; 301-redirects to `/calculators/salary-to-hourly-calculator`)
+
+---
+
+## 6. Installed Custom Skills & Pending Integrations
+- **Installed Human SEO Blog Skill (from Google Drive `human-article-writer` + ToolsFlash guardrails):**
+  - Global Antigravity discovery path: `/root/.gemini/config/skills/human-seo-blog/SKILL.md` (with `references/ai-tells.md`, `references/human-craft.md`, `references/structure.md`, and `scripts/lint_article.py`)
+  - Repo-ready mirror: `/root/.gemini/antigravity-cli/scratch/toolsflash/.agents/skills/human-seo-blog/SKILL.md`
+- **Blog Prompt Template (v2):** `/root/.gemini/antigravity-cli/scratch/toolsflash/HUMAN_SEO_BLOG_PROMPT_TEMPLATE.md`
+- **Authenticated MCP Servers (Verified Live in Remote Control & Fresh Chats — Zero Sign-In Prompts):**
+  - `zapier` (`https://mcp.zapier.com/api/v1/connect`, 42 tools): Active with 4 enabled apps / 64 actions (**Google Drive** 22, **Google Calendar** 22, **YouTube** 13, **Pinterest** 7; `0` workflows). Note: Zapier has no Google Search Console app in its catalog.
+  - `semrush` (`https://mcp.semrush.com/v2/mcp`, 19 tools): Authenticated to account `owner_id: 30778685` (`breezekings.com` project only; no `toolsflash.org` project yet). Currently `api_units_left: 0` — top up/enable MCP API units at `https://www.semrush.com/mcp-access` to unlock live `domain_rank`, `resource_organic`, `keyword_research`, and `site_audit` calls.
+- **Remaining Next-Session Items:**
+  1. Fill in GitHub Repo **About** (`Description`, `Website: https://toolsflash.org`, and `Topics`) so Google indexes `github.com/itskhizar/toolsflash`. *(Commits `9a56a00` / `d9b8243` / `67a7163` are pushed to `origin/main`.)*
+  2. Enable Semrush MCP API units (`https://www.semrush.com/mcp-access`) and add a `toolsflash.org` Semrush project; in GSC UI click **Start New Validation** for `Blocked by robots.txt` and `Excluded by 'noindex' tag`.
+  3. Next top blog candidates: `/calculators/currency-converter` (GSC pos 5.5) or `/developer-tools/json-formatter` (first guide in `developer-tools` category, currently 0 posts).
+
+---
+
+## 7. Changelog
+- **2026-12-24 (`335090f`):** Fixed robots.txt query blocks (24 pages), converted blog tags to `<span>` (20 noindex pages), retired `/blog/pawl` (410 Gone), forced HTTPS + 1-year HSTS, upgraded dark-mode `--color-primary` to `#e11d48` (WCAG AA), added GSC queries to `world-clock-timezone-converter/config.ts`, verified 49/49 tests, submitted to GSC & IndexNow.
+- **2026-12-24 (Memory Init):** Created `TOOLSFLASH_MEMORY.md`, auto-loaded global `GEMINI.md`, and `HUMAN_SEO_BLOG_PROMPT_TEMPLATE.md`.
+- **2026-12-24 (Handoff Execution — Skill v2 + Excel-to-CSV Flagship Guide + PM2 Audit):**
+  - Audited PM2 `EADDRINUSE 127.0.0.1:4321`: confirmed `/root/.pm2/logs/toolsflash-web-error-0.log` was a stale Dec 9 conflict; production `toolsflash-web` runs cleanly under `deploy` user PM2 (`online`, 114 MB RAM, zero errors since Dec 20) with no `pm2-root` systemd conflict.
+  - Downloaded & extracted Google Drive `human-article-writer` package (`1iMiGuXojDzj3vUEoNxJHSrm4HDsyoeQZ`), installed it globally as `/root/.gemini/config/skills/human-seo-blog/` (+ repo mirror `.agents/skills/human-seo-blog/`), and upgraded `HUMAN_SEO_BLOG_PROMPT_TEMPLATE.md` to v2 with `lint_article.py` rules.
+  - Published flagship human-written guide `/blog/how-to-convert-excel-to-csv-utf8-without-losing-data` (id `196`, first guide in `file-tools` category, supporting GSC pos 8.5 tool `/file-tools/excel-to-csv`, 1,436 words, 5 primary sources, `0 FAIL(s)` / `0 WARN(s)` on `lint_article.py`), with compressed WebP cover (43.8 KB) + 2 inline visual diagrams (44.5 KB, 32.5 KB) stored persistently in `/var/www/toolsflash/uploads/` (`/api/media/...`) and multi-ratio WebP set saved in scratch assets.
+  - Fixed empty `related_tool` on live post `salary-to-hourly-calculator` (`id=4` -> `salary-to-hourly-calculator`). Verified HTTP 200 on live post, category, media, `/sitemap-blog.xml`, and `BlogPosting` + `FAQPage` JSON-LD.
+- **2026-12-24 (MCP Live Verification — Zapier & Semrush):**
+  - Verified both `zapier` (42 tools) and `semrush` (19 tools) execute live in fresh Remote Control chats without sign-in prompts.
+  - Confirmed Zapier has Google Drive (22), Google Calendar (22), YouTube (13), and Pinterest (7) enabled, and does not offer a Google Search Console app.
+  - Confirmed Semrush authenticates to `owner_id: 30778685` (`breezekings.com` only, no `toolsflash.org` project yet) with `api_units_left: 0` (needs MCP API units at `https://www.semrush.com/mcp-access`).
+- **2026-12-24 (Published Flagship Guide — World Clock & Time Zone Converter):**
+  - Published `/blog/world-clock-time-zone-converter-guide-dst-meetings` (id `197`, `Everyday Productivity` category, supporting top GSC CTR opportunity `/calculators/world-clock-timezone-converter`, primary keyword `world clock converter`, secondary keywords `world time converter`, `world clock time converter`, `time zone converter`, `IANA time zone`, `daylight saving time mismatch`).
+  - Backed by 6 verified HTTP 200 primary sources (NIST DST rules, GOV.UK clock changes, IANA Time Zone Database, IETF RFC 3339, IETF RFC 9557, MDN `Intl.DateTimeFormat`) plus Python-verified 2027 IANA offsets (NY-London 4h spring/autumn gaps, NY-New Delhi 9.5h/10.5h, NY-Sydney 14h/15h/16h).
+  - Passed `lint_article.py` with `0 FAIL(s)` / `0 WARN(s)` (stdev 9.8, passive 1%, section CV 0.86, zero dashes, zero banned AI vocabulary).
+  - Generated & visually verified compressed WebP cover (44.5 KB + multi-ratio `-800w`, `-480w`, `-4x3`, `-1x1` variants in scratch assets) plus 2 inline diagrams (`dst-mismatch-timeline-2027.webp` 47.6 KB, `iana-vs-abbreviations-map.webp` 33.3 KB) stored persistently in `/var/www/toolsflash/uploads/` (`/api/media/...`).
+  - Verified live HTTP 200, `/sitemap-blog.xml` inclusion with `<image:image>`, `BlogPosting` + `FAQPage` JSON-LD, zero `/blog/tag/*` links, and submitted to IndexNow.
+- **2026-12-26 (DA Drop Root-Cause Audit & Technical SEO / Link Equity Recovery):**
+  - Diagnosed DA/AS drop (11 → 8) via full live site crawl (97 sitemap URLs), 11 days of nginx access/error logs, PostgreSQL CMS audit, and Semrush MCP status check (`api_units_left: 0`, `breezekings.com` only; no GSC connector installed yet).
+  - **Root causes identified:** (1) 263 legacy `/blog/*` URLs returning 404 with `0` rows in PostgreSQL `redirects` table — including active external backlinks (`breezekings.com` → `/blog/image-converter-online-...`, `iconhot.com` → `/blog/how-to-save-a-word-doc-as-pdf-...`) and Googlebot/Bingbot/SemrushBot/AhrefsBot/PerplexityBot hits; (2) 4 broken internal 404 links (`/pdf-tools/protect-pdf`, `unlock-pdf`, `rearrange-pdf`, `watermark-pdf`) and 1 internal redirect inside 5 live blog posts; (3) `/favicon.ico` returning 404 (74 hits including 6 Googlebot hits); (4) 2-hop redirect chain on `http://www.toolsflash.org/`; (5) competing/duplicate `toolsflash.com` live on Netlify splitting brand search/mentions; (6) stale `myapp.conf` (`videovoiceconverter.toolsflash.org`) serving 502 Bad Gateway as default HTTPS vhost for IP/unmatched hosts; (7) 8 thin blog posts (261–399 words).
+  - **Implemented & Verified Live:**
+    - Populated PostgreSQL `redirects` table with **102 topically exact 301 redirects** from legacy `/blog/*` & `/tools/*` URLs to matching live ToolsFlash tools/guides (zero off-topic/spam redirects; all 102 verified 1-hop `301` → `200 OK`).
+    - Fixed all 4 broken internal 404 links & 1 internal redirect across live PostgreSQL posts `#15`, `#47`, `#56`, `#58`, `#144`, and archived unreachable redirected post `#4` (`salary-to-hourly-calculator`) so `/blog/page/3` stops linking to a 301 redirect. Re-crawl confirmed **0 broken internal 404 links** across all 97 sitemap pages.
+    - Generated multi-size `favicon.ico` (16/32/48 px, 6,619 B) at `/var/www/toolsflash/uploads/favicon.ico` and updated `/etc/nginx/conf.d/toolsflash.conf` (backup at `toolsflash.conf.bak.20261226`) to serve `/favicon.ico` with `200 OK` (`image/x-icon`) and collapse `http://www.toolsflash.org/` + `https://www.toolsflash.org/` into single-hop `301` redirects with HSTS preserved.
+  - **Follow-ups for GitHub repo / user:** (1) Confirm whether `toolsflash.com` (Netlify) is yours or a brand copycat; (2) Confirm whether `videovoiceconverter.toolsflash.org` (`/etc/nginx/conf.d/myapp.conf`) can be retired so raw-IP hits stop throwing 502s; (3) Sync broken-link fixes into `scripts/init-postgres-blog.mjs` & `scripts/blog-guides.mjs` and add `public/favicon.ico` in GitHub `main`; (4) Expand the remaining thin blog posts and publish the first Video guide (`mp4-to-mp3`) so `/blog/category/video-tools` stops redirecting to `/blog`; (5) Top up Semrush MCP units (`https://www.semrush.com/mcp-access`) and add `toolsflash.org` project + connect GSC.
+- **2026-12-26 (Expanded 3 Flagship Guides — IDs 57, 58, 56):**
+  - Expanded 3 thin PostgreSQL blog posts into research-backed, `lint_article.py`-clean (`0 FAIL(s)`, `0 WARN(s)`) flagship guides with primary sources, comparison tables, updated FAQs JSONB, and verified HTTP 200 live rendering (all 28 internal links across the 3 pages verified 200 OK):
+    - `id=57` (`how-to-compress-image-to-50kb-100kb-200kb-online-free`): 324 → 1,420 words (1,437 w/ H1), 7 min read, supporting `/image-tools/compress-image`.
+    - `id=58` (`how-to-split-pdf-and-extract-pages-free-online`): 261 → 1,280 words (1,288 w/ H1), 6 min read, supporting `/pdf-tools/split-pdf`.
+    - `id=56` (`how-to-convert-pdf-to-word-free-without-losing-formatting`): 399 → 1,363 words (1,364 w/ H1), 7 min read, supporting `/pdf-tools/pdf-to-word`.
+  - Audited markdown drafts archived in `/root/.gemini/antigravity-cli/scratch/toolsflash/drafts/`.
+
+- **2026-12-26 (Expanded 3 Flagship Guides — IDs 82, 81, 126):**
+  - Expanded 3 thin PostgreSQL blog posts into research-backed, `lint_article.py`-clean (`0 FAIL(s)`, `0 WARN(s)`) flagship guides with verified HTTP 200 primary sources, comparison tables, updated FAQs JSONB, and verified HTTP 200 live rendering (all internal ToolsFlash links verified 200 OK):
+    - `id=82` (`how-to-convert-iphone-heic-to-jpg-free-on-windows-and-mac`): 363 → 1,434 words, 7 min read, supporting `/image-tools/heic-to-jpg` (6 primary sources: Apple Support HT207022/`116944`, Nokia HEIF `ISO/IEC 23008-12`, Microsoft HEIF & HEVC Store docs, MDN Image Types, Apple Finder Quick Actions).
+    - `id=81` (`how-to-extract-text-from-image-free-online-ocr`): 360 → 1,370 words, 7 min read, supporting `/text-tools/ocr-image-to-text` (4 primary sources: Tesseract ImproveQuality, Tesseract 4 LSTM Neural Nets, Tesseract.js GitHub, WebAssembly.org).
+    - `id=126` (`how-to-convert-pdf-to-jpg-high-resolution-free`): 385 → 1,403 words, 7 min read, supporting `/pdf-tools/pdf-to-jpg` (5 primary sources: Mozilla PDF.js examples, W3C CSS Values 4, MDN Image Types, W3C PNG 3, MDN `HTMLCanvasElement.toBlob()`).
+  - Audited markdown drafts archived in `/root/.gemini/antigravity-cli/scratch/toolsflash/drafts/`.
+
+- **2026-12-26 (Published First Flagship Video & Audio Guide — MP4 to MP3 Local Browser Conversion):**
+  - Published `/blog/how-to-convert-mp4-to-mp3-locally-in-browser` (id `198`, `Video & Audio Guides` / `video-tools`, `related_tool = 'mp4-to-mp3'`, primary keyword `convert mp4 to mp3`, secondary keywords `mp4 to mp3`, `extract audio from mp4`, `mp3 bitrate 128 vs 192 vs 320`, `ffmpeg wasm browser`, `mp4 to mp3 without uploading`).
+  - Backed by 6 HTTP-200 verified primary sources (FFmpeg Wiki MP3 Encoding Guide, LAME official docs, IETF RFC 4337, MDN Web Media Audio Codecs, MDN `WebAssembly.Memory`, `ffmpeg.wasm` GitHub) and exact ToolsFlash FFmpeg WASM flags (`-vn -c:a libmp3lame -b:a <bitrate> -ar 44100`), ~30 MB cached runtime, 50 MB mobile warning, and 200 MB hard cap.
+  - Passed `lint_article.py` with `0 FAIL(s)` / `0 WARN(s)` (1,464 words, stdev 8.2, passive 0%, section CV 0.95, zero dashes, zero banned AI vocabulary).
+  - Generated & visually inspected compressed WebP cover (`38.7 KB` + multi-ratio `-800w`, `-480w`, `-4x3`, `-1x1` variants in `/root/.gemini/antigravity-cli/scratch/toolsflash/assets/how-to-convert-mp4-to-mp3-locally-in-browser/`) plus 2 inline diagrams (`mp3-bitrate-size-comparison.webp` 41.4 KB, `browser-ffmpeg-vs-cloud-pipeline.webp` 54.2 KB) stored in `/var/www/toolsflash/uploads/` (`deploy:deploy`, `0644`, served via `/api/media/...`).
+  - Verified live HTTP 200 on post & all 3 media URLs, `/sitemap-blog.xml` inclusion, `BlogPosting` + `FAQPage` JSON-LD, zero `/blog/tag/*` or `/blog/pawl` links.
+- **2026-12-26 (Expanded 4 Remaining Thin Guides — IDs 127, 83, 20, 21 — Zero Thin Posts Remaining):**
+  - Expanded all 4 remaining <400w PostgreSQL posts into Python-verified, `lint_article.py`-clean (`0 FAIL(s)`, `0 WARN(s)`) flagship guides (all 12 internal links verified 200 OK):
+    - `id=127` (`gmail-alias-generator-guide-plus-and-dot-trick-privacy`): 375 → 1,393 words (6 min, 4 FAQs, IETF RFC 5233/5321, Google Gmail Help, Microsoft Exchange, Apple Hide My Email).
+    - `id=83` (`percentage-calculator-guide-formulas-increase-decrease-discounts`): 350 → 1,378 words (6 min, 4 FAQs, OpenStax Prealgebra/Accounting, U.S. SBA, IRS Pub 334).
+    - `id=20` (`meters-to-feet`): 345 → 1,357 words (6 min, 4 FAQs, NIST SP 811, U.S. Survey Foot retirement, BIPM SI).
+    - `id=21` (`cu-in-to-cu-ft`): 335 → 1,381 words (6 min, 4 FAQs, NIST Handbook 44, USPS DMM 123/223 DIM divisors, ENERGY STAR).
+- **2026-12-26 (Dead Subdomain Removed, Live Video Category Activated, GitHub Repo Commit `560e225` Prepared & IndexNow Submitted):**
+  - Removed dead `videovoiceconverter.toolsflash.org` vhost (`/etc/nginx/myapp.conf.removed.20261226`) and added `/etc/nginx/conf.d/00-default-reject.conf` (`444` on port 80 + `ssl_reject_handshake on` on port 443) so raw-IP / unmatched-host requests never produce `500`/`502` errors. Verified `200 OK` on `toolsflash.org` and `shoppulss.com`.
+  - Activated `/blog/category/video-tools` live (`200 OK`) by removing its static redirect from live middleware + reloading `toolsflash-web` under `deploy` PM2, AND permanently fixed `src/middleware.ts` in local repo clone.
+  - Audited public GitHub repo `itskhizar/toolsflash` (0 secrets leaked; `description`/`homepage`/`topics` currently blank on GitHub UI) and prepared verified commit `560e225` (ESLint clean, `tsc --noEmit` clean, 49/49 Vitest tests passing) in `/root/.gemini/antigravity-cli/scratch/toolsflash/repo` (+ `.patch` & `.bundle` exported): removed `/blog/category/video-tools` redirect, removed bogus homepage `rel="next"` in `src/pages/index.astro`, strengthened `Organization` entity schema (`legalName`, `identifier`, `foundingDate`, `knowsAbout`, `sameAs`) in `src/lib/seo.ts`, added `public/favicon.ico` + `<link rel="icon" href="/favicon.ico" sizes="any">` in `Seo.astro`, fixed broken seeder links in `init-postgres-blog.mjs` & `blog-guides.mjs`, removed dead `/blog/pawl` link from `README.md`, and synced 21 WebP blog visuals into `public/images/blog/`.
+  - Submitted all 12 new/expanded URLs to IndexNow (`HTTP 200`). Final full live crawl verified: **99/99 sitemap URLs HTTP 200**, **0 broken or redirecting internal links**, **0 `/blog/tag/*` or `/blog/pawl` links**, **20 published blog posts averaging 1,178 words (min 563, max 1,480, 0 thin posts)**.
+- **2026-12-26 (Live Speed Optimization, `/api/media/` Indexing Fix, Live Entity Schema Parity & Authority Launch Kit):**
+  - Caught & fixed critical `/api/media/` image indexing bug: `middleware.ts` was stamping `X-Robots-Tag: noindex, nofollow` on `/api/media/*.webp` (blocking Google Images/Discover for all `/api/media/` blog covers). Fixed in both `repo/src/middleware.ts` (amended into local commit) and live `dist/server/virtual_astro_middleware.mjs`; verified zero `X-Robots-Tag` on `/api/media/*.webp`.
+  - Applied live parity updates to `dist/server/chunks/` (`Organization` schema with `legalName`, `identifier`, `foundingDate`, `knowsAbout`, `sameAs`; removed homepage `<link rel="next">`; added `<link rel="icon" href="/favicon.ico" sizes="any">`) and reloaded `toolsflash-web` under PM2.
+  - Upgraded `/etc/nginx/conf.d/toolsflash.conf` with **HTTP/2**, **Gzip level 6** (`gzip_vary on`), **1-year immutable direct edge caching** on `/_astro/`, and **30-day direct edge caching** on `/images/`:
+    - Homepage wire transfer dropped **85.1%** (`208 KB` → `31 KB`, `HTTP/2`, `gzip`).
+    - Main CSS wire transfer dropped **84.6%** (`112 KB` → `17.3 KB`, `HTTP/2`, `18ms` TTFB, `immutable`).
+  - Created ready-to-paste external authority & backlink kit at `/root/.gemini/antigravity-cli/scratch/toolsflash/AUTHORITY_LAUNCH_KIT.md` (GitHub About settings, AlternativeTo/Product Hunt/SaaSHub/Toolify/StackShare copy, Dev.to/Hashnode article, and GSC checklist).
+- **2026-12-26 (Direct `server1` ↔ GitHub Workflow Saved & `.gitignore` Cleaned — Commit `67a7163`):**
+  - `/var/www/toolsflash` initialized and merged with `origin/main` (`git@github.com:itskhizar/toolsflash.git`, commit `d9b8243`, including `9a56a00`). Recorded the direct `server1` push + `chown -R deploy:deploy /var/www/toolsflash` workflow in Section 1.
+  - Resolved `.gitignore` merge conflict markers (kept `dist.prev/` ignored without ignoring tracked `database/`), deleted `.gitignore.tmp`, committed & pushed `67a7163` to `origin/main`, and restored `deploy:deploy` ownership.
+- **2026-12-26 (Unified "Obsidian Crimson Studio" Blog Cover System — All 22+ Blogs):**
+  - Approved and locked the unified **Obsidian Crimson Studio** color-grading standard (Section 2.1) across `TOOLSFLASH_MEMORY.md`, repo mirror `docs/TOOLSFLASH_MEMORY.md`, `.agent/skills/toolsflash-seo-geo-aeo/SKILL.md`, and `.agent/rules/toolsflash-memory.md`.
+  - Regenerated all 23 active/seeded blog cover sets (`115` compressed WebP files in `public/images/blog/` — `1200×675`, `800w`, `480w`, `1200×900` 4:3, `1200×1200` 1:1; ~20–27 KB hero WebPs) in identical obsidian-charcoal + ToolsFlash Crimson `#be123c`/`#e11d48` + frosted 3D glass + Emerald Teal `#14b8a6` privacy shield styling, each with bespoke topic-specific visuals and crisp titles.
+  - Added safe idempotent cover-path migration (Step 5j) in `scripts/init-postgres-blog.mjs` so the 4 legacy `/api/media/*` CMS covers (`excel-to-csv`, `mp4-to-mp3`, `merge-pdf-files-privately`, `world-clock`) automatically switch to their unified `/images/blog/<slug>.webp` sets on deploy without altering post copy, inline media, or future CMS uploads.
