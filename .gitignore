@@ -1,0 +1,8 @@
+.env
+.env.*
+node_modules/
+dist/
+dist.prev/
+database/
+uploads/
+*.log
