@@ -1,0 +1,41 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { getRelatedTools } from '@/data/tools';
+import { LOCALIZED_TOOLS, type SupportedLocale } from '@/data/i18n-tools';
+import { CATEGORIES, type ToolConfig } from '@/lib/tool-types';
+import PoshanCalculator from '@/tools/poshan-calculator/PoshanCalculator';
+import ChineseGenderPredictor from '@/tools/chinese-gender-predictor/ChineseGenderPredictor';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return LOCALIZED_TOOLS.map((entry) => {
+    const categoryMeta = CATEGORIES[entry.config.category];
+    return {
+      params: {
+        lang: entry.locale,
+        category: categoryMeta.urlSlug,
+        tool: entry.config.slug,
+      },
+      props: {
+        locale: entry.locale,
+        config: entry.config,
+        relatedTools: getRelatedTools(entry.config.related),
+      },
+    };
+  });
+}
+
+interface Props {
+  locale: SupportedLocale;
+  config: ToolConfig;
+  relatedTools: ToolConfig[];
+}
+
+const { locale, config, relatedTools } = Astro.props;
+---
+
+<ToolLayout config={config} relatedTools={relatedTools} locale={locale}>
+  {config.slug === 'poshan-calculator' && <PoshanCalculator client:idle />}
+  {config.slug === 'chinese-gender-predictor' && <ChineseGenderPredictor client:idle />}
+</ToolLayout>

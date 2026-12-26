@@ -19,6 +19,14 @@ import {
   gregorianToChineseLunar,
   predictChineseGender,
 } from '@/tools/chinese-gender-predictor/logic';
+import {
+  getLocalizedToolPath,
+  getToolAlternates,
+  LOCALIZED_TOOLS,
+  LOCALE_META,
+} from '@/data/i18n-tools';
+import { poshanCalculatorConfig } from '@/tools/poshan-calculator/config';
+import { chineseGenderPredictorConfig } from '@/tools/chinese-gender-predictor/config';
 
 describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock', () => {
   it('generates plus, dot, and random privacy aliases locally without servers', () => {
@@ -99,5 +107,18 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     expect(pred.lunarAge).toBe(33);
     expect(['Boy', 'Girl']).toContain(pred.prediction);
     expect(estimateConceptionFromDueDate('2027-06-08')).toBe('2026-09-15');
+  });
+
+  it('builds bidirectional multilingual hreflang alternates and RTL metadata cleanly', () => {
+    expect(LOCALIZED_TOOLS.length).toBeGreaterThanOrEqual(8);
+    const poshanAlts = getToolAlternates(poshanCalculatorConfig);
+    expect(poshanAlts.map((a) => a.hreflang)).toEqual(['en', 'hi', 'ur', 'es']);
+    expect(getLocalizedToolPath('hi', poshanCalculatorConfig)).toBe('/hi/calculators/poshan-calculator');
+
+    const cgpAlts = getToolAlternates(chineseGenderPredictorConfig);
+    expect(cgpAlts.map((a) => a.hreflang)).toEqual(['en', 'es', 'pt', 'hi', 'ar', 'ur']);
+    expect(LOCALE_META.ar.dir).toBe('rtl');
+    expect(LOCALE_META.ur.dir).toBe('rtl');
+    expect(LOCALE_META.hi.dir).toBe('ltr');
   });
 });

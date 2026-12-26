@@ -23,6 +23,8 @@ export interface Props {
   articleSection?: string;
   articleTags?: string[];
   schemas?: Record<string, unknown>[];
+  ogLocale?: string;
+  alternates?: { hreflang: string; href: string }[];
 }
 
 const {
@@ -42,6 +44,8 @@ const {
   articleSection,
   articleTags = [],
   schemas = [],
+  ogLocale = 'en_US',
+  alternates = [],
 } = Astro.props;
 
 const canonicalUrl =
@@ -105,8 +109,25 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonicalUrl} />
-<link rel="alternate" hreflang="en" href={canonicalUrl} />
-<link rel="alternate" hreflang="x-default" href={canonicalUrl} />
+{
+  alternates.length > 0 ? (
+    <>
+      {alternates.map((alt) => (
+        <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+      ))}
+      <link
+        rel="alternate"
+        hreflang="x-default"
+        href={(alternates.find((a) => a.hreflang === 'en') ?? alternates[0]).href}
+      />
+    </>
+  ) : (
+    <>
+      <link rel="alternate" hreflang="en" href={canonicalUrl} />
+      <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
+    </>
+  )
+}
 {prevUrl && <link rel="prev" href={resolveAbsoluteUrl(prevUrl)} />}
 {nextUrl && <link rel="next" href={resolveAbsoluteUrl(nextUrl)} />}
 <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -138,7 +159,7 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
 {effectivePinterestVerification && <meta name="p:domain_verify" content={effectivePinterestVerification} />}
 
 <!-- Open Graph -->
-<meta property="og:locale" content="en_US" />
+<meta property="og:locale" content={ogLocale} />
 <meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:type" content={ogType} />
 <meta property="og:title" content={title} />

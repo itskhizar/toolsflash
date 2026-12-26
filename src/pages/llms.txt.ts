@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getActiveCategories, getToolsByCategory, LIVE_TOOL_CONFIGS } from '@/lib/tools-registry';
 import { getToolUrl } from '@/lib/tool-types';
 import { getAllPublishedPosts } from '@/lib/content';
+import { getLocalizedToolPath, LOCALIZED_TOOLS, LOCALE_META } from '@/data/i18n-tools';
 import { getSiteUrl, SITE_MISSION, SITE_NAME } from '@/lib/seo';
 
 export const prerender = false;
@@ -68,6 +69,16 @@ export const GET: APIRoute = async () => {
     lines.push('', `### ${cat.name} (${site}/${cat.urlSlug})`);
     for (const tool of tools) {
       lines.push(`- [${tool.name}](${site}${getToolUrl(tool)}): ${tool.shortDescription}`);
+    }
+  }
+
+  if (LOCALIZED_TOOLS.length > 0) {
+    lines.push('', '## Multilingual Localized Tools (hreflang-connected)');
+    for (const entry of LOCALIZED_TOOLS) {
+      const meta = LOCALE_META[entry.locale];
+      lines.push(
+        `- [${entry.config.name} (${meta.englishName} / ${meta.nativeName})](${site}${getLocalizedToolPath(entry.locale, entry.config)}): ${entry.config.shortDescription}`
+      );
     }
   }
 

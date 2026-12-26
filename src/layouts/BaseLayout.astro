@@ -24,14 +24,18 @@ export interface Props {
   articleTags?: string[];
   schemas?: Record<string, unknown>[];
   hideChrome?: boolean;
+  lang?: string;
+  dir?: 'ltr' | 'rtl';
+  ogLocale?: string;
+  alternates?: { hreflang: string; href: string }[];
 }
 
-const { hideChrome = false, ...seoProps } = Astro.props;
+const { hideChrome = false, lang = 'en', dir = 'ltr', ...seoProps } = Astro.props;
 const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang} dir={dir}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

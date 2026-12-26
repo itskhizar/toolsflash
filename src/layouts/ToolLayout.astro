@@ -6,7 +6,13 @@ import Faq from '@/components/shared/Faq.astro';
 import RelatedTools from '@/components/shared/RelatedTools.astro';
 import CommunityCta from '@/components/shared/CommunityCta.astro';
 import { FEATURES } from '@/config/features';
-import { CATEGORIES, getToolUrl, type ToolConfig } from '@/lib/tool-types';
+import { CATEGORIES, type ToolConfig } from '@/lib/tool-types';
+import {
+  getLocalizedToolPath,
+  getToolAlternates,
+  LOCALE_META,
+  type SupportedLocale,
+} from '@/data/i18n-tools';
 import { buildCoverSrcSet, type BlogPost } from '@/lib/content';
 import {
   buildBreadcrumbSchema,
@@ -20,12 +26,16 @@ export interface Props {
   config: ToolConfig;
   relatedTools: ToolConfig[];
   relatedPosts?: BlogPost[];
+  locale?: SupportedLocale;
 }
 
-const { config, relatedTools, relatedPosts = [] } = Astro.props;
+const { config, relatedTools, relatedPosts = [], locale = 'en' } = Astro.props;
+const localeMeta = LOCALE_META[locale];
+const labels = localeMeta.labels;
 const category = CATEGORIES[config.category];
-const pagePath = getToolUrl(config);
+const pagePath = getLocalizedToolPath(locale, config);
 const pageUrl = buildCanonicalUrl(pagePath);
+const alternates = getToolAlternates(config);
 
 const privacyBadge = config.privacyBadge || 'Processed in your browser — zero uploads';
 const whyUseItems = config.whyUse ?? [];
@@ -37,31 +47,39 @@ const privacyStatement =
   `${config.name} runs directly inside your browser tab without uploading your files to ToolsFlash servers, and requires no account or signup.`;
 
 const breadcrumbs = [
-  { name: 'Home', url: '/' },
+  { name: labels.home, url: '/' },
   { name: category.name, url: `/${category.urlSlug}` },
   { name: config.name, url: pagePath },
 ];
 
 const schemas: Record<string, unknown>[] = [
-  buildSoftwareApplicationSchema({
-    name: config.name,
-    description: config.seoDescription,
-    url: pageUrl,
-    category: category.name,
-    applicationCategory: config.applicationCategory,
-    image: category.coverImage,
-    featureList: whyUseItems,
-  }),
+  {
+    ...buildSoftwareApplicationSchema({
+      name: config.name,
+      description: config.seoDescription,
+      url: pageUrl,
+      category: category.name,
+      applicationCategory: config.applicationCategory,
+      image: category.coverImage,
+      featureList: whyUseItems,
+    }),
+    inLanguage: locale,
+  },
   ...(FEATURES.enableHowToSchema && config.howTo.length > 0
     ? [
-        buildHowToSchema({
-          name: config.name,
-          description: config.intro,
-          steps: config.howTo,
-        }),
+        {
+          ...buildHowToSchema({
+            name: config.name,
+            description: config.intro,
+            steps: config.howTo,
+          }),
+          inLanguage: locale,
+        },
       ]
     : []),
-  ...(FEATURES.enableFaqSchema && config.faq.length > 0 ? [buildFaqSchema(config.faq)] : []),
+  ...(FEATURES.enableFaqSchema && config.faq.length > 0
+    ? [{ ...buildFaqSchema(config.faq), inLanguage: locale }]
+    : []),
   buildBreadcrumbSchema(breadcrumbs),
 ];
 ---
@@ -72,6 +90,10 @@ const schemas: Record<string, unknown>[] = [
   canonicalPath={pagePath}
   ogImage={category.coverImage}
   schemas={schemas}
+  lang={locale}
+  dir={localeMeta.dir}
+  ogLocale={localeMeta.ogLocale}
+  alternates={alternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
 >
   <div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
     <!-- 1. Breadcrumb (BreadcrumbList schema) -->
@@ -100,6 +122,35 @@ const schemas: Record<string, unknown>[] = [
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
         {config.h1}
       </h1>
+
+      {
+        alternates.length > 1 && (
+          <nav
+            aria-label={labels.languages}
+            class="mt-3 flex flex-wrap items-center gap-1.5 text-xs"
+          >
+            <span class="mr-1 font-semibold text-slate-500">{labels.languages}:</span>
+            {alternates.map((alt) => {
+              const isCurrent = alt.locale === locale;
+              return (
+                <a
+                  href={alt.path}
+                  hreflang={alt.hreflang}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  class:list={[
+                    'rounded-full border px-2.5 py-0.5 font-semibold transition-colors',
+                    isCurrent
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-outline-variant bg-surface text-slate-700 hover:border-primary hover:text-primary',
+                  ]}
+                >
+                  {alt.nativeName}
+                </a>
+              );
+            })}
+          </nav>
+        )
+      }
     </header>
 
     <!-- 3. Interactive Tool Island (Main Content immediately below H1, zero ads above) -->
@@ -122,25 +173,25 @@ const schemas: Record<string, unknown>[] = [
       <dl class="grid grid-cols-2 gap-4 text-xs sm:grid-cols-4 sm:text-sm">
         <div>
           <dt class="font-semibold uppercase tracking-wider text-slate-500 text-[11px]">
-            Processing
+            {labels.processingLabel}
           </dt>
-          <dd class="mt-1 font-bold text-slate-900">100% Local Browser</dd>
+          <dd class="mt-1 font-bold text-slate-900">{labels.processingValue}</dd>
         </div>
         <div>
           <dt class="font-semibold uppercase tracking-wider text-slate-500 text-[11px]">
-            Cost &amp; Limits
+            {labels.costLabel}
           </dt>
-          <dd class="mt-1 font-bold text-slate-900">Free &bull; No Watermarks</dd>
+          <dd class="mt-1 font-bold text-slate-900">{labels.costValue}</dd>
         </div>
         <div>
           <dt class="font-semibold uppercase tracking-wider text-slate-500 text-[11px]">
-            Account Required
+            {labels.accountLabel}
           </dt>
-          <dd class="mt-1 font-bold text-slate-900">None (Instant Use)</dd>
+          <dd class="mt-1 font-bold text-slate-900">{labels.accountValue}</dd>
         </div>
         <div>
           <dt class="font-semibold uppercase tracking-wider text-slate-500 text-[11px]">
-            Privacy Model
+            {labels.privacyLabel}
           </dt>
           <dd class="mt-1 font-bold text-emerald-700">{privacyBadge}</dd>
         </div>
@@ -153,7 +204,7 @@ const schemas: Record<string, unknown>[] = [
       aria-labelledby="how-to-heading"
     >
       <h2 id="how-to-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
-        How to use {config.name}
+        {labels.howToHeading(config.name)}
       </h2>
       <p class="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
         {config.intro}
@@ -180,7 +231,7 @@ const schemas: Record<string, unknown>[] = [
           aria-labelledby="why-use-heading"
         >
           <h2 id="why-use-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
-            What {config.name} does well
+            {labels.whyUseHeading(config.name)}
           </h2>
           <ul class="mt-4 grid gap-3 sm:grid-cols-2">
             {whyUseItems.map((benefit) => (
@@ -210,7 +261,7 @@ const schemas: Record<string, unknown>[] = [
           aria-labelledby="tips-heading"
         >
           <h2 id="tips-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
-            Tips and best settings
+            {labels.tipsHeading}
           </h2>
           <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-slate-700 sm:text-base">
             {tipItems.map((tip) => (
@@ -232,7 +283,7 @@ const schemas: Record<string, unknown>[] = [
       aria-labelledby="privacy-heading"
     >
       <h2 id="privacy-heading" class="text-sm font-bold uppercase tracking-wider text-emerald-700">
-        Privacy — Your files stay on your device
+        {labels.privacyHeading}
       </h2>
       <p class="mt-1.5 text-sm leading-relaxed text-slate-700 sm:text-base">{privacyStatement}</p>
     </section>
@@ -244,7 +295,7 @@ const schemas: Record<string, unknown>[] = [
           aria-labelledby="limitations-heading"
         >
           <h2 id="limitations-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
-            Limits and compatibility
+            {labels.limitationsHeading}
           </h2>
           <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
             {limitationItems.map((item) => (
