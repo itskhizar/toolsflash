@@ -79,6 +79,12 @@ const gaId =
   process.env.PUBLIC_GA_ID ??
   (typeof import.meta !== 'undefined' ? import.meta.env.PUBLIC_GA_ID : '');
 
+const gtmId =
+  process.env.PUBLIC_GTM_ID ??
+  (typeof import.meta !== 'undefined' ? import.meta.env.PUBLIC_GTM_ID : '') ??
+  'GTM-PLQ96VX8';
+const effectiveGtmId = gtmId || 'GTM-PLQ96VX8';
+
 const cfAnalyticsToken =
   process.env.PUBLIC_CF_ANALYTICS_TOKEN ??
   (typeof import.meta !== 'undefined' ? import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN : '');
@@ -191,33 +197,32 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
   ))
 }
 
-<!-- Google Consent Mode v2 Defaults (EEA/UK/Switzerland CMP-ready; denied until granted) -->
-{
-  (shouldLoadAds || Boolean(gaId)) && (
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        // eslint-disable-next-line prefer-rest-params
-        window.dataLayer.push(arguments);
-      }
-      window.gtag = window.gtag || gtag;
-      let storedConsent = null;
-      try {
-        storedConsent = localStorage.getItem('tf_cookie_consent');
-      } catch {
-        // Ignore storage errors
-      }
-      const granted = storedConsent === 'all' ? 'granted' : 'denied';
-      gtag('consent', 'default', {
-        ad_storage: granted,
-        ad_user_data: granted,
-        ad_personalization: granted,
-        analytics_storage: granted,
-        wait_for_update: 500,
-      });
-    </script>
-  )
-}
+<!-- Google Tag Manager (GTM-PLQ96VX8) + Consent Mode v2 Defaults -->
+<script is:inline>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer.push(arguments);
+  }
+  window.gtag = window.gtag || gtag;
+  let storedConsent = null;
+  try {
+    storedConsent = localStorage.getItem('tf_cookie_consent');
+  } catch {
+    // Ignore storage errors
+  }
+  const consentState = storedConsent === 'essential' ? 'denied' : 'granted';
+  gtag('consent', 'default', {
+    ad_storage: storedConsent === 'all' ? 'granted' : 'denied',
+    ad_user_data: storedConsent === 'all' ? 'granted' : 'denied',
+    ad_personalization: storedConsent === 'all' ? 'granted' : 'denied',
+    analytics_storage: consentState,
+    wait_for_update: 500,
+  });
+  gtag('js', new Date());
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+</script>
+<script async src={`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(effectiveGtmId)}`}></script>
 
 <!-- Deferred + lazy below-the-fold AdSense loader (gated behind PUBLIC_ADS_ENABLED=true) -->
 {

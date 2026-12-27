@@ -68,6 +68,7 @@ export const mp4ToMp3Config: ToolConfig = {
   keywords: [
     'mp4 to mp3',
     'convert mp4 to mp3 online',
+    'online video converter mp4 to mp3',
     'video to mp3 browser',
     'extract mp3 from mp4',
     'local mp4 to mp3',

@@ -6,7 +6,7 @@ export const worldClockTimezoneConfig: ToolConfig = {
   category: 'calculator',
   badge: 'Daily',
   privacyBadge: 'Calculated in your browser - zero tracking',
-  seoTitle: 'World Clock & Time Zone Converter Free | ToolsFlash',
+  seoTitle: 'World Clock Live & Time Zone Converter Free | ToolsFlash',
   seoDescription:
     'Check live local time across major cities worldwide and convert meeting times between EST, PST, GMT, IST, PKT, and JST with automatic DST.',
   h1: 'World Clock & Time Zone Converter (Live Global Time)',
@@ -59,6 +59,7 @@ export const worldClockTimezoneConfig: ToolConfig = {
   related: ['weather-forecast', 'time-to-days-converter', 'date-difference-calculator', 'age-calculator'],
   keywords: [
     'world clock',
+    'world clock live',
     'world clock converter',
     'world time converter',
     'world clock time converter',
