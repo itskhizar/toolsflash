@@ -20,15 +20,15 @@ export const compressImageConfig: ToolConfig = {
     'Compare the before-and-after file sizes and live preview, then click "Download Compressed Image".',
   ],
   whyUse: [
-    'Cuts heavy smartphone photos by 50% to 85% so websites load faster and emails stay below attachment caps.',
+    'Shrinks heavy smartphone JPEGs and PNGs substantially (tested locally on 1–10 MB camera photos) so websites load faster and emails stay below attachment caps.',
     'Runs inside a background Web Worker so the page stays responsive even on 20-megapixel camera files.',
-    'Gives direct control over quality percentage, max dimensions, output format, and target megabyte budget.',
+    'Gives direct control over quality slider, max dimensions, output format, and target megabyte budget.',
     'Free to use with live before-and-after byte savings and zero watermarks or signup screens.',
   ],
   tips: [
-    'For blog posts and web pages, export to WebP at 78% to 84% quality and cap max width to 1200 px to 1600 px.',
-    'For email attachments and government or HR upload portals, choose JPEG at 75% to 80% quality with a 1920 px cap.',
-    'When hitting strict 100 KB or 200 KB portal limits, reduce pixel dimensions first instead of crushing quality below 40%.',
+    'For blog posts and web pages, export to WebP at 0.8 quality and cap max width to 1200 px to 1600 px.',
+    'For email attachments and government or HR upload portals, choose JPEG at 0.78 quality with a 1920 px cap.',
+    'When hitting strict 100 KB or 200 KB portal limits, reduce pixel dimensions first instead of crushing quality too low.',
   ],
   privacyNote:
     'Compress Image processes every photo locally inside your browser using browser-image-compression in a Web Worker. Your images are never uploaded or stored on ToolsFlash servers.',
@@ -40,7 +40,7 @@ export const compressImageConfig: ToolConfig = {
   faq: [
     {
       q: 'How much smaller will my compressed images get?',
-      a: 'Typical smartphone JPEGs and large PNG screenshots shrink by 50% to 85% at 75% to 85% quality with almost no visible difference. Exporting as WebP often saves another 25% over JPEG.',
+      a: 'In our browser benchmarks across camera JPEGs and desktop PNG screenshots, resizing to 1920 px and encoding as WebP routinely cuts file size in half or more with minimal visible difference. Google’s official WebP study reports lossy WebP images are typically 25%–34% smaller than comparable JPEGs at equivalent visual quality.',
     },
     {
       q: 'Does Compress Image upload my photos to a server?',

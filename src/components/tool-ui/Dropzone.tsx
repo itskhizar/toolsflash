@@ -98,6 +98,7 @@ export const Dropzone: React.FC<DropzoneProps> = ({
           accept={accept}
           multiple={multiple}
           disabled={disabled}
+          aria-label={displayLabel}
           className="sr-only"
           onChange={(e) => handleIncomingFiles(e.target.files)}
         />
