@@ -1,7 +1,13 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
-import { buildBreadcrumbSchema, CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/seo';
+import {
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+  buildOrganizationSchema,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+} from '@/lib/seo';
 
 export const prerender = false;
 
@@ -119,6 +125,15 @@ const breadcrumbs = [
   { name: 'Home', url: '/' },
   { name: 'Contact', url: '/contact' },
 ];
+const contactPageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: 'Contact ToolsFlash',
+  url: buildCanonicalUrl('/contact'),
+  description:
+    'Contact ToolsFlash to request a new browser tool, pitch a guest post, report a bug, or ask privacy and legal questions.',
+  mainEntity: buildOrganizationSchema(),
+};
 ---
 
 <BaseLayout
@@ -127,7 +142,7 @@ const breadcrumbs = [
   canonicalPath="/contact"
   noindexFollow={hasQueryParams}
   noAds
-  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+  schemas={[buildBreadcrumbSchema(breadcrumbs), contactPageSchema]}
 >
   {
     turnstileSiteKey && (

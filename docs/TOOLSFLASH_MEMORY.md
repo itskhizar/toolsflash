@@ -222,3 +222,8 @@ Do **not** break or undo any of the following verified implementations:
   - Installed Google Tag Manager **`GTM-PLQ96VX8`** (`gtm.js` + `dataLayer` + `gtag('js', new Date())` + Consent Mode v2 + `<body>` `<noscript>` iframe) across all pages in `Seo.astro` and `BaseLayout.astro`.
   - Audited live GSC (`2026-12-20` → `2026-12-26`): verified both `/calculators/poshan-calculator` and `/calculators/chinese-gender-predictor` are **already indexed** (`Submitted and indexed`, `2026-12-27T00:35:04Z`), ranking queries grew `419 → 483` (+15.3%), sitemaps clean (`125` web / `114` image URLs, `0` errors).
   - Applied CTR/keyword refinements from live GSC query data to `cv-builder/config.ts`, `world-clock-timezone-converter/config.ts` (`world clock live`), and `mp4-to-mp3/config.ts` (`online video converter mp4 to mp3`).
+- **2026-12-27 (Installed BeyondSEO v2.13.1 Universal AI-SEO/GEO Skill + Live Audit Fixes):**
+  - Security-audited and installed MIT-licensed `beyondtahir/beyondseo` (`v2.13.1`) globally into `C:\Users\khiza\.gemini\config\skills\beyondseo\` with local Python 3.12 `.venv` (`beautifulsoup4`, `reportlab`, `pillow`).
+  - Ran live BeyondSEO crawler (`15` priority pages: `0` HTTP errors, all 5 checked AI crawlers permitted) and `entity-review` (`266` structured-data definitions, `0` conflicts).
+  - Fixed BeyondSEO's 2 real technical findings: suppressed `<link rel="alternate" hreflang=...>` on `noindex` / `noindexFollow` pages in `Seo.astro` (eliminated `hreflang_relationship_review` on `/contact?topic=*`) and added `ContactPage` + `Organization` JSON-LD to `src/pages/contact.astro`.
+  - Generated tailored 15-source white-hat publishing & reputation plan at `docs/BEYONDSEO-BACKLINK-PLAN.md`.
