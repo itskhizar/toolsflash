@@ -56,6 +56,10 @@ export const cropImageConfig: ToolConfig = {
       a: 'The cropped region keeps full original pixel resolution. Choosing lossless PNG preserves exact pixels, while JPG and WebP let you adjust quality.',
     },
     {
+      q: 'How much does online photo cropping cost compared to paid tools?',
+      a: 'ToolsFlash Crop Image is completely free with no watermarks, signup, or usage limits, whereas cloud suites like Canva Pro or Adobe Express require paid subscriptions for full export workflows.',
+    },
+    {
       q: 'Are my photos uploaded to a cloud service during cropping?',
       a: 'No. Everything runs locally on your device via HTML5 Canvas so private images never leave your browser tab.',
     },

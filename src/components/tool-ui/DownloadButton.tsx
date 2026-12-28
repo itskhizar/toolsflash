@@ -19,6 +19,23 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
   onReset,
   buttonText = 'Download File',
 }) => {
+  const handleDownloadClick = () => {
+    try {
+      const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
+      if (Array.isArray(w.dataLayer)) {
+        w.dataLayer.push({
+          event: 'tool_conversion',
+          conversion_type: 'tool_download',
+          file_name: filename,
+          page_path: window.location.pathname,
+        });
+      }
+    } catch {
+      // Ignore analytics errors
+    }
+    onDownload();
+  };
+
   return (
     <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -37,7 +54,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={onDownload}
+            onClick={handleDownloadClick}
             className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
           >
             <Download className="h-4 w-4" aria-hidden="true" />

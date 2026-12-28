@@ -4,6 +4,7 @@ import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import ToolCard from '@/components/shared/ToolCard.astro';
 import CommunityCta from '@/components/shared/CommunityCta.astro';
 import { LIVE_TOOL_CONFIGS, getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
+import { getLocalizedToolPath, LOCALIZED_TOOLS, LOCALE_META } from '@/data/i18n-tools';
 import { getToolUrl } from '@/lib/tool-types';
 import { buildBreadcrumbSchema, buildItemListSchema } from '@/lib/seo';
 
@@ -153,6 +154,39 @@ const schemas = [
         </a>
       </div>
     </div>
+
+    {
+      LOCALIZED_TOOLS.length > 0 && (
+        <section
+          class="mt-12 rounded-2xl border border-outline-variant bg-surface p-6 sm:p-8"
+          aria-labelledby="multilingual-tools-heading"
+        >
+          <h2 id="multilingual-tools-heading" class="text-xl font-bold text-slate-900">
+            Multilingual Tools (Hindi, Spanish, Portuguese, Arabic &amp; Urdu)
+          </h2>
+          <p class="mt-1.5 text-sm text-slate-600">
+            Access our top calculators in your native language with full local browser privacy.
+          </p>
+          <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {LOCALIZED_TOOLS.map((entry) => {
+              const meta = LOCALE_META[entry.locale];
+              return (
+                <a
+                  href={getLocalizedToolPath(entry.locale, entry.config)}
+                  hreflang={entry.locale}
+                  class="rounded-xl border border-outline-variant bg-surface-container-low/50 p-3.5 transition-colors hover:border-primary"
+                >
+                  <span class="inline-block rounded-full bg-primary-container px-2 py-0.5 text-[11px] font-bold text-on-primary-container">
+                    {meta.nativeName} · {meta.englishName}
+                  </span>
+                  <p class="mt-1.5 text-sm font-semibold text-slate-900">{entry.config.name}</p>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )
+    }
 
     <CommunityCta variant="tool" />
   </div>

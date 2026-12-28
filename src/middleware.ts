@@ -133,6 +133,54 @@ function renderGoneHtml(pathname: string): string {
 </html>`;
 }
 
+function htmlToAgentMarkdown(html: string, canonicalUrl: string): string {
+  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const descMatch = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i);
+  const mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
+  const body = (mainMatch ? mainMatch[1] : html)
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, '')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, '')
+    .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '\n# $1\n')
+    .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n## $1\n')
+    .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, '\n### $1\n')
+    .replace(/<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)')
+    .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, '- $1\n')
+    .replace(/<(?:p|div|section|article|tr|br)[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&rsquo;/g, "'")
+    .replace(/&mdash;/g, '—')
+    .replace(/&nbsp;|&bull;/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  const header: string[] = [];
+  if (titleMatch) header.push(`# ${titleMatch[1].replace(/<[^>]+>/g, '').trim()}`);
+  if (descMatch) header.push(`> ${descMatch[1].trim()}`);
+  header.push(`Source: ${canonicalUrl}`);
+  return `${header.join('\n')}\n\n${body}\n`;
+}
+
+const SAFE_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://static.cloudflareinsights.com https://challenges.cloudflare.com https://plausible.io https://cdn.jsdelivr.net https://unpkg.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' data: blob: https:",
+  "frame-src 'self' https://www.googletagmanager.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'self'",
+].join('; ');
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const { url, request } = context;
   const rawPath = url.pathname;
@@ -231,6 +279,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (!response.headers.has('X-Frame-Options')) {
       response.headers.set('X-Frame-Options', isPrivateRoute ? 'DENY' : 'SAMEORIGIN');
     }
+    if (!response.headers.has('Content-Security-Policy')) {
+      response.headers.set('Content-Security-Policy', SAFE_CSP);
+    }
     const respHost = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '')
       .split(',')[0]
       .trim()
@@ -238,6 +289,27 @@ export const onRequest = defineMiddleware(async (context, next) => {
       .replace(/:\d+$/, '');
     if (respHost === 'toolsflash.org' && !response.headers.has('Strict-Transport-Security')) {
       response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+
+    // Serve clean Markdown to AI agents explicitly requesting Accept: text/markdown
+    const acceptHeader = (request.headers.get('accept') || '').toLowerCase();
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    const wantsMarkdown =
+      acceptHeader.includes('text/markdown') &&
+      !acceptHeader.includes('text/html') &&
+      !isPrivateRoute &&
+      response.status === 200 &&
+      contentType.includes('text/html');
+
+    if (wantsMarkdown) {
+      const htmlText = await response.text();
+      const canonical = `https://toolsflash.org${normalized === '/' ? '/' : normalized}`;
+      const md = htmlToAgentMarkdown(htmlText, canonical);
+      const mdHeaders = new Headers(response.headers);
+      mdHeaders.set('Content-Type', 'text/markdown; charset=utf-8');
+      mdHeaders.set('Vary', 'Accept');
+      mdHeaders.delete('Content-Length');
+      return new Response(md, { status: 200, headers: mdHeaders });
     }
   }
 
