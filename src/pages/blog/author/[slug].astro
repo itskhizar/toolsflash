@@ -43,10 +43,14 @@ if (!author) {
     { name: 'Blog', url: '/blog' },
     { name: author.name, url: pagePath },
   ];
+  const authorBioDesc = `Read practical tutorials, PDF and image guides, and privacy-first browser productivity articles written by ${author.name} on ToolsFlash.`;
   profileSchema = buildProfilePageSchema({
     name: author.name,
-    description: `Read technical tutorials and browser-tool guides written by ${author.name} on ToolsFlash.`,
+    description: authorBioDesc,
     url: pagePath,
+    ...(author.slug.toLowerCase().includes('khizar')
+      ? { sameAs: ['https://github.com/itskhizar'] }
+      : {}),
   });
 }
 ---
@@ -56,8 +60,8 @@ if (!author) {
     <NotFoundPage />
   ) : (
     <BaseLayout
-      title={`${author.name} - Author at ToolsFlash Blog`}
-      description={`Read articles written by ${author.name} on ToolsFlash.`}
+      title={`${author.name} — Author & Guides | ToolsFlash Blog`}
+      description={`Read practical tutorials, PDF and image guides, and privacy-first browser productivity articles written by ${author.name} on ToolsFlash.`}
       canonicalPath={pagePath}
       noindexFollow={isFilteredVariant || !hasPosts}
       noAds={!hasPosts}
@@ -66,17 +70,28 @@ if (!author) {
       <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <Breadcrumbs items={breadcrumbs} />
 
-        <header class="mb-8 flex items-center gap-4 rounded-2xl border border-outline-variant bg-surface p-6 sm:p-7">
+        <header class="mb-8 flex flex-col gap-4 rounded-2xl border border-outline-variant bg-surface p-6 sm:flex-row sm:items-center sm:p-7">
           <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-extrabold text-white">
             {author.name.slice(0, 2).toUpperCase()}
           </div>
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-primary">Author</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-primary">ToolsFlash Author</p>
             <h1 class="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               {author.name}
             </h1>
-            <p class="mt-1 text-xs text-slate-500">
-              {posts.length} {posts.length === 1 ? 'article' : 'articles'} on ToolsFlash
+            <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+              {author.slug.toLowerCase().includes('khizar')
+                ? 'Founder and engineer behind ToolsFlash (toolsflash.org), writing practical guides on browser-first PDF, image, video, calculator, and web-privacy workflows.'
+                : `Technical contributor at ToolsFlash covering browser-first document, image, calculator, and everyday web productivity workflows.`}
+            </p>
+            <p class="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+              <span>
+                {posts.length} {posts.length === 1 ? 'published article' : 'published articles'}
+              </span>
+              <span>&bull;</span>
+              <a href="/about" class="font-semibold text-primary hover:underline">
+                About ToolsFlash &rarr;
+              </a>
             </p>
           </div>
         </header>

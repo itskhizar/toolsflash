@@ -3,7 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
 import Faq from '@/components/shared/Faq.astro';
 import { FEATURES } from '@/config/features';
-import { buildBreadcrumbSchema, buildFaqSchema, CONTACT_EMAIL } from '@/lib/seo';
+import { buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema, CONTACT_EMAIL } from '@/lib/seo';
 
 export const prerender = true;
 
@@ -34,6 +34,13 @@ const guestPostFaqs = [
 
 const schemas = [
   buildBreadcrumbSchema(breadcrumbs),
+  buildWebPageSchema({
+    name: 'Write for Us — Guest Post & Contributor Guidelines | ToolsFlash',
+    description:
+      'Submit an original tutorial, workflow guide, or format comparison to the ToolsFlash Blog. Read our editorial guidelines and pitch your guest post today.',
+    url: '/write-for-us',
+    dateModified: '2026-12-29',
+  }),
   ...(FEATURES.enableFaqSchema ? [buildFaqSchema(guestPostFaqs)] : []),
 ];
 ---

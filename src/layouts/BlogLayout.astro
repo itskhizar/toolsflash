@@ -58,10 +58,21 @@ const articleKeywords = [
   ...(post.tags || []),
 ];
 
+function clampMetaDescription(raw: string, maxLen = 156): string {
+  const cleaned = (raw || '').replace(/\s+/g, ' ').trim();
+  if (cleaned.length <= maxLen) return cleaned;
+  const sliced = cleaned.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = lastSpace > 110 ? sliced.slice(0, lastSpace) : sliced;
+  return `${trimmed.replace(/[,.;:\s]+$/, '')}…`;
+}
+
+const resolvedMetaDescription = clampMetaDescription(post.seo_description || post.excerpt, 156);
+
 const schemas = [
   buildArticleSchema({
     title: post.seo_title || post.title,
-    description: post.seo_description || post.excerpt,
+    description: resolvedMetaDescription,
     url: pageUrl,
     image: post.og_image || post.cover_image_url,
     publishedTime: post.publish_date || post.date_created || new Date().toISOString(),
@@ -150,7 +161,7 @@ if (keepReadingLinks.length < 3) {
 
 <BaseLayout
   title={post.seo_title || `${post.title} | ToolsFlash Blog`}
-  description={post.seo_description || post.excerpt}
+  description={resolvedMetaDescription}
   canonicalPath={pagePath}
   canonicalUrl={post.canonical_url || undefined}
   ogType="article"
