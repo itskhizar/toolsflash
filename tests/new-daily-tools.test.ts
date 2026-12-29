@@ -22,11 +22,23 @@ import {
 import {
   getLocalizedToolPath,
   getToolAlternates,
+  isTier1LocalizedTool,
   LOCALIZED_TOOLS,
   LOCALE_META,
+  SUPPORTED_LOCALES,
 } from '@/data/i18n-tools';
+import {
+  detectLocaleFromPath,
+  localizePath,
+  NON_DEFAULT_LOCALES,
+  stripLocalePrefix,
+} from '@/i18n/locales';
+import { getLocalizedToolSummary } from '@/i18n/tool-catalog';
+import { getAllLocalizedFlagshipBlogs, getBlogAlternates } from '@/i18n/flagship-blogs';
+import { LIVE_TOOL_CONFIGS } from '@/data/tools';
 import { poshanCalculatorConfig } from '@/tools/poshan-calculator/config';
 import { chineseGenderPredictorConfig } from '@/tools/chinese-gender-predictor/config';
+import { jsonFormatterConfig } from '@/tools/json-formatter/config';
 import {
   calculateBigThree,
   computeAscendantLongitude,
@@ -127,17 +139,85 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     expect(estimateConceptionFromDueDate('2027-06-08')).toBe('2026-09-15');
   });
 
-  it('builds bidirectional multilingual hreflang alternates and RTL metadata cleanly', () => {
-    expect(LOCALIZED_TOOLS.length).toBeGreaterThanOrEqual(8);
-    const poshanAlts = getToolAlternates(poshanCalculatorConfig);
-    expect(poshanAlts.map((a) => a.hreflang)).toEqual(['en', 'hi', 'ur', 'es']);
-    expect(getLocalizedToolPath('hi', poshanCalculatorConfig)).toBe('/hi/calculators/poshan-calculator');
-
-    const cgpAlts = getToolAlternates(chineseGenderPredictorConfig);
-    expect(cgpAlts.map((a) => a.hreflang)).toEqual(['en', 'es', 'pt', 'hi', 'ar', 'ur']);
+  it('supports 21 world locales (en + 20 languages), 1,140 native tool summaries, 300 Tier-1 tools & 100 native guides', () => {
+    expect(SUPPORTED_LOCALES).toHaveLength(21);
+    expect(NON_DEFAULT_LOCALES).toEqual([
+      'es',
+      'zh',
+      'hi',
+      'ar',
+      'pt',
+      'ur',
+      'tr',
+      'tl',
+      'id',
+      'fr',
+      'de',
+      'ja',
+      'ko',
+      'ru',
+      'vi',
+      'th',
+      'it',
+      'bn',
+      'pl',
+      'ms',
+    ]);
+    expect(LOCALE_META.zh.hreflang).toBe('zh-Hans');
     expect(LOCALE_META.ar.dir).toBe('rtl');
     expect(LOCALE_META.ur.dir).toBe('rtl');
-    expect(LOCALE_META.hi.dir).toBe('ltr');
+    expect(LOCALE_META.ja.dir).toBe('ltr');
+    expect(LOCALE_META.ko.dir).toBe('ltr');
+    expect(LOCALE_META.de.dir).toBe('ltr');
+    expect(LOCALE_META.th.dir).toBe('ltr');
+    expect(LOCALE_META.bn.dir).toBe('ltr');
+
+    // Every single live tool has idiomatic native name & description in ALL 20 non-English locales (57 x 20 = 1,140)
+    expect(LIVE_TOOL_CONFIGS.length).toBeGreaterThanOrEqual(57);
+    for (const tool of LIVE_TOOL_CONFIGS) {
+      for (const locale of NON_DEFAULT_LOCALES) {
+        const summary = getLocalizedToolSummary(tool, locale);
+        expect(summary.name.length, `${tool.slug} [${locale}] name`).toBeGreaterThan(2);
+        expect(summary.shortDescription.length, `${tool.slug} [${locale}] desc`).toBeGreaterThan(10);
+      }
+    }
+
+    // Tier-1 flagship tools: 15 tools x 20 languages = 300 indexable entries with 21-language hreflang
+    expect(LOCALIZED_TOOLS).toHaveLength(300);
+    const poshanAlts = getToolAlternates(poshanCalculatorConfig);
+    expect(poshanAlts).toHaveLength(21);
+    expect(poshanAlts.map((a) => a.hreflang)).toContain('zh-Hans');
+    expect(poshanAlts.map((a) => a.hreflang)).toContain('tl');
+    expect(poshanAlts.map((a) => a.hreflang)).toContain('ja');
+    expect(poshanAlts.map((a) => a.hreflang)).toContain('ko');
+    expect(poshanAlts.map((a) => a.hreflang)).toContain('de');
+    expect(poshanAlts.map((a) => a.hreflang)).toContain('bn');
+    expect(getLocalizedToolPath('hi', poshanCalculatorConfig)).toBe('/hi/calculators/poshan-calculator');
+    expect(getLocalizedToolPath('zh', chineseGenderPredictorConfig)).toBe('/zh/calculators/chinese-gender-predictor');
+    expect(getLocalizedToolPath('ja', poshanCalculatorConfig)).toBe('/ja/calculators/poshan-calculator');
+
+    // Tier-2 tools remain accessible for users but emit empty hreflang clusters to protect crawl budget
+    expect(isTier1LocalizedTool(jsonFormatterConfig.slug)).toBe(false);
+    expect(getToolAlternates(jsonFormatterConfig)).toHaveLength(0);
+
+    // Path helpers work cleanly across root, localized (Wave 1 + Wave 2), and legal URLs
+    expect(detectLocaleFromPath('/zh/pdf-tools/merge-pdf')).toBe('zh');
+    expect(detectLocaleFromPath('/ja/pdf-tools/merge-pdf')).toBe('ja');
+    expect(detectLocaleFromPath('/vi/calculators/sun-moon-rising-calculator')).toBe('vi');
+    expect(detectLocaleFromPath('/pdf-tools/merge-pdf')).toBe('en');
+    expect(stripLocalePrefix('/tr/blog/how-to-merge-pdf-files-privately')).toBe(
+      '/blog/how-to-merge-pdf-files-privately'
+    );
+    expect(stripLocalePrefix('/de/pdf-tools/compress-pdf')).toBe('/pdf-tools/compress-pdf');
+    expect(localizePath('/pdf-tools/merge-pdf', 'ar')).toBe('/ar/pdf-tools/merge-pdf');
+    expect(localizePath('/ko/pdf-tools/merge-pdf', 'en')).toBe('/pdf-tools/merge-pdf');
+    expect(localizePath('/privacy-policy', 'zh')).toBe('/zh');
+
+    // 5 flagship native guides x 20 languages = 100 indexable localized blog guides
+    const allGuides = getAllLocalizedFlagshipBlogs();
+    expect(allGuides).toHaveLength(100);
+    expect(getBlogAlternates('how-to-compress-pdf-without-losing-quality')).toHaveLength(21);
+    expect(getBlogAlternates('non-flagship-guide')).toHaveLength(0);
   });
 
   it('computes Sun, Moon & Rising signs accurately via Meeus solar/lunar ephemeris & sidereal Ascendant', () => {

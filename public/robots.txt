@@ -65,6 +65,28 @@ Allow: /
 User-agent: MistralAI-User
 Allow: /
 
+# International & Regional Search Crawlers (China, Asia, Europe, MENA, LATAM)
+User-agent: Baiduspider
+Allow: /
+
+User-agent: Sogou web spider
+Allow: /
+
+User-agent: PetalBot
+Allow: /
+
+User-agent: YandexBot
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+User-agent: NaverBot
+Allow: /
+
+User-agent: SeznamBot
+Allow: /
+
 User-agent: *
 Allow: /
 Disallow: /admin

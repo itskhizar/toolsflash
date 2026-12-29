@@ -30,6 +30,10 @@ export const GET: APIRoute = async () => {
     <loc>${site}/sitemap-pages.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>
+  <sitemap>
+    <loc>${site}/sitemap-i18n.xml</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>
 ${blogSitemapBlock}  <sitemap>
     <loc>${site}/sitemap-images.xml</loc>
     <lastmod>${now}</lastmod>

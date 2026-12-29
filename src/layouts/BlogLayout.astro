@@ -12,6 +12,7 @@ import {
 } from '@/lib/seo';
 import { FEATURES } from '@/config/features';
 import { buildCoverSrcSet, type BlogPost, type TocItem } from '@/lib/content';
+import { getBlogAlternates } from '@/i18n/flagship-blogs';
 import { getActiveCategories, getToolConfigBySlug } from '@/lib/tools-registry';
 import { CATEGORIES, getToolUrl, type CategoryMeta } from '@/lib/tool-types';
 
@@ -26,6 +27,7 @@ export interface Props {
 const { post, toc, relatedPosts, keepReadingPosts = [], isPreview = false } = Astro.props;
 const pagePath = `/blog/${post.slug}`;
 const pageUrl = buildCanonicalUrl(pagePath);
+const alternates = isPreview || post.noindex ? [] : getBlogAlternates(post.slug);
 const relatedTool = post.related_tool ? getToolConfigBySlug(post.related_tool) : undefined;
 const coverSrcSet = buildCoverSrcSet(post.cover_image_url);
 const coverAlt = post.cover_alt && post.cover_alt.trim().length > 0 ? post.cover_alt : post.title;
@@ -159,6 +161,7 @@ if (keepReadingLinks.length < 3) {
   modifiedTime={post.updated_at || post.publish_date}
   articleSection={post.category?.name}
   articleTags={post.tags || []}
+  alternates={alternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
   schemas={schemas}
 >
   <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">

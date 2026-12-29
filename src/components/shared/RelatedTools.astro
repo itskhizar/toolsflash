@@ -1,5 +1,6 @@
 ---
 import type { ToolConfig } from '@/lib/tool-types';
+import type { SupportedLocale } from '@/i18n/locales';
 import ToolCard from './ToolCard.astro';
 
 export interface Props {
@@ -7,6 +8,7 @@ export interface Props {
   heading?: string;
   categoryHref?: string;
   categoryLabel?: string;
+  locale?: SupportedLocale;
 }
 
 const {
@@ -14,6 +16,7 @@ const {
   heading = 'Related Tools',
   categoryHref = '/tools',
   categoryLabel = 'See all tools',
+  locale = 'en',
 } = Astro.props;
 ---
 
@@ -30,7 +33,7 @@ const {
       </div>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {tools.map((tool) => (
-          <ToolCard tool={tool} />
+          <ToolCard tool={tool} locale={locale} />
         ))}
       </div>
     </section>

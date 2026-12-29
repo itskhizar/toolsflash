@@ -1,0 +1,283 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
+import Faq from '@/components/shared/Faq.astro';
+import NotFoundPage from '@/components/shared/NotFoundPage.astro';
+import { getPostBySlug } from '@/lib/content';
+import { getToolConfigBySlug } from '@/lib/tools-registry';
+import { getToolUrl } from '@/lib/tool-types';
+import {
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+  buildFaqSchema,
+} from '@/lib/seo';
+import {
+  isNonDefaultLocale,
+  LOCALE_META,
+  localizePath,
+  type NonDefaultLocale,
+} from '@/i18n/locales';
+import { getLocalizedToolSummary } from '@/i18n/tool-catalog';
+import {
+  getBlogAlternates,
+  getLocalizedFlagshipBlog,
+  getLocalizedFlagshipBlogsForLocale,
+} from '@/i18n/flagship-blogs';
+
+export const prerender = false;
+
+const rawLang = Astro.params.lang?.toLowerCase();
+const slug = Astro.params.slug?.toLowerCase() ?? '';
+const validLocale: NonDefaultLocale | null = isNonDefaultLocale(rawLang) ? rawLang : null;
+
+const nativeGuide = validLocale && slug ? getLocalizedFlagshipBlog(slug, validLocale) : null;
+let fallbackPost: Awaited<ReturnType<typeof getPostBySlug>> = null;
+
+if (validLocale && !nativeGuide && slug) {
+  try {
+    fallbackPost = await getPostBySlug(slug);
+  } catch {
+    fallbackPost = null;
+  }
+}
+
+const found = Boolean(validLocale && (nativeGuide || fallbackPost));
+if (!found) {
+  Astro.response.status = 404;
+  Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+} else {
+  Astro.response.headers.set(
+    'Cache-Control',
+    'public, s-maxage=3600, stale-while-revalidate=86400'
+  );
+}
+
+const meta = validLocale ? LOCALE_META[validLocale] : null;
+const labels = meta?.labels;
+
+const relatedTool = nativeGuide
+  ? getToolConfigBySlug(nativeGuide.relatedToolSlug)
+  : fallbackPost?.related_tool
+    ? getToolConfigBySlug(fallbackPost.related_tool)
+    : undefined;
+
+const relatedToolLocalized =
+  relatedTool && validLocale ? getLocalizedToolSummary(relatedTool, validLocale) : null;
+const relatedToolHref =
+  relatedTool && validLocale ? localizePath(getToolUrl(relatedTool), validLocale) : null;
+
+const otherNativeGuides = validLocale
+  ? getLocalizedFlagshipBlogsForLocale(validLocale).filter((g) => g.slug !== slug)
+  : [];
+
+const pagePath = validLocale ? `/${validLocale}/blog/${slug}` : `/blog/${slug}`;
+const pageUrl = buildCanonicalUrl(pagePath);
+const alternates = nativeGuide ? getBlogAlternates(nativeGuide.slug) : [];
+
+const breadcrumbs =
+  validLocale && labels
+    ? [
+        { name: labels.home, url: `/${validLocale}` },
+        { name: labels.navBlog, url: `/${validLocale}/blog` },
+        { name: nativeGuide?.title || fallbackPost?.title || slug, url: pagePath },
+      ]
+    : [];
+
+const nativeSchemas =
+  nativeGuide && meta
+    ? [
+        {
+          ...buildArticleSchema({
+            title: nativeGuide.title,
+            description: nativeGuide.seoDescription,
+            url: pageUrl,
+            image: nativeGuide.coverImage,
+            publishedTime: nativeGuide.publishDate,
+            modifiedTime: nativeGuide.publishDate,
+            authorName: 'ToolsFlash Team',
+            articleSection: meta.labels.navBlog,
+          }),
+          inLanguage: meta.hreflang,
+        },
+        { ...buildFaqSchema(nativeGuide.faqs), inLanguage: meta.hreflang },
+        buildBreadcrumbSchema(breadcrumbs),
+      ]
+    : [buildBreadcrumbSchema(breadcrumbs)];
+---
+
+{
+  !found || !validLocale || !meta || !labels ? (
+    <NotFoundPage />
+  ) : nativeGuide ? (
+    <BaseLayout
+      title={nativeGuide.seoTitle}
+      description={nativeGuide.seoDescription}
+      canonicalPath={pagePath}
+      ogType="article"
+      ogImage={nativeGuide.coverImage}
+      publishedTime={nativeGuide.publishDate}
+      modifiedTime={nativeGuide.publishDate}
+      locale={validLocale}
+      alternates={alternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
+      schemas={nativeSchemas}
+    >
+      <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+        <Breadcrumbs items={breadcrumbs} />
+
+        <article class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs sm:p-10">
+          <header class="border-b border-outline-variant pb-6">
+            <span class="inline-flex rounded-full bg-primary-container px-3 py-1 text-xs font-semibold text-on-primary-container">
+              {meta.nativeName} · {labels.navBlog}
+            </span>
+            <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              {nativeGuide.title}
+            </h1>
+            <p class="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">
+              {nativeGuide.excerpt}
+            </p>
+            <div class="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+              <span>ToolsFlash</span>
+              <span>&bull;</span>
+              <time datetime={nativeGuide.publishDate}>{nativeGuide.publishDate}</time>
+              <span>&bull;</span>
+              <span>
+                {nativeGuide.readingTimeMinutes} {labels.minReadSuffix}
+              </span>
+            </div>
+          </header>
+
+          <figure class="mt-6">
+            <img
+              src={nativeGuide.coverImage}
+              alt={nativeGuide.title}
+              width="1200"
+              height="675"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              class="aspect-video w-full rounded-xl border border-outline-variant object-cover"
+            />
+          </figure>
+
+          {relatedToolLocalized && relatedToolHref && (
+            <div class="mt-6 flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary-container/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-primary">
+                  {labels.blogQuickLaunchTitle}
+                </p>
+                <p class="mt-0.5 text-sm font-bold text-slate-900">{relatedToolLocalized.name}</p>
+                <p class="text-xs text-slate-600">{relatedToolLocalized.shortDescription}</p>
+              </div>
+              <a
+                href={relatedToolHref}
+                class="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
+              >
+                {labels.openToolLabel} &rarr;
+              </a>
+            </div>
+          )}
+
+          <div class="prose-content mt-7 space-y-6">
+            <p class="rounded-xl border border-outline-variant bg-surface-container-low/60 p-4 text-sm leading-relaxed text-slate-800 sm:text-base">
+              {nativeGuide.quickAnswer}
+            </p>
+
+            <h2>{nativeGuide.stepsHeading}</h2>
+            <ol class="space-y-2.5">
+              {nativeGuide.steps.map((step) => (
+                <li>{step}</li>
+              ))}
+            </ol>
+
+            <h2>{nativeGuide.comparisonHeading}</h2>
+            <div class="overflow-x-auto">
+              <table>
+                <thead>
+                  <tr>
+                    {nativeGuide.comparisonHeaders.map((h) => (
+                      <th>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {nativeGuide.comparisonRows.map((row) => (
+                    <tr>
+                      <td>{row[0]}</td>
+                      <td>{row[1]}</td>
+                      <td>{row[2]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <h2>{nativeGuide.privacyHeading}</h2>
+            <p>{nativeGuide.privacyBody}</p>
+          </div>
+
+          <Faq items={nativeGuide.faqs} heading={labels.faqHeading} />
+
+          {otherNativeGuides.length > 0 && (
+            <section class="mt-10 border-t border-outline-variant pt-8">
+              <h2 class="text-lg font-bold text-slate-900">{labels.relatedBlogHeading}</h2>
+              <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                {otherNativeGuides.map((rel) => (
+                  <a
+                    href={`/${validLocale}/blog/${rel.slug}`}
+                    class="rounded-xl border border-outline-variant bg-surface-container-low/40 p-4 transition-colors hover:border-primary"
+                  >
+                    <span class="block text-sm font-bold text-slate-900">{rel.title}</span>
+                    <span class="mt-1 block line-clamp-2 text-xs text-slate-600">{rel.excerpt}</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+        </article>
+      </div>
+    </BaseLayout>
+  ) : (
+    /* Non-flagship English post accessed under /<lang>/blog/<slug>: zero 404 for visitors,
+       canonical points cleanly to English original + noindexFollow prevents duplicate content. */
+    <BaseLayout
+      title={`${fallbackPost!.title} | ToolsFlash`}
+      description={fallbackPost!.seo_description || fallbackPost!.excerpt}
+      canonicalPath={`/blog/${fallbackPost!.slug}`}
+      ogImage={fallbackPost!.cover_image_url}
+      noindexFollow={true}
+      locale={validLocale}
+      schemas={nativeSchemas}
+    >
+      <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+        <Breadcrumbs items={breadcrumbs} />
+        <article class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs sm:p-10">
+          <div class="mb-6 rounded-xl border border-primary/25 bg-primary-container/45 p-4 text-sm text-slate-800">
+            <p class="font-semibold">{labels.blogEnglishNotice}</p>
+            <div class="mt-3 flex flex-wrap gap-2.5">
+              {relatedToolLocalized && relatedToolHref && (
+                <a
+                  href={relatedToolHref}
+                  class="inline-flex min-h-[40px] items-center rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:opacity-90"
+                >
+                  {labels.blogTryLocalTool}: {relatedToolLocalized.name} &rarr;
+                </a>
+              )}
+              <a
+                href={`/blog/${fallbackPost!.slug}`}
+                hreflang="en"
+                class="inline-flex min-h-[40px] items-center rounded-xl border border-outline-variant bg-surface px-4 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary"
+              >
+                Read Full English Article &rarr;
+              </a>
+            </div>
+          </div>
+
+          <h1 class="text-2xl font-extrabold text-slate-900 sm:text-3xl">{fallbackPost!.title}</h1>
+          <p class="mt-3 text-base text-slate-600">{fallbackPost!.excerpt}</p>
+          <div class="prose-content mt-6" set:html={fallbackPost!.content} />
+        </article>
+      </div>
+    </BaseLayout>
+  )
+}

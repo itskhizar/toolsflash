@@ -1,9 +1,9 @@
 import type { APIRoute } from 'astro';
 import { LIVE_TOOL_CONFIGS, getActiveCategories } from '@/lib/tools-registry';
 import {
-  getLocalizedToolPath,
+  buildPageAlternates,
   getToolAlternates,
-  LOCALIZED_TOOLS,
+  SUPPORTED_LOCALES,
 } from '@/data/i18n-tools';
 import { CATEGORIES, getToolUrl } from '@/lib/tool-types';
 import { DEFAULT_OG_IMAGE_PATH, getSiteUrl, resolveAbsoluteUrl } from '@/lib/seo';
@@ -56,23 +56,35 @@ export const GET: APIRoute = async () => {
   </url>`);
   };
 
-  // Core hubs
-  pushUrl('/', '1.0', 'weekly', {
-    loc: DEFAULT_OG_IMAGE_PATH,
-    title: 'ToolsFlash — Free Online PDF, Image, Video & Excel Tools',
-  });
-  pushUrl('/tools', '0.9', 'weekly');
+  // Core hubs (bidirectional 11-language alternates pointing to /sitemap-i18n.xml counterparts)
+  pushUrl(
+    '/',
+    '1.0',
+    'weekly',
+    {
+      loc: DEFAULT_OG_IMAGE_PATH,
+      title: 'ToolsFlash — Free Online PDF, Image, Video & Excel Tools',
+    },
+    buildPageAlternates('/', SUPPORTED_LOCALES)
+  );
+  pushUrl('/tools', '0.9', 'weekly', undefined, buildPageAlternates('/tools', SUPPORTED_LOCALES));
 
   // Category landing pages
   for (const cat of getActiveCategories()) {
-    pushUrl(`/${cat.urlSlug}`, '0.85', 'weekly', {
-      loc: cat.coverImage,
-      title: cat.name,
-      caption: cat.coverAlt,
-    });
+    pushUrl(
+      `/${cat.urlSlug}`,
+      '0.85',
+      'weekly',
+      {
+        loc: cat.coverImage,
+        title: cat.name,
+        caption: cat.coverAlt,
+      },
+      buildPageAlternates(`/${cat.urlSlug}`, SUPPORTED_LOCALES)
+    );
   }
 
-  // Individual static LIVE tool pages (with bidirectional xhtml:link alternates where localized)
+  // Individual static LIVE tool pages (with bidirectional 11-language alternates for Tier-1 flagship tools)
   for (const tool of LIVE_TOOL_CONFIGS) {
     const cat = CATEGORIES[tool.category];
     const alts = getToolAlternates(tool);
@@ -84,23 +96,6 @@ export const GET: APIRoute = async () => {
         loc: cat.coverImage,
         title: tool.h1,
         caption: tool.shortDescription,
-      },
-      alts
-    );
-  }
-
-  // Localized static tool pages (/hi/..., /es/..., /pt/..., /ar/..., /ur/...)
-  for (const entry of LOCALIZED_TOOLS) {
-    const cat = CATEGORIES[entry.config.category];
-    const alts = getToolAlternates(entry.config);
-    pushUrl(
-      getLocalizedToolPath(entry.locale, entry.config),
-      '0.85',
-      'monthly',
-      {
-        loc: cat.coverImage,
-        title: entry.config.h1,
-        caption: entry.config.shortDescription,
       },
       alts
     );

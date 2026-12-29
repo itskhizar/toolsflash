@@ -13,6 +13,7 @@ import {
   LOCALE_META,
   type SupportedLocale,
 } from '@/data/i18n-tools';
+import { localizePath } from '@/i18n/locales';
 import { buildCoverSrcSet, type BlogPost } from '@/lib/content';
 import {
   buildBreadcrumbSchema,
@@ -28,15 +29,26 @@ export interface Props {
   relatedTools: ToolConfig[];
   relatedPosts?: BlogPost[];
   locale?: SupportedLocale;
+  noindexFollow?: boolean;
 }
 
-const { config, relatedTools, relatedPosts = [], locale = 'en' } = Astro.props;
+const {
+  config,
+  relatedTools,
+  relatedPosts = [],
+  locale = 'en',
+  noindexFollow = false,
+} = Astro.props;
 const localeMeta = LOCALE_META[locale];
 const labels = localeMeta.labels;
 const category = CATEGORIES[config.category];
+const localizedCategory = labels.categories[config.category];
 const pagePath = getLocalizedToolPath(locale, config);
 const pageUrl = buildCanonicalUrl(pagePath);
-const alternates = getToolAlternates(config);
+const alternates = noindexFollow ? [] : getToolAlternates(config);
+const homeHref = localizePath('/', locale);
+const categoryHref = localizePath(`/${category.urlSlug}`, locale);
+const blogHref = localizePath('/blog', locale);
 
 const privacyBadge = config.privacyBadge || 'Processed in your browser — zero uploads';
 const whyUseItems = config.whyUse ?? [];
@@ -48,8 +60,8 @@ const privacyStatement =
   `${config.name} runs directly inside your browser tab without uploading your files to ToolsFlash servers, and requires no account or signup.`;
 
 const breadcrumbs = [
-  { name: labels.home, url: '/' },
-  { name: category.name, url: `/${category.urlSlug}` },
+  { name: labels.home, url: homeHref },
+  { name: localizedCategory.name, url: categoryHref },
   { name: config.name, url: pagePath },
 ];
 
@@ -58,7 +70,7 @@ const schemas: Record<string, unknown>[] = [
     name: config.h1,
     description: config.seoDescription,
     url: pageUrl,
-    inLanguage: locale,
+    inLanguage: localeMeta.hreflang,
     mainEntityId: `${pageUrl}#webapp`,
     speakableSelectors: ['h1', '[data-aeo-summary]'],
     image: category.coverImage,
@@ -67,11 +79,11 @@ const schemas: Record<string, unknown>[] = [
     name: config.name,
     description: config.seoDescription,
     url: pageUrl,
-    category: category.name,
+    category: localizedCategory.name,
     applicationCategory: config.applicationCategory,
     image: category.coverImage,
     featureList: whyUseItems,
-    inLanguage: locale,
+    inLanguage: localeMeta.hreflang,
     keywords: config.keywords,
   }),
   ...(FEATURES.enableHowToSchema && config.howTo.length > 0
@@ -82,12 +94,12 @@ const schemas: Record<string, unknown>[] = [
             description: config.intro,
             steps: config.howTo,
           }),
-          inLanguage: locale,
+          inLanguage: localeMeta.hreflang,
         },
       ]
     : []),
   ...(FEATURES.enableFaqSchema && config.faq.length > 0
-    ? [{ ...buildFaqSchema(config.faq), inLanguage: locale }]
+    ? [{ ...buildFaqSchema(config.faq), inLanguage: localeMeta.hreflang }]
     : []),
   buildBreadcrumbSchema(breadcrumbs),
 ];
@@ -98,8 +110,10 @@ const schemas: Record<string, unknown>[] = [
   description={config.seoDescription}
   canonicalPath={pagePath}
   ogImage={category.coverImage}
+  noindexFollow={noindexFollow}
   schemas={schemas}
-  lang={locale}
+  locale={locale}
+  lang={localeMeta.hreflang}
   dir={localeMeta.dir}
   ogLocale={localeMeta.ogLocale}
   alternates={alternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
@@ -112,13 +126,13 @@ const schemas: Record<string, unknown>[] = [
     <header class="mb-5">
       <div class="mb-2.5 flex flex-wrap items-center gap-2">
         <a
-          href={`/${category.urlSlug}`}
+          href={categoryHref}
           class:list={[
             'inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold transition-opacity hover:opacity-85',
             category.badgeClass,
           ]}
         >
-          {category.name}
+          {localizedCategory.name}
         </a>
         <span
           class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-xs font-medium text-emerald-700"
@@ -335,14 +349,15 @@ const schemas: Record<string, unknown>[] = [
     }
 
     <!-- 7. FAQ (content stays in DOM and accessible) -->
-    <Faq items={config.faq} />
+    <Faq items={config.faq} heading={labels.faqHeading} />
 
     <!-- 8. Related tools + category hub link -->
     <RelatedTools
       tools={relatedTools}
-      heading="Related Tools"
-      categoryHref={`/${category.urlSlug}`}
-      categoryLabel={category.seeAllLabel}
+      heading={labels.relatedToolsHeading}
+      categoryHref={categoryHref}
+      categoryLabel={localizedCategory.seeAllLabel}
+      locale={locale}
     />
 
     <!-- Related blog posts (shown only when published posts exist) -->
@@ -351,10 +366,10 @@ const schemas: Record<string, unknown>[] = [
         <section class="mt-12" aria-labelledby="related-blog-heading">
           <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
             <h2 id="related-blog-heading" class="text-xl font-bold text-slate-900 sm:text-2xl">
-              Related from the Blog
+              {labels.relatedBlogHeading}
             </h2>
-            <a href="/blog" class="text-sm font-semibold text-primary hover:underline">
-              Visit the Blog &rarr;
+            <a href={blogHref} class="text-sm font-semibold text-primary hover:underline">
+              {labels.visitBlogLabel} &rarr;
             </a>
           </div>
 

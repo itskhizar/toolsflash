@@ -23,8 +23,10 @@ import {
   buildOrganizationSchema,
   buildWebsiteSchema,
 } from '@/lib/seo';
+import { buildPageAlternates, SUPPORTED_LOCALES } from '@/i18n/locales';
 
 export const prerender = false;
+const homeAlternates = buildPageAlternates('/', SUPPORTED_LOCALES);
 
 Astro.response.headers.set(
   'Cache-Control',
@@ -107,9 +109,10 @@ const schemas = [
 
 <BaseLayout
   title="ToolsFlash — Free Online PDF, Image, Video & Excel Tools"
-  description="ToolsFlash (toolsflash.org) offers 55 free browser tools with zero uploads: merge & compress PDFs, shrink images, convert MP4 to MP3 & split Excel."
+  description="ToolsFlash (toolsflash.org) offers 57 free browser tools with zero uploads: merge & compress PDFs, shrink images, convert MP4 to MP3 & split Excel."
   canonicalPath="/"
   noindexFollow={isFilteredVariant}
+  alternates={homeAlternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
   schemas={schemas}
 >
   <!-- 1. Hero + Instant Search (Purpose First) -->

@@ -14,23 +14,40 @@ import {
   buildFaqSchema,
   buildItemListSchema,
 } from '@/lib/seo';
+import {
+  buildPageAlternates,
+  LOCALE_META,
+  localizePath,
+  SUPPORTED_LOCALES,
+  type SupportedLocale,
+} from '@/i18n/locales';
+import { getLocalizedToolSummary } from '@/i18n/tool-catalog';
 
 export interface Props {
   categorySlug: ToolCategory;
+  locale?: SupportedLocale;
 }
 
-const { categorySlug } = Astro.props;
+const { categorySlug, locale = 'en' } = Astro.props;
+const localeMeta = LOCALE_META[locale];
+const labels = localeMeta.labels;
 const category = CATEGORIES[categorySlug];
+const localizedCat = labels.categories[categorySlug];
 const tools = getToolsByCategory(categorySlug);
 const otherCategories = getActiveCategories().filter((c) => c.slug !== categorySlug);
-const pagePath = `/${category.urlSlug}`;
+const englishPath = `/${category.urlSlug}`;
+const pagePath = localizePath(englishPath, locale);
+const alternates = buildPageAlternates(englishPath, SUPPORTED_LOCALES);
 
-const relatedGuides = await getGuidesForToolCategory({
-  categorySlug: category.slug,
-  blogCategorySlugs: category.blogCategorySlugs,
-  toolSlugs: tools.map((t) => t.slug),
-  limit: 6,
-});
+const relatedGuides =
+  locale === 'en'
+    ? await getGuidesForToolCategory({
+        categorySlug: category.slug,
+        blogCategorySlugs: category.blogCategorySlugs,
+        toolSlugs: tools.map((t) => t.slug),
+        limit: 6,
+      })
+    : [];
 
 const isStrictZeroUploadCategory =
   categorySlug === 'pdf' ||
@@ -38,51 +55,68 @@ const isStrictZeroUploadCategory =
   categorySlug === 'developer' ||
   categorySlug === 'data';
 
-const privacyBadgeText = isStrictZeroUploadCategory
-  ? 'Processed in Your Browser • Zero Uploads'
-  : 'Fast, Free & Runs in Your Browser';
+const privacyBadgeText =
+  locale === 'en'
+    ? isStrictZeroUploadCategory
+      ? 'Processed in Your Browser • Zero Uploads'
+      : 'Fast, Free & Runs in Your Browser'
+    : labels.fastFreeBrowser;
 
 const breadcrumbs = [
-  { name: 'Home', url: '/' },
-  { name: category.name, url: pagePath },
+  { name: labels.home, url: localizePath('/', locale) },
+  { name: localizedCat.name, url: pagePath },
 ];
 
-const categoryFaqs = [
-  {
-    q: `Are ToolsFlash ${category.name} free to use with no watermarks?`,
-    a: `Yes. All ${tools.length} utilities in ${category.name} are 100% free to use with zero watermarks, no daily caps, and no account registration required.`,
-  },
-  {
-    q: `Do ${category.name} upload my files to a remote server?`,
-    a: isStrictZeroUploadCategory
-      ? `No. Every utility in ${category.name} runs directly inside your browser tab using local JavaScript, HTML5 Canvas, and WebAssembly so your files never leave your device.`
-      : `Your files and inputs are processed locally inside your browser. Only specialized live-data or WASM tools (such as exchange rates, weather forecasts, OCR language packs, or FFmpeg core) fetch public open-source assets while keeping your personal data local.`,
-  },
-  {
-    q: `Which devices and browsers support ToolsFlash ${category.name}?`,
-    a: `Every tool works in modern Chrome, Edge, Safari, and Firefox browsers across Windows, macOS, Linux, iPhone, iPad, and Android with no software installation.`,
-  },
-];
+const categoryFaqs =
+  locale === 'en'
+    ? [
+        {
+          q: `Are ToolsFlash ${category.name} free to use with no watermarks?`,
+          a: `Yes. All ${tools.length} utilities in ${category.name} are 100% free to use with zero watermarks, no daily caps, and no account registration required.`,
+        },
+        {
+          q: `Do ${category.name} upload my files to a remote server?`,
+          a: isStrictZeroUploadCategory
+            ? `No. Every utility in ${category.name} runs directly inside your browser tab using local JavaScript, HTML5 Canvas, and WebAssembly so your files never leave your device.`
+            : `Your files and inputs are processed locally inside your browser. Only specialized live-data or WASM tools (such as exchange rates, weather forecasts, OCR language packs, or FFmpeg core) fetch public open-source assets while keeping your personal data local.`,
+        },
+        {
+          q: `Which devices and browsers support ToolsFlash ${category.name}?`,
+          a: `Every tool works in modern Chrome, Edge, Safari, and Firefox browsers across Windows, macOS, Linux, iPhone, iPad, and Android with no software installation.`,
+        },
+      ]
+    : labels.homeFaqs.slice(0, 3);
 
 const schemas = [
   buildBreadcrumbSchema(breadcrumbs),
-  buildCollectionPageSchema({
-    name: category.name,
-    description: category.seoDescription,
-    url: pagePath,
-    image: category.coverImage,
-  }),
-  buildItemListSchema({
-    name: category.name,
-    description: category.description,
-    url: pagePath,
-    items: tools.map((tool) => ({
-      name: tool.name,
-      url: getToolUrl(tool),
-      description: tool.shortDescription,
-    })),
-  }),
-  ...(FEATURES.enableFaqSchema ? [buildFaqSchema(categoryFaqs)] : []),
+  {
+    ...buildCollectionPageSchema({
+      name: localizedCat.name,
+      description: localizedCat.seoDescription,
+      url: pagePath,
+      image: category.coverImage,
+    }),
+    inLanguage: localeMeta.hreflang,
+  },
+  {
+    ...buildItemListSchema({
+      name: localizedCat.name,
+      description: localizedCat.description,
+      url: pagePath,
+      items: tools.map((tool) => {
+        const sum = getLocalizedToolSummary(tool, locale);
+        return {
+          name: sum.name,
+          url: localizePath(getToolUrl(tool), locale),
+          description: sum.shortDescription,
+        };
+      }),
+    }),
+    inLanguage: localeMeta.hreflang,
+  },
+  ...(FEATURES.enableFaqSchema
+    ? [{ ...buildFaqSchema(categoryFaqs), inLanguage: localeMeta.hreflang }]
+    : []),
 ];
 
 function formatDate(iso: string): string {
@@ -95,10 +129,12 @@ function formatDate(iso: string): string {
 ---
 
 <BaseLayout
-  title={category.seoTitle}
-  description={category.seoDescription}
+  title={localizedCat.seoTitle}
+  description={localizedCat.seoDescription}
   canonicalPath={pagePath}
   ogImage={category.coverImage}
+  locale={locale}
+  alternates={alternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
   schemas={schemas}
 >
   <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -112,7 +148,7 @@ function formatDate(iso: string): string {
             category.badgeClass,
           ]}
         >
-          {category.name}
+          {localizedCat.name}
         </span>
         <span
           class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-xs font-medium text-emerald-700"
@@ -123,21 +159,21 @@ function formatDate(iso: string): string {
       </div>
 
       <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-        {category.name}
+        {localizedCat.name}
       </h1>
       <p class="mt-2 max-w-3xl text-base font-medium leading-relaxed text-slate-800 sm:text-lg">
-        {category.description}
+        {localizedCat.description}
       </p>
       <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">
-        {category.longIntro}
+        {localizedCat.longIntro}
       </p>
     </header>
 
     <!-- All Tools in This Category -->
     <section aria-labelledby="category-tools-heading">
-      <h2 id="category-tools-heading" class="sr-only">All {category.name}</h2>
+      <h2 id="category-tools-heading" class="sr-only">{localizedCat.name}</h2>
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {tools.map((tool) => <ToolCard tool={tool} />)}
+        {tools.map((tool) => <ToolCard tool={tool} locale={locale} />)}
       </div>
     </section>
 
@@ -219,33 +255,36 @@ function formatDate(iso: string): string {
 
     <!-- Category FAQ (AEO / GEO structured answers matching FAQPage JSON-LD) -->
     <div class="mt-10 max-w-4xl">
-      <Faq items={categoryFaqs} heading={`${category.name} — Frequently Asked Questions`} />
+      <Faq items={categoryFaqs} heading={`${localizedCat.name} — ${labels.faqHeading}`} />
     </div>
 
     <!-- Explore Other Categories (Internal Linking) -->
     <section class="mt-14 border-t border-outline-variant pt-10" aria-labelledby="other-cats-heading">
       <div class="mb-4 flex items-center justify-between gap-3">
         <h2 id="other-cats-heading" class="text-xl font-bold text-slate-900">
-          Explore Other Categories
+          {labels.exploreOtherCategories}
         </h2>
-        <a href="/tools" class="text-sm font-semibold text-primary hover:underline">
-          View all tools &rarr;
+        <a href={localizePath('/tools', locale)} class="text-sm font-semibold text-primary hover:underline">
+          {labels.viewAllTools} &rarr;
         </a>
       </div>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {
-          otherCategories.map((cat) => (
-            <a
-              href={`/${cat.urlSlug}`}
-              class="tf-card flex flex-col justify-between p-4 text-left"
-            >
-              <div>
-                <span class="text-sm font-bold text-slate-900">{cat.name}</span>
-                <p class="mt-1 line-clamp-2 text-xs text-slate-600">{cat.description}</p>
-              </div>
-              <span class="mt-3 text-xs font-semibold text-primary">{cat.seeAllLabel} &rarr;</span>
-            </a>
-          ))
+          otherCategories.map((cat) => {
+            const otherTr = labels.categories[cat.slug];
+            return (
+              <a
+                href={localizePath(`/${cat.urlSlug}`, locale)}
+                class="tf-card flex flex-col justify-between p-4 text-left"
+              >
+                <div>
+                  <span class="text-sm font-bold text-slate-900">{otherTr.name}</span>
+                  <p class="mt-1 line-clamp-2 text-xs text-slate-600">{otherTr.description}</p>
+                </div>
+                <span class="mt-3 text-xs font-semibold text-primary">{otherTr.seeAllLabel} &rarr;</span>
+              </a>
+            );
+          })
         }
       </div>
     </section>

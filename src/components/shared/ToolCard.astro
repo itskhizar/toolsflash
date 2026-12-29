@@ -1,14 +1,20 @@
 ---
 import { CATEGORIES, getToolUrl, type ToolConfig, type ToolIcon } from '@/lib/tool-types';
+import { LOCALE_META, localizePath, type SupportedLocale } from '@/i18n/locales';
+import { getLocalizedToolSummary } from '@/i18n/tool-catalog';
 
 export interface Props {
   tool: ToolConfig;
   featured?: boolean;
+  locale?: SupportedLocale;
 }
 
-const { tool, featured = false } = Astro.props;
+const { tool, featured = false, locale = 'en' } = Astro.props;
 const category = CATEGORIES[tool.category];
-const toolUrl = getToolUrl(tool);
+const labels = LOCALE_META[locale].labels;
+const catLabel = labels.categories[tool.category].shortName;
+const localized = getLocalizedToolSummary(tool, locale);
+const toolUrl = localizePath(getToolUrl(tool), locale);
 
 const iconPaths: Record<ToolIcon, string> = {
   merge: 'M8 7h8M8 12h8M8 17h5M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z',
@@ -96,9 +102,9 @@ const iconPaths: Record<ToolIcon, string> = {
     featured ? 'p-6' : 'p-5',
   ]}
   data-tool-card
-  data-tool-name={tool.name.toLowerCase()}
+  data-tool-name={`${localized.name} ${tool.name}`.toLowerCase()}
   data-tool-category={tool.category}
-  data-tool-keywords={tool.keywords.join(' ').toLowerCase()}
+  data-tool-keywords={`${tool.keywords.join(' ')} ${localized.shortDescription}`.toLowerCase()}
 >
   <div class="flex items-start justify-between gap-3">
     <div
@@ -125,7 +131,7 @@ const iconPaths: Record<ToolIcon, string> = {
         category.badgeClass,
       ]}
     >
-      {tool.badge || category.shortName}
+      {tool.badge || catLabel}
     </span>
   </div>
 
@@ -135,12 +141,12 @@ const iconPaths: Record<ToolIcon, string> = {
       featured ? 'text-lg' : 'text-base',
     ]}
   >
-    {tool.name}
+    {localized.name}
   </h3>
-  <p class="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">{tool.shortDescription}</p>
+  <p class="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">{localized.shortDescription}</p>
 
   <div class="mt-4 flex items-center gap-1 text-xs font-semibold text-primary">
-    <span>Open tool</span>
+    <span>{labels.openToolLabel}</span>
     <svg
       class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
       fill="none"

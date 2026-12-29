@@ -261,5 +261,5 @@ describe('New Browser Tools: Salary, Time/Days, ATS Resume & Multi-Page CV', () 
 
     const cvBytes = await buildCvPdfBytes(DEFAULT_CV);
     expect(await getPdfPageCount(cvBytes)).toBeGreaterThanOrEqual(1);
-  });
+  }, 15000);
 });

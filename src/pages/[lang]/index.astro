@@ -1,0 +1,310 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolCard from '@/components/shared/ToolCard.astro';
+import Faq from '@/components/shared/Faq.astro';
+import NotFoundPage from '@/components/shared/NotFoundPage.astro';
+import {
+  getActiveCategories,
+  getToolConfigBySlug,
+  getToolsByCategory,
+} from '@/lib/tools-registry';
+import { getToolUrl, type RegisteredToolConfig } from '@/lib/tool-types';
+import { FEATURES } from '@/config/features';
+import {
+  buildFaqSchema,
+  buildItemListSchema,
+  buildOrganizationSchema,
+  buildWebsiteSchema,
+} from '@/lib/seo';
+import {
+  buildPageAlternates,
+  isNonDefaultLocale,
+  LOCALE_META,
+  localizePath,
+  SUPPORTED_LOCALES,
+  type NonDefaultLocale,
+} from '@/i18n/locales';
+import { getLocalizedToolSummary } from '@/i18n/tool-catalog';
+import { getLocalizedFlagshipBlogsForLocale } from '@/i18n/flagship-blogs';
+
+export const prerender = false;
+
+const rawLang = Astro.params.lang?.toLowerCase();
+const validLocale: NonDefaultLocale | null = isNonDefaultLocale(rawLang) ? rawLang : null;
+
+if (!validLocale) {
+  Astro.response.status = 404;
+  Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+} else {
+  Astro.response.headers.set(
+    'Cache-Control',
+    'public, s-maxage=3600, stale-while-revalidate=86400'
+  );
+}
+
+const POPULAR_SLUGS = [
+  'merge-pdf',
+  'compress-pdf',
+  'jpg-to-pdf',
+  'pdf-to-word',
+  'compress-image',
+  'crop-image',
+  'background-remover',
+  'mp4-to-mp3',
+  'sun-moon-rising-calculator',
+];
+
+const meta = validLocale ? LOCALE_META[validLocale] : null;
+const labels = meta?.labels;
+const categories = validLocale ? getActiveCategories() : [];
+const popularTools = validLocale
+  ? POPULAR_SLUGS.map((slug) => getToolConfigBySlug(slug)).filter(
+      (t): t is RegisteredToolConfig => Boolean(t)
+    )
+  : [];
+const localizedGuides = validLocale ? getLocalizedFlagshipBlogsForLocale(validLocale) : [];
+const alternates = validLocale ? buildPageAlternates('/', SUPPORTED_LOCALES) : [];
+const pagePath = validLocale ? `/${validLocale}` : '/';
+
+const schemas =
+  validLocale && meta && labels
+    ? [
+        { ...buildWebsiteSchema(), inLanguage: meta.hreflang },
+        buildOrganizationSchema(),
+        {
+          ...buildItemListSchema({
+            name: labels.homeH1,
+            description: labels.homeSeoDescription,
+            url: pagePath,
+            items: categories.map((cat) => ({
+              name: labels.categories[cat.slug].name,
+              url: localizePath(`/${cat.urlSlug}`, validLocale),
+              description: labels.categories[cat.slug].description,
+            })),
+          }),
+          inLanguage: meta.hreflang,
+        },
+        ...(FEATURES.enableFaqSchema
+          ? [{ ...buildFaqSchema(labels.homeFaqs), inLanguage: meta.hreflang }]
+          : []),
+      ]
+    : [];
+---
+
+{
+  !validLocale || !meta || !labels ? (
+    <NotFoundPage />
+  ) : (
+    <BaseLayout
+      title={labels.homeSeoTitle}
+      description={labels.homeSeoDescription}
+      canonicalPath={pagePath}
+      locale={validLocale}
+      alternates={alternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
+      schemas={schemas}
+    >
+      <!-- Hero -->
+      <section class="relative overflow-hidden border-b border-outline-variant bg-surface">
+        <div
+          class="pointer-events-none absolute inset-x-0 -top-24 h-80 bg-gradient-to-b from-primary-container/80 via-primary-container/30 to-transparent"
+          aria-hidden="true"
+        />
+        <div class="relative mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-20">
+          <div class="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-container px-4 py-1 text-xs font-semibold text-on-primary-container">
+            <span class="h-1.5 w-1.5 rounded-full bg-primary" />
+            {labels.homeBadge}
+          </div>
+
+          <h1 class="mx-auto max-w-4xl text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+            {labels.homeH1}
+          </h1>
+
+          <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            {labels.homeSubtitle}
+          </p>
+
+          <!-- Quick Popular Tool Chips -->
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs">
+            {popularTools.slice(0, 6).map((tool) => {
+              const sum = getLocalizedToolSummary(tool, validLocale);
+              return (
+                <a
+                  href={localizePath(getToolUrl(tool), validLocale)}
+                  class="rounded-full bg-primary-container/70 px-3.5 py-1.5 font-semibold text-on-primary-container transition-colors hover:bg-primary hover:text-white"
+                >
+                  {sum.name}
+                </a>
+              );
+            })}
+          </div>
+
+          <!-- Quick Category Shortcuts -->
+          <nav
+            aria-label={labels.categoriesHeading}
+            class="mt-5 flex flex-wrap items-center justify-center gap-2"
+          >
+            {categories.map((cat) => (
+              <a
+                href={localizePath(`/${cat.urlSlug}`, validLocale)}
+                class="inline-flex min-h-[38px] items-center rounded-full border border-outline-variant bg-surface px-4 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary"
+              >
+                {labels.categories[cat.slug].name}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </section>
+
+      <!-- Popular Tools -->
+      <section class="mx-auto max-w-6xl px-4 pt-12 pb-6 sm:px-6" aria-labelledby="loc-popular-heading">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="loc-popular-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
+              {labels.popularTools}
+            </h2>
+            <p class="mt-1 text-sm text-slate-600">{labels.homePopularSub}</p>
+          </div>
+          <a
+            href={localizePath('/tools', validLocale)}
+            class="text-sm font-semibold text-primary hover:underline"
+          >
+            {labels.viewAllTools} &rarr;
+          </a>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {popularTools.map((tool) => (
+            <ToolCard tool={tool} featured locale={validLocale} />
+          ))}
+        </div>
+      </section>
+
+      <!-- All 7 Categories -->
+      <section class="mx-auto max-w-6xl space-y-14 px-4 py-10 sm:px-6" aria-label={labels.categoriesHeading}>
+        {categories.map((cat) => {
+          const catTr = labels.categories[cat.slug];
+          const catTools = getToolsByCategory(cat.slug);
+          return (
+            <div>
+              <div class="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-outline-variant pb-3">
+                <div>
+                  <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">
+                    <a href={localizePath(`/${cat.urlSlug}`, validLocale)} class="hover:text-primary">
+                      {catTr.name}
+                    </a>
+                  </h2>
+                  <p class="mt-1 text-sm text-slate-600">{catTr.description}</p>
+                </div>
+                <a
+                  href={localizePath(`/${cat.urlSlug}`, validLocale)}
+                  class="shrink-0 text-sm font-semibold text-primary hover:underline"
+                >
+                  {catTr.seeAllLabel} &rarr;
+                </a>
+              </div>
+              <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {catTools.map((tool) => (
+                  <ToolCard tool={tool} locale={validLocale} />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+      <!-- Native Language Guides -->
+      {localizedGuides.length > 0 && (
+        <section class="border-y border-outline-variant bg-surface py-14" aria-labelledby="loc-guides-heading">
+          <div class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 id="loc-guides-heading" class="text-2xl font-bold text-slate-900 sm:text-3xl">
+                  {labels.homeBlogHeading}
+                </h2>
+                <p class="mt-1 text-sm text-slate-600">{labels.homeBlogSub}</p>
+              </div>
+              <a
+                href={localizePath('/blog', validLocale)}
+                class="text-sm font-semibold text-primary hover:underline"
+              >
+                {labels.visitBlogLabel} &rarr;
+              </a>
+            </div>
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {localizedGuides.map((guide) => (
+                <a
+                  href={`/${validLocale}/blog/${guide.slug}`}
+                  class="tf-card group flex flex-col overflow-hidden"
+                >
+                  <img
+                    src={guide.coverImage}
+                    alt={guide.title}
+                    width="1200"
+                    height="675"
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-video w-full object-cover"
+                  />
+                  <div class="flex flex-1 flex-col p-5">
+                    <span class="text-xs font-medium text-slate-500">
+                      {guide.readingTimeMinutes} {labels.minReadSuffix}
+                    </span>
+                    <h3 class="mt-1.5 text-base font-bold text-slate-900 group-hover:text-primary">
+                      {guide.title}
+                    </h3>
+                    <p class="mt-2 line-clamp-2 flex-1 text-sm text-slate-600">{guide.excerpt}</p>
+                    <span class="mt-4 text-xs font-semibold text-primary">
+                      {labels.readPostLabel} &rarr;
+                    </span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <!-- Why ToolsFlash + How It Works -->
+      <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div class="max-w-2xl">
+          <h2 class="text-2xl font-bold text-slate-900 sm:text-3xl">{labels.homeWhyHeading}</h2>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+            {labels.homeWhySub}
+          </p>
+        </div>
+        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {labels.homeWhyCards.map((card) => (
+            <div class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+              <h3 class="text-base font-bold text-slate-900">{card.title}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-slate-600">{card.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="mt-14 border-t border-outline-variant pt-12">
+          <div class="text-center">
+            <h2 class="text-2xl font-bold text-slate-900 sm:text-3xl">{labels.homeHowHeading}</h2>
+            <p class="mx-auto mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
+              {labels.homeHowSub}
+            </p>
+          </div>
+          <ol class="mt-8 grid gap-6 md:grid-cols-3">
+            {labels.homeHowSteps.map((step, i) => (
+              <li class="rounded-2xl border border-outline-variant bg-surface p-6 shadow-xs">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+                  {i + 1}
+                </span>
+                <h3 class="mt-4 text-lg font-bold text-slate-900">{step.title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-slate-600">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <div class="mx-auto max-w-4xl px-4 pb-8 sm:px-6">
+        <Faq items={labels.homeFaqs} heading={labels.faqHeading} />
+      </div>
+    </BaseLayout>
+  )
+}

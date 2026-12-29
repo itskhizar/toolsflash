@@ -1,41 +1,194 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
-import { getRelatedTools } from '@/data/tools';
-import { LOCALIZED_TOOLS, type SupportedLocale } from '@/data/i18n-tools';
-import { CATEGORIES, type ToolConfig } from '@/lib/tool-types';
+import NotFoundPage from '@/components/shared/NotFoundPage.astro';
+import { getRelatedTools, getToolConfigBySlug } from '@/data/tools';
+import { CATEGORIES } from '@/lib/tool-types';
+import { isNonDefaultLocale, type NonDefaultLocale } from '@/i18n/locales';
+import { buildLocalizedToolConfig, isTier1LocalizedTool } from '@/i18n/flagship-tools';
+
+// All 57 live browser tool islands (code-split per tool by Astro/Vite)
+// PDF Tools (13)
+import MergePdf from '@/tools/merge-pdf/MergePdf';
+import SplitPdf from '@/tools/split-pdf/SplitPdf';
+import CompressPdf from '@/tools/compress-pdf/CompressPdf';
+import RotatePdf from '@/tools/rotate-pdf/RotatePdf';
+import DeletePdfPages from '@/tools/delete-pdf-pages/DeletePdfPages';
+import SignPdf from '@/tools/sign-pdf/SignPdf';
+import JpgToPdf from '@/tools/jpg-to-pdf/JpgToPdf';
+import PdfToJpg from '@/tools/pdf-to-jpg/PdfToJpg';
+import PdfToWord from '@/tools/pdf-to-word/PdfToWord';
+import WordToPdf from '@/tools/word-to-pdf/WordToPdf';
+import InvoiceGenerator from '@/tools/invoice-generator/InvoiceGenerator';
+import ResumeBuilder from '@/tools/resume-builder/ResumeBuilder';
+import CvBuilder from '@/tools/cv-builder/CvBuilder';
+
+// Image Tools (8)
+import CompressImage from '@/tools/compress-image/CompressImage';
+import ResizeImage from '@/tools/resize-image/ResizeImage';
+import CropImage from '@/tools/crop-image/CropImage';
+import ImageConverter from '@/tools/image-converter/ImageConverter';
+import HeicToJpg from '@/tools/heic-to-jpg/HeicToJpg';
+import SvgToPng from '@/tools/svg-to-png/SvgToPng';
+import ImageMetadataViewer from '@/tools/image-metadata-viewer/ImageMetadataViewer';
+import BackgroundRemover from '@/tools/background-remover/BackgroundRemover';
+
+// Video & Audio Tools (4)
+import VideoConverter from '@/tools/video-converter/VideoConverter';
+import Mp4ToMp3 from '@/tools/mp4-to-mp3/Mp4ToMp3';
+import CompressVideo from '@/tools/compress-video/CompressVideo';
+import VideoToGif from '@/tools/video-to-gif/VideoToGif';
+
+// Text Tools (6)
+import WordCounter from '@/tools/word-counter/WordCounter';
+import TextCaseConverter from '@/tools/text-case-converter/TextCaseConverter';
+import TextDiff from '@/tools/text-diff/TextDiff';
+import RemoveDuplicateLines from '@/tools/remove-duplicate-lines/RemoveDuplicateLines';
+import TextToPdf from '@/tools/text-to-pdf/TextToPdf';
+import OcrImageToText from '@/tools/ocr-image-to-text/OcrImageToText';
+
+// Calculators (15)
+import LoanEmiCalculator from '@/tools/loan-emi-calculator/LoanEmiCalculator';
+import PercentageCalculator from '@/tools/percentage-calculator/PercentageCalculator';
+import GpaCalculator from '@/tools/gpa-calculator/GpaCalculator';
+import DateDifferenceCalculator from '@/tools/date-difference-calculator/DateDifferenceCalculator';
+import SalaryToHourlyCalculator from '@/tools/salary-to-hourly-calculator/SalaryToHourlyCalculator';
+import TimeToDaysConverter from '@/tools/time-to-days-converter/TimeToDaysConverter';
+import WeatherForecast from '@/tools/weather-forecast/WeatherForecast';
+import WorldClockTimezoneConverter from '@/tools/world-clock-timezone-converter/WorldClockTimezoneConverter';
 import PoshanCalculator from '@/tools/poshan-calculator/PoshanCalculator';
 import ChineseGenderPredictor from '@/tools/chinese-gender-predictor/ChineseGenderPredictor';
+import SunMoonRisingCalculator from '@/tools/sun-moon-rising-calculator/SunMoonRisingCalculator';
+import BmiCalculator from '@/tools/bmi-calculator/BmiCalculator';
+import AgeCalculator from '@/tools/age-calculator/AgeCalculator';
+import CurrencyConverter from '@/tools/currency-converter/CurrencyConverter';
+import UnitConverter from '@/tools/unit-converter/UnitConverter';
 
-export const prerender = true;
+// Developer Tools (8)
+import JsonFormatter from '@/tools/json-formatter/JsonFormatter';
+import AiTokenCostCalculator from '@/tools/ai-token-cost-calculator/AiTokenCostCalculator';
+import CsvToJson from '@/tools/csv-to-json/CsvToJson';
+import RegexTester from '@/tools/regex-tester/RegexTester';
+import Base64Tool from '@/tools/base64-encoder-decoder/Base64Tool';
+import PasswordGenerator from '@/tools/password-generator/PasswordGenerator';
+import QrCodeGenerator from '@/tools/qr-code-generator/QrCodeGenerator';
+import EmailAliasGenerator from '@/tools/email-alias-generator/EmailAliasGenerator';
 
-export function getStaticPaths() {
-  return LOCALIZED_TOOLS.map((entry) => {
-    const categoryMeta = CATEGORIES[entry.config.category];
-    return {
-      params: {
-        lang: entry.locale,
-        category: categoryMeta.urlSlug,
-        tool: entry.config.slug,
-      },
-      props: {
-        locale: entry.locale,
-        config: entry.config,
-        relatedTools: getRelatedTools(entry.config.related),
-      },
-    };
-  });
+// Data & Spreadsheet Tools (3)
+import CsvToExcel from '@/tools/csv-to-excel/CsvToExcel';
+import ExcelToCsv from '@/tools/excel-to-csv/ExcelToCsv';
+import SplitCsv from '@/tools/split-csv/SplitCsv';
+
+export const prerender = false;
+
+const rawLang = Astro.params.lang?.toLowerCase();
+const rawCategory = Astro.params.category?.toLowerCase();
+const rawTool = Astro.params.tool?.toLowerCase();
+
+const validLocale: NonDefaultLocale | null = isNonDefaultLocale(rawLang) ? rawLang : null;
+const baseConfig = rawTool ? getToolConfigBySlug(rawTool) : undefined;
+const expectedCategorySlug = baseConfig ? CATEGORIES[baseConfig.category].urlSlug : null;
+const isValidMatch = Boolean(validLocale && baseConfig && rawCategory === expectedCategorySlug);
+
+if (!isValidMatch) {
+  Astro.response.status = 404;
+  Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+} else {
+  Astro.response.headers.set(
+    'Cache-Control',
+    'public, s-maxage=3600, stale-while-revalidate=86400'
+  );
 }
 
-interface Props {
-  locale: SupportedLocale;
-  config: ToolConfig;
-  relatedTools: ToolConfig[];
-}
-
-const { locale, config, relatedTools } = Astro.props;
+const localizedConfig =
+  isValidMatch && validLocale && baseConfig
+    ? buildLocalizedToolConfig(baseConfig, validLocale)
+    : null;
+const relatedTools = baseConfig ? getRelatedTools(baseConfig.related) : [];
+// Only the 15 Tier-1 flagship tools are indexable in Google across all 10 languages;
+// the other 42 tools remain live & translated for visitors with `noindex, follow` to protect crawl budget.
+const isNoindexFollow = baseConfig ? !isTier1LocalizedTool(baseConfig.slug) : true;
 ---
 
-<ToolLayout config={config} relatedTools={relatedTools} locale={locale}>
-  {config.slug === 'poshan-calculator' && <PoshanCalculator client:idle />}
-  {config.slug === 'chinese-gender-predictor' && <ChineseGenderPredictor client:idle />}
-</ToolLayout>
+{
+  !isValidMatch || !validLocale || !localizedConfig ? (
+    <NotFoundPage />
+  ) : (
+    <ToolLayout
+      config={localizedConfig}
+      relatedTools={relatedTools}
+      locale={validLocale}
+      noindexFollow={isNoindexFollow}
+    >
+      {/* PDF Tools */}
+      {localizedConfig.slug === 'merge-pdf' && <MergePdf client:idle />}
+      {localizedConfig.slug === 'split-pdf' && <SplitPdf client:idle />}
+      {localizedConfig.slug === 'compress-pdf' && <CompressPdf client:idle />}
+      {localizedConfig.slug === 'rotate-pdf' && <RotatePdf client:idle />}
+      {localizedConfig.slug === 'delete-pdf-pages' && <DeletePdfPages client:idle />}
+      {localizedConfig.slug === 'sign-pdf' && <SignPdf client:idle />}
+      {localizedConfig.slug === 'jpg-to-pdf' && <JpgToPdf client:idle />}
+      {localizedConfig.slug === 'pdf-to-jpg' && <PdfToJpg client:idle />}
+      {localizedConfig.slug === 'pdf-to-word' && <PdfToWord client:idle />}
+      {localizedConfig.slug === 'word-to-pdf' && <WordToPdf client:idle />}
+      {localizedConfig.slug === 'invoice-generator' && <InvoiceGenerator client:idle />}
+      {localizedConfig.slug === 'resume-builder' && <ResumeBuilder client:idle />}
+      {localizedConfig.slug === 'cv-builder' && <CvBuilder client:idle />}
+
+      {/* Image Tools */}
+      {localizedConfig.slug === 'compress-image' && <CompressImage client:idle />}
+      {localizedConfig.slug === 'resize-image' && <ResizeImage client:idle />}
+      {localizedConfig.slug === 'crop-image' && <CropImage client:idle />}
+      {localizedConfig.slug === 'image-converter' && <ImageConverter client:idle />}
+      {localizedConfig.slug === 'heic-to-jpg' && <HeicToJpg client:idle />}
+      {localizedConfig.slug === 'svg-to-png' && <SvgToPng client:idle />}
+      {localizedConfig.slug === 'image-metadata-viewer' && <ImageMetadataViewer client:idle />}
+      {localizedConfig.slug === 'background-remover' && <BackgroundRemover client:idle />}
+
+      {/* Video & Audio Tools */}
+      {localizedConfig.slug === 'video-converter' && <VideoConverter client:idle />}
+      {localizedConfig.slug === 'mp4-to-mp3' && <Mp4ToMp3 client:idle />}
+      {localizedConfig.slug === 'compress-video' && <CompressVideo client:idle />}
+      {localizedConfig.slug === 'video-to-gif' && <VideoToGif client:idle />}
+
+      {/* Text Tools */}
+      {localizedConfig.slug === 'word-counter' && <WordCounter client:idle />}
+      {localizedConfig.slug === 'text-case-converter' && <TextCaseConverter client:idle />}
+      {localizedConfig.slug === 'text-diff' && <TextDiff client:idle />}
+      {localizedConfig.slug === 'remove-duplicate-lines' && <RemoveDuplicateLines client:idle />}
+      {localizedConfig.slug === 'text-to-pdf' && <TextToPdf client:idle />}
+      {localizedConfig.slug === 'ocr-image-to-text' && <OcrImageToText client:idle />}
+
+      {/* Calculators */}
+      {localizedConfig.slug === 'loan-emi-calculator' && <LoanEmiCalculator client:idle />}
+      {localizedConfig.slug === 'percentage-calculator' && <PercentageCalculator client:idle />}
+      {localizedConfig.slug === 'gpa-calculator' && <GpaCalculator client:idle />}
+      {localizedConfig.slug === 'date-difference-calculator' && <DateDifferenceCalculator client:idle />}
+      {localizedConfig.slug === 'salary-to-hourly-calculator' && <SalaryToHourlyCalculator client:idle />}
+      {localizedConfig.slug === 'time-to-days-converter' && <TimeToDaysConverter client:idle />}
+      {localizedConfig.slug === 'weather-forecast' && <WeatherForecast client:idle />}
+      {localizedConfig.slug === 'world-clock-timezone-converter' && <WorldClockTimezoneConverter client:idle />}
+      {localizedConfig.slug === 'poshan-calculator' && <PoshanCalculator client:idle />}
+      {localizedConfig.slug === 'chinese-gender-predictor' && <ChineseGenderPredictor client:idle />}
+      {localizedConfig.slug === 'sun-moon-rising-calculator' && <SunMoonRisingCalculator client:idle />}
+      {localizedConfig.slug === 'bmi-calculator' && <BmiCalculator client:idle />}
+      {localizedConfig.slug === 'age-calculator' && <AgeCalculator client:idle />}
+      {localizedConfig.slug === 'currency-converter' && <CurrencyConverter client:idle />}
+      {localizedConfig.slug === 'unit-converter' && <UnitConverter client:idle />}
+
+      {/* Developer Tools */}
+      {localizedConfig.slug === 'json-formatter' && <JsonFormatter client:idle />}
+      {localizedConfig.slug === 'ai-token-cost-calculator' && <AiTokenCostCalculator client:idle />}
+      {localizedConfig.slug === 'csv-to-json' && <CsvToJson client:idle />}
+      {localizedConfig.slug === 'regex-tester' && <RegexTester client:idle />}
+      {localizedConfig.slug === 'base64-encoder-decoder' && <Base64Tool client:idle />}
+      {localizedConfig.slug === 'password-generator' && <PasswordGenerator client:idle />}
+      {localizedConfig.slug === 'qr-code-generator' && <QrCodeGenerator client:idle />}
+      {localizedConfig.slug === 'email-alias-generator' && <EmailAliasGenerator client:idle />}
+
+      {/* Data & Spreadsheet Tools */}
+      {localizedConfig.slug === 'csv-to-excel' && <CsvToExcel client:idle />}
+      {localizedConfig.slug === 'excel-to-csv' && <ExcelToCsv client:idle />}
+      {localizedConfig.slug === 'split-csv' && <SplitCsv client:idle />}
+    </ToolLayout>
+  )
+}

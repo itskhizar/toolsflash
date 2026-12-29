@@ -6,6 +6,8 @@ import {
   getBlogCategories,
 } from '@/lib/directus';
 import { getSiteUrl, resolveAbsoluteUrl } from '@/lib/seo';
+import { buildPageAlternates, SUPPORTED_LOCALES } from '@/i18n/locales';
+import { getBlogAlternates } from '@/i18n/flagship-blogs';
 
 export const prerender = false;
 
@@ -59,12 +61,27 @@ export const GET: APIRoute = async () => {
     });
   }
 
-  // Blog index
+  const buildAltXml = (alts: { hreflang: string; href: string }[]): string => {
+    if (alts.length <= 1) return '';
+    const defaultHref = (alts.find((a) => a.hreflang === 'en') ?? alts[0]).href;
+    return (
+      '\n' +
+      alts
+        .map(
+          (a) =>
+            `    <xhtml:link rel="alternate" hreflang="${escapeXml(a.hreflang)}" href="${escapeXml(a.href)}" />`
+        )
+        .join('\n') +
+      `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(defaultHref)}" />`
+    );
+  };
+
+  // Blog index (with 11-language alternates pointing to /<lang>/blog in sitemap-i18n.xml)
   entries.push(`  <url>
     <loc>${escapeXml(`${site}/blog`)}</loc>
     <lastmod>${indexablePosts[0]?.updated_at || indexablePosts[0]?.publish_date || now}</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.85</priority>
+    <priority>0.85</priority>${buildAltXml(buildPageAlternates('/blog', SUPPORTED_LOCALES))}
   </url>`);
 
   // Blog pagination pages (matches BLOG_FEED_PAGE_SIZE = 9)
@@ -79,8 +96,9 @@ export const GET: APIRoute = async () => {
   </url>`);
   }
 
-  // Published blog posts with image extension
+  // Published blog posts with image extension + 11-language alternates for flagship localized guides
   for (const post of indexablePosts) {
+    const altXml = buildAltXml(getBlogAlternates(post.slug));
     const imgXml = post.cover_image_url
       ? `\n    <image:image>\n      <image:loc>${escapeXml(resolveAbsoluteUrl(post.cover_image_url))}</image:loc>\n      <image:title>${escapeXml(post.title)}</image:title>\n      <image:caption>${escapeXml(post.cover_alt || post.excerpt || post.title)}</image:caption>\n    </image:image>`
       : '';
@@ -88,7 +106,7 @@ export const GET: APIRoute = async () => {
     <loc>${escapeXml(`${site}/blog/${post.slug}`)}</loc>
     <lastmod>${post.updated_at || post.publish_date}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>${imgXml}
+    <priority>0.8</priority>${altXml}${imgXml}
   </url>`);
   }
 
@@ -122,6 +140,7 @@ export const GET: APIRoute = async () => {
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${entries.join('\n')}
 </urlset>

@@ -1,29 +1,43 @@
 ---
 import { getActiveCategories } from '@/lib/tools-registry';
-import { SITE_TAGLINE } from '@/lib/seo';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import {
+  detectLocaleFromPath,
+  LOCALE_META,
+  localizePath,
+  type SupportedLocale,
+} from '@/i18n/locales';
+
+export interface Props {
+  locale?: SupportedLocale;
+}
 
 const currentPath = Astro.url.pathname;
+const locale: SupportedLocale = Astro.props.locale ?? detectLocaleFromPath(currentPath);
+const meta = LOCALE_META[locale];
+const labels = meta.labels;
 const categories = getActiveCategories();
 
+const homeHref = localizePath('/', locale);
+const toolsHref = localizePath('/tools', locale);
+const blogHref = localizePath('/blog', locale);
+
 const navLinks = [
-  { href: '/pdf-tools', label: 'PDF' },
-  { href: '/image-tools', label: 'Image' },
-  { href: '/video-tools', label: 'Video & Audio' },
-  { href: '/text-tools', label: 'Text' },
-  { href: '/calculators', label: 'Calculators' },
-  { href: '/developer-tools', label: 'Developer' },
-  { href: '/file-tools', label: 'File' },
-  { href: '/blog', label: 'Blog' },
+  ...categories.map((cat) => ({
+    href: localizePath(`/${cat.urlSlug}`, locale),
+    label: labels.categories[cat.slug].shortName,
+  })),
+  { href: blogHref, label: labels.navBlog },
 ];
 ---
 
 <header class="sticky top-0 z-40 border-b border-outline-variant bg-surface/95 backdrop-blur-md">
-  <div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
+  <div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6">
     <!-- Brand -->
     <a
-      href="/"
+      href={homeHref}
       class="group flex min-h-[44px] items-center gap-2.5 rounded-md text-on-surface transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      aria-label="ToolsFlash Home"
+      aria-label={`ToolsFlash ${labels.home}`}
     >
       <img
         src="/favicon.svg?v=2"
@@ -37,7 +51,7 @@ const navLinks = [
           Tools<span class="text-primary">Flash</span>
         </span>
         <span class="mt-0.5 hidden text-[11px] font-medium text-on-surface-variant sm:block">
-          {SITE_TAGLINE}
+          {labels.tagline}
         </span>
       </span>
     </a>
@@ -47,15 +61,15 @@ const navLinks = [
       <!-- Tools Dropdown -->
       <div class="group relative">
         <a
-          href="/tools"
+          href={toolsHref}
           class:list={[
-            'inline-flex min-h-[40px] items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
-            currentPath === '/tools'
+            'inline-flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors',
+            currentPath === toolsHref
               ? 'bg-primary-container text-on-primary-container'
               : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
           ]}
         >
-          <span>Tools</span>
+          <span>{labels.navTools}</span>
           <svg
             class="h-3.5 w-3.5 opacity-70 transition-transform duration-150 group-hover:rotate-180"
             fill="none"
@@ -74,27 +88,30 @@ const navLinks = [
         >
           <div class="rounded-2xl border border-outline-variant bg-surface p-2 shadow-xl">
             <p class="px-3 pt-1.5 pb-2 text-[11px] font-bold uppercase tracking-wider text-outline">
-              Browse by Category
+              {labels.browseByCategory}
             </p>
             {
-              categories.map((cat) => (
-                <a
-                  href={`/${cat.urlSlug}`}
-                  class="flex flex-col rounded-xl px-3 py-2 transition-colors hover:bg-surface-container"
-                >
-                  <span class="text-sm font-semibold text-on-surface">{cat.name}</span>
-                  <span class="line-clamp-1 text-xs text-on-surface-variant">
-                    {cat.description}
-                  </span>
-                </a>
-              ))
+              categories.map((cat) => {
+                const catTr = labels.categories[cat.slug];
+                return (
+                  <a
+                    href={localizePath(`/${cat.urlSlug}`, locale)}
+                    class="flex flex-col rounded-xl px-3 py-2 transition-colors hover:bg-surface-container"
+                  >
+                    <span class="text-sm font-semibold text-on-surface">{catTr.name}</span>
+                    <span class="line-clamp-1 text-xs text-on-surface-variant">
+                      {catTr.description}
+                    </span>
+                  </a>
+                );
+              })
             }
             <div class="mt-1.5 border-t border-outline-variant pt-1.5">
               <a
-                href="/tools"
+                href={toolsHref}
                 class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold text-primary hover:bg-primary-container"
               >
-                <span>View All Tools</span>
+                <span>{labels.viewAllTools}</span>
                 <span>&rarr;</span>
               </a>
             </div>
@@ -110,7 +127,7 @@ const navLinks = [
             <a
               href={link.href}
               class:list={[
-                'inline-flex min-h-[40px] items-center rounded-lg px-2.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors',
+                'inline-flex min-h-[40px] items-center rounded-lg px-2 py-2 text-sm font-semibold whitespace-nowrap transition-colors',
                 isActive
                   ? 'bg-primary-container text-on-primary-container'
                   : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
@@ -123,14 +140,16 @@ const navLinks = [
       }
     </nav>
 
-    <!-- Search, Theme Toggle & Mobile Menu Button -->
-    <div class="flex items-center gap-2">
+    <!-- Language Switcher, Search, Theme Toggle & Mobile Menu Button -->
+    <div class="flex items-center gap-1.5">
+      <LanguageSwitcher locale={locale} currentPath={currentPath} variant="header" />
+
       <button
         type="button"
         data-open-search
-        class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface px-3 text-sm font-medium text-on-surface-variant transition-colors hover:border-primary/40 hover:bg-surface-container hover:text-on-surface"
-        aria-label="Search tools"
-        title="Search tools (/ or Ctrl+K)"
+        class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-outline-variant bg-surface px-2.5 text-sm font-medium text-on-surface-variant transition-colors hover:border-primary/40 hover:bg-surface-container hover:text-on-surface"
+        aria-label={labels.navSearch}
+        title={`${labels.navSearch} (/ or Ctrl+K)`}
       >
         <svg
           class="h-4 w-4 shrink-0"
@@ -146,12 +165,7 @@ const navLinks = [
             d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
           ></path>
         </svg>
-        <span class="hidden text-xs sm:inline">Search</span>
-        <kbd
-          class="hidden rounded border border-outline-variant bg-surface-container px-1.5 py-0.5 font-mono text-[10px] font-semibold text-outline lg:inline"
-        >
-          /
-        </kbd>
+        <span class="hidden text-xs xl:inline">{labels.navSearch}</span>
       </button>
 
       <!-- Light / Dark Theme Toggle -->
@@ -217,28 +231,29 @@ const navLinks = [
   >
     <div class="flex flex-col gap-1">
       <a
-        href="/tools"
+        href={toolsHref}
         class="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-semibold text-on-surface hover:bg-surface-container"
       >
-        All Tools
+        {labels.navAllTools}
       </a>
       {
         categories.map((cat) => (
           <a
-            href={`/${cat.urlSlug}`}
+            href={localizePath(`/${cat.urlSlug}`, locale)}
             class="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-semibold text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
           >
-            {cat.name}
+            {labels.categories[cat.slug].name}
           </a>
         ))
       }
       <a
-        href="/blog"
+        href={blogHref}
         class="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-semibold text-primary hover:bg-primary-container"
       >
-        Blog
+        {labels.navBlog}
       </a>
     </div>
+    <LanguageSwitcher locale={locale} currentPath={currentPath} variant="mobile" />
   </nav>
 </header>
 

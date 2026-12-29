@@ -2,7 +2,9 @@ import type { APIRoute } from 'astro';
 import { getActiveCategories, getToolsByCategory, LIVE_TOOL_CONFIGS } from '@/lib/tools-registry';
 import { getToolUrl } from '@/lib/tool-types';
 import { getAllPublishedPosts } from '@/lib/content';
-import { getLocalizedToolPath, LOCALIZED_TOOLS, LOCALE_META } from '@/data/i18n-tools';
+import { LOCALE_META, NON_DEFAULT_LOCALES, SUPPORTED_LOCALES } from '@/i18n/locales';
+import { TIER1_FLAGSHIP_TOOL_SLUGS } from '@/i18n/flagship-tools';
+import { FLAGSHIP_BLOG_SLUGS } from '@/i18n/flagship-blogs';
 import { getSiteUrl, SITE_MISSION, SITE_NAME } from '@/lib/seo';
 
 export const prerender = false;
@@ -30,9 +32,11 @@ export const GET: APIRoute = async () => {
     '## Key Facts',
     '- Architecture: Astro static/SSR HTML with isolated client-side islands.',
     `- Live Browser Tools: ${LIVE_TOOL_CONFIGS.length} free utilities across ${categories.length} categories.`,
+    `- Languages Supported: ${SUPPORTED_LOCALES.length} total — English (/) plus ${NON_DEFAULT_LOCALES.length} global language subdirectories (${NON_DEFAULT_LOCALES.map((c) => `/${c} ${LOCALE_META[c].nativeName}`).join(', ')}), with full RTL support for Arabic (/ar) and Urdu (/ur) and bidirectional hreflang.`,
     '- Privacy: All PDF, image, video/audio, text, calculator, developer, and CSV/Excel tools process files 100% locally in the visitor browser with zero server uploads and no account signup.',
     '- Full Specification: ' + `${site}/llms-full.txt`,
-    '- Sitemap: ' + `${site}/sitemap-index.xml`,
+    '- Sitemap Index: ' + `${site}/sitemap-index.xml`,
+    '- Multilingual Sitemap: ' + `${site}/sitemap-i18n.xml`,
     '- RSS Feed: ' + `${site}/rss.xml`,
     '- Guest Contributions: ' + `${site}/write-for-us`,
     '- Contact: ' + `${site}/contact`,
@@ -76,14 +80,21 @@ export const GET: APIRoute = async () => {
     }
   }
 
-  if (LOCALIZED_TOOLS.length > 0) {
-    lines.push('', '## Multilingual Localized Tools (hreflang-connected)');
-    for (const entry of LOCALIZED_TOOLS) {
-      const meta = LOCALE_META[entry.locale];
-      lines.push(
-        `- [${entry.config.name} (${meta.englishName} / ${meta.nativeName})](${site}${getLocalizedToolPath(entry.locale, entry.config)}): ${entry.config.shortDescription}`
-      );
-    }
+  const i18nSitemapUrlCount =
+    NON_DEFAULT_LOCALES.length *
+    (3 + categories.length + TIER1_FLAGSHIP_TOOL_SLUGS.length + FLAGSHIP_BLOG_SLUGS.length);
+  lines.push(
+    '',
+    `## Multilingual Editions (${NON_DEFAULT_LOCALES.length} Global Languages + Bidirectional hreflang)`,
+    `- Multilingual Sitemap (${i18nSitemapUrlCount} indexable native URLs): ${site}/sitemap-i18n.xml`,
+    `- Flagship Localized Tools (${TIER1_FLAGSHIP_TOOL_SLUGS.length} tools × ${NON_DEFAULT_LOCALES.length} languages = ${TIER1_FLAGSHIP_TOOL_SLUGS.length * NON_DEFAULT_LOCALES.length}): ${TIER1_FLAGSHIP_TOOL_SLUGS.join(', ')}`,
+    `- Flagship Localized Guides (${FLAGSHIP_BLOG_SLUGS.length} guides × ${NON_DEFAULT_LOCALES.length} languages = ${FLAGSHIP_BLOG_SLUGS.length * NON_DEFAULT_LOCALES.length}): ${FLAGSHIP_BLOG_SLUGS.join(', ')}`
+  );
+  for (const code of NON_DEFAULT_LOCALES) {
+    const meta = LOCALE_META[code];
+    lines.push(
+      `- ${meta.englishName} (${meta.nativeName}, hreflang=${meta.hreflang}, dir=${meta.dir}): Home ${site}/${code} · Tools ${site}/${code}/tools · Blog ${site}/${code}/blog`
+    );
   }
 
   if (publishedPosts.length > 0) {
