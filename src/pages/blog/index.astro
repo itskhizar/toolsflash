@@ -10,7 +10,7 @@ import {
   getPublishedPosts,
   hasNonIndexableFeedParams,
 } from '@/lib/directus';
-import { buildBreadcrumbSchema } from '@/lib/seo';
+import { buildBreadcrumbSchema, buildCollectionPageSchema, buildItemListSchema } from '@/lib/seo';
 
 export const prerender = false;
 
@@ -41,6 +41,30 @@ const breadcrumbs = [
 
 const hasPosts = paginated.posts.length > 0;
 const isFilteredVariant = hasNonIndexableFeedParams(Astro.url);
+
+const blogSchemas: Record<string, unknown>[] = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildCollectionPageSchema({
+    name: 'ToolsFlash Blog & Guides',
+    description:
+      'Practical guides on merging and splitting PDFs, compressing images, formatting text, using calculators, and working privately in your browser.',
+    url: '/blog',
+  }),
+  ...(hasPosts
+    ? [
+        buildItemListSchema({
+          name: 'Latest ToolsFlash Guides',
+          description: 'Published browser-tool walkthroughs and format comparisons on ToolsFlash.',
+          url: '/blog',
+          items: paginated.posts.map((p) => ({
+            name: p.title,
+            url: `/blog/${p.slug}`,
+            description: p.excerpt,
+          })),
+        }),
+      ]
+    : []),
+];
 ---
 
 <BaseLayout
@@ -51,7 +75,7 @@ const isFilteredVariant = hasNonIndexableFeedParams(Astro.url);
   noindexFollow={hasPosts && isFilteredVariant}
   nextUrl={paginated.totalPages > 1 ? '/blog/page/2' : undefined}
   noAds={!hasPosts}
-  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+  schemas={blogSchemas}
 >
   <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
     <Breadcrumbs items={breadcrumbs} />

@@ -56,7 +56,7 @@ export const chineseGenderPredictorConfig: ToolConfig = {
       a: 'It is a traditional folk custom meant strictly for entertainment; clinical studies show roughly 50% real-world accuracy.',
     },
   ],
-  related: ['age-calculator', 'date-difference-calculator', 'poshan-calculator', 'bmi-calculator'],
+  related: ['sun-moon-rising-calculator', 'age-calculator', 'date-difference-calculator', 'poshan-calculator', 'bmi-calculator'],
   keywords: [
     'chinese gender predictor',
     'chinese gender predictor calculator',

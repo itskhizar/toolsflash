@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
-import { buildBreadcrumbSchema } from '@/lib/seo';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '@/lib/seo';
 
 export const prerender = true;
 
@@ -11,6 +11,16 @@ const breadcrumbs = [
   { name: 'Home', url: '/' },
   { name: 'Disclaimer & DMCA', url: '/disclaimer' },
 ];
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildWebPageSchema({
+    name: 'Disclaimer & DMCA Notice — ToolsFlash',
+    description:
+      'General, financial, and health calculator disclaimers plus DMCA copyright contact procedures for ToolsFlash (toolsflash.org).',
+    url: '/disclaimer',
+    dateModified: '2026-12-14',
+  }),
+];
 ---
 
 <BaseLayout
@@ -18,7 +28,7 @@ const breadcrumbs = [
   description="General, financial, and health calculator disclaimers plus DMCA copyright contact procedures for ToolsFlash (toolsflash.org)."
   canonicalPath="/disclaimer"
   noAds
-  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+  schemas={schemas}
 >
   <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
     <Breadcrumbs items={breadcrumbs} />

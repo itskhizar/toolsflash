@@ -84,13 +84,13 @@ Do **not** break or undo any of the following verified implementations:
 
 ---
 
-## 4. Live Tools Inventory (55 Tools Across 7 Categories)
+## 4. Live Tools Inventory (57 Tools Across 7 Categories)
 - **PDF (`/pdf-tools/`):** `merge-pdf`, `split-pdf`, `compress-pdf`, `rotate-pdf`, `delete-pdf-pages`, `sign-pdf`, `jpg-to-pdf`, `pdf-to-jpg`, `pdf-to-word`, `word-to-pdf`, `invoice-generator`, `resume-builder`, `cv-builder`
 - **Image (`/image-tools/`):** `compress-image`, `resize-image`, `crop-image`, `image-converter`, `heic-to-jpg`, `svg-to-png`, `image-metadata-viewer`, `background-remover`
 - **Video & Audio (`/video-tools/`):** `video-converter`, `mp4-to-mp3`, `compress-video`, `video-to-gif`
 - **Text (`/text-tools/`):** `word-counter`, `text-case-converter`, `text-diff`, `remove-duplicate-lines`, `text-to-pdf`, `ocr-image-to-text`
-- **Calculators (`/calculators/`):** `loan-emi-calculator`, `percentage-calculator`, `gpa-calculator`, `date-difference-calculator`, `salary-to-hourly-calculator`, `time-to-days-converter`, `weather-forecast`, `world-clock-timezone-converter`, `poshan-calculator`, `chinese-gender-predictor`, `bmi-calculator`, `age-calculator`, `currency-converter`, `unit-converter`
-- **Developer (`/developer-tools/`):** `json-formatter`, `csv-to-json`, `regex-tester`, `base64-encoder-decoder`, `password-generator`, `qr-code-generator`, `email-alias-generator`
+- **Calculators (`/calculators/`):** `loan-emi-calculator`, `percentage-calculator`, `gpa-calculator`, `date-difference-calculator`, `salary-to-hourly-calculator`, `time-to-days-converter`, `weather-forecast`, `world-clock-timezone-converter`, `poshan-calculator`, `chinese-gender-predictor`, `sun-moon-rising-calculator`, `bmi-calculator`, `age-calculator`, `currency-converter`, `unit-converter`
+- **Developer (`/developer-tools/`):** `json-formatter`, `ai-token-cost-calculator`, `csv-to-json`, `regex-tester`, `base64-encoder-decoder`, `password-generator`, `qr-code-generator`, `email-alias-generator`
 - **Data / File (`/file-tools/`):** `csv-to-excel`, `excel-to-csv`, `split-csv`
 
 ---
@@ -239,3 +239,9 @@ Do **not** break or undo any of the following verified implementations:
   - Added `Accept: text/markdown` agent response negotiation and safe `Content-Security-Policy` header in `src/middleware.ts` (closing Why Won't AI #8 & #11).
   - Wired unified AI-assistant referral tracking (`ai_assistant_visit` for ChatGPT, Perplexity, Claude, Gemini, Copilot, Grok, Google AI Overviews) in `Seo.astro` and `tool_conversion` event tracking in `DownloadButton.tsx` (closing Why Won't AI #12 & #13 for GTM `GTM-PLQ96VX8`).
   - Fixed `/pricing` (`noindexFollow`), added contextual body links to `/tools` & `/about` on `/`, and added a crawlable **Multilingual Tools** section on `/tools` linking directly to all 8 localized i18n URLs so Googlebot discovers and indexes them rapidly.
+- **2026-12-29 (Expert SEO Consultant Audit, Full JSON-LD Entity Graph Upgrade & 2 New Untapped Browser Tools — 57 Live Tools):**
+  - Completed comprehensive Technical SEO, Schema Entity Graph, Scaled Content Abuse / Look-alike / Buried Intent, and 2026 Google Search Console Generative Search audit (`50` clicks, `5,999` impressions, `45` AI conversational queries / `353` impr; Hindi `/hi/calculators/chinese-gender-predictor` already capturing clicks at `28.6%` CTR and `/blog/best-free-browser-tools-to-resize-and-convert-images-no-install` ranking Pos 1 on AI comparison queries).
+  - Upgraded sitewide JSON-LD Entity Graph (`src/lib/seo.ts` + layouts/pages): added `buildWebPageSchema()` with `SpeakableSpecification` (`h1`, `[data-aeo-summary]`) on all tool pages, `AboutPage` on `/about` (`December 29, 2026`), `ProfilePage` on `/blog/author/[slug]`, `CollectionPage` + `ItemList` on `/tools`, `/blog`, and `/blog/category/[slug]`, `WebPage` nodes on legal/trust pages (`/privacy-policy`, `/terms`, `/disclaimer`, `/cookie-policy`), fixed `BlogPosting.publisher.logo` to `192×192` `favicon-192x192.png` with `inLanguage` + `isPartOf` + `author.worksFor`, and passed `inLanguage` + `keywords` + `author`/`isPartOf` into `WebApplication` schema.
+  - Built and launched 2 semantically optimized, 100% browser-first untapped tools:
+    1. `/calculators/sun-moon-rising-calculator` (**Sun, Moon & Rising Sign Calculator**) — pure TypeScript Meeus solar/lunar ephemeris + Local Sidereal Time Ascendant engine, 37 global birth cities + custom lat/lon/UTC/DST, unknown birth time mode, exact zodiac degrees, chart ruler, and element balance.
+    2. `/developer-tools/ai-token-cost-calculator` (**AI Token & LLM API Cost Calculator**) — local BPE token counter + multi-model monthly/annual API cost forecasting across Gemini, GPT, Claude, DeepSeek, Llama, and Custom rates with prompt-caching savings and CSV export.

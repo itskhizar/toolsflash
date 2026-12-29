@@ -20,6 +20,7 @@ import {
   buildFaqSchema,
   buildHowToSchema,
   buildSoftwareApplicationSchema,
+  buildWebPageSchema,
 } from '@/lib/seo';
 
 export interface Props {
@@ -53,18 +54,26 @@ const breadcrumbs = [
 ];
 
 const schemas: Record<string, unknown>[] = [
-  {
-    ...buildSoftwareApplicationSchema({
-      name: config.name,
-      description: config.seoDescription,
-      url: pageUrl,
-      category: category.name,
-      applicationCategory: config.applicationCategory,
-      image: category.coverImage,
-      featureList: whyUseItems,
-    }),
+  buildWebPageSchema({
+    name: config.h1,
+    description: config.seoDescription,
+    url: pageUrl,
     inLanguage: locale,
-  },
+    mainEntityId: `${pageUrl}#webapp`,
+    speakableSelectors: ['h1', '[data-aeo-summary]'],
+    image: category.coverImage,
+  }),
+  buildSoftwareApplicationSchema({
+    name: config.name,
+    description: config.seoDescription,
+    url: pageUrl,
+    category: category.name,
+    applicationCategory: config.applicationCategory,
+    image: category.coverImage,
+    featureList: whyUseItems,
+    inLanguage: locale,
+    keywords: config.keywords,
+  }),
   ...(FEATURES.enableHowToSchema && config.howTo.length > 0
     ? [
         {

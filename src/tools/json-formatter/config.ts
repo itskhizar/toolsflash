@@ -56,6 +56,6 @@ export const jsonFormatterConfig: ToolConfig = {
       a: 'Yes—valid JSON automatically displays total keys, nesting depth, and byte size.',
     },
   ],
-  related: ['base64-encoder-decoder', 'password-generator', 'text-case-converter'],
+  related: ['ai-token-cost-calculator', 'base64-encoder-decoder', 'password-generator', 'text-case-converter'],
   keywords: ['json formatter', 'json validator', 'json beautifier', 'minify json online'],
 };

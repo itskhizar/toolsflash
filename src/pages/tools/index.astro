@@ -6,7 +6,7 @@ import CommunityCta from '@/components/shared/CommunityCta.astro';
 import { LIVE_TOOL_CONFIGS, getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
 import { getLocalizedToolPath, LOCALIZED_TOOLS, LOCALE_META } from '@/data/i18n-tools';
 import { getToolUrl } from '@/lib/tool-types';
-import { buildBreadcrumbSchema, buildItemListSchema } from '@/lib/seo';
+import { buildBreadcrumbSchema, buildCollectionPageSchema, buildItemListSchema } from '@/lib/seo';
 
 export const prerender = true;
 
@@ -17,6 +17,12 @@ const breadcrumbs = [
 ];
 const schemas = [
   buildBreadcrumbSchema(breadcrumbs),
+  buildCollectionPageSchema({
+    name: 'All ToolsFlash Online Tools',
+    description:
+      'Browse every free browser tool on ToolsFlash across PDF, Image, Video & Audio, Text, Calculator, Developer, and File tools.',
+    url: '/tools',
+  }),
   buildItemListSchema({
     name: 'All ToolsFlash Online Tools',
     description:

@@ -103,6 +103,7 @@ import { weatherForecastConfig } from '@/tools/weather-forecast/config';
 import { worldClockTimezoneConfig } from '@/tools/world-clock-timezone-converter/config';
 import { poshanCalculatorConfig } from '@/tools/poshan-calculator/config';
 import { chineseGenderPredictorConfig } from '@/tools/chinese-gender-predictor/config';
+import { sunMoonRisingCalculatorConfig } from '@/tools/sun-moon-rising-calculator/config';
 
 // ============================================================================
 // Developer Tools (4 existing + 9 new = 13)
@@ -121,6 +122,7 @@ import { colorConverterConfig } from '@/tools/color-converter/config';
 import { jsonToXmlConfig } from '@/tools/json-to-xml/config';
 import { xmlToJsonConfig } from '@/tools/xml-to-json/config';
 import { xmlToCsvConfig } from '@/tools/xml-to-csv/config';
+import { aiTokenCostCalculatorConfig } from '@/tools/ai-token-cost-calculator/config';
 
 // ============================================================================
 // Data & Spreadsheet Tools (4 new; Excel to PDF intentionally deferred)
@@ -165,6 +167,8 @@ const DEFAULT_LIBRARIES: Record<string, string> = {
   'world-clock-timezone-converter': 'Intl.DateTimeFormat',
   'poshan-calculator': 'WHO 2006 LMS Tables (Pure TypeScript)',
   'chinese-gender-predictor': 'Intl Chinese Lunar Calendar (Pure TypeScript)',
+  'sun-moon-rising-calculator': 'Meeus Solar/Lunar Ephemeris & Sidereal Ascendant (Pure TypeScript)',
+  'ai-token-cost-calculator': 'Local BPE Heuristic & LLM Pricing Engine (Pure TypeScript)',
 };
 
 const DEFAULT_APP_CATEGORY: Record<ToolCategory, string> = {
@@ -280,6 +284,7 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
   worldClockTimezoneConfig,
   poshanCalculatorConfig,
   chineseGenderPredictorConfig,
+  sunMoonRisingCalculatorConfig,
   bmiCalculatorConfig,
   ageCalculatorConfig,
   currencyConverterConfig,
@@ -287,6 +292,7 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
 
   // Developer Tools
   jsonFormatterConfig,
+  aiTokenCostCalculatorConfig,
   csvToJsonConfig,
   regexTesterConfig,
   base64Config,

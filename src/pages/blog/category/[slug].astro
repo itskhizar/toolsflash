@@ -9,7 +9,7 @@ import {
   hasNonIndexableFeedParams,
   type BlogPost,
 } from '@/lib/directus';
-import { buildBreadcrumbSchema } from '@/lib/seo';
+import { buildBreadcrumbSchema, buildCollectionPageSchema, buildItemListSchema } from '@/lib/seo';
 import { CATEGORIES, type CategoryMeta } from '@/lib/tool-types';
 
 export const prerender = false;
@@ -63,7 +63,30 @@ if (!activeCategory) {
       canonicalPath={pagePath}
       noindexFollow={isFilteredVariant || !hasPosts}
       noAds={!hasPosts}
-      schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+      schemas={[
+        buildBreadcrumbSchema(breadcrumbs),
+        buildCollectionPageSchema({
+          name: `${activeCategory.name} — ToolsFlash Blog`,
+          description:
+            activeCategory.description || `Browse ${activeCategory.name} guides on ToolsFlash.`,
+          url: pagePath,
+        }),
+        ...(hasPosts
+          ? [
+              buildItemListSchema({
+                name: activeCategory.name,
+                description:
+                  activeCategory.description || `${activeCategory.name} guides on ToolsFlash.`,
+                url: pagePath,
+                items: posts.map((p) => ({
+                  name: p.title,
+                  url: `/blog/${p.slug}`,
+                  description: p.excerpt,
+                })),
+              }),
+            ]
+          : []),
+      ]}
     >
       <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <Breadcrumbs items={breadcrumbs} />

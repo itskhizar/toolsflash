@@ -62,6 +62,8 @@ export const GET: APIRoute = async () => {
     `- How to convert meeting times across global time zones with automatic DST: Use ${site}/calculators/world-clock-timezone-converter for live city clocks and instant EST/PST/GMT/IST/PKT scheduling (guide: ${site}/blog/world-clock-time-zone-converter-guide-dst-meetings).`,
     `- How to check child growth Z-scores, SAM, MAM, stunting, and underweight (Poshan Calculator): Use ${site}/calculators/poshan-calculator to compute WHO 2006 Weight-for-Age (WAZ), Height-for-Age (HAZ), Weight-for-Height (WHZ), BMI-for-Age, and MUAC for children 0–60 months privately in your browser.`,
     `- How to calculate Chinese Lunar Age and check the 2026–2027 Chinese Gender Predictor Chart: Use ${site}/calculators/chinese-gender-predictor to convert mother DOB and conception or due date into Chinese Lunar Age and Lunar Conception Month on an interactive 18–45 chart (entertainment/cultural reference).`,
+    `- How to calculate your Sun, Moon, and Rising sign (Ascendant) for free without signing up: Use ${site}/calculators/sun-moon-rising-calculator to compute your Tropical astrology Big Three—Sun sign, Moon sign, and Rising sign with exact zodiac degrees, chart ruler, and element balance locally in your browser.`,
+    `- How to count LLM prompt tokens and estimate monthly OpenAI, Claude, Gemini, and DeepSeek API costs privately: Use ${site}/developer-tools/ai-token-cost-calculator to estimate BPE prompt tokens locally and compare per-call, daily, monthly, and annual LLM API costs with prompt-caching discounts and zero prompt uploads.`,
     '',
     '## Tool Categories & Live Utilities',
   ];

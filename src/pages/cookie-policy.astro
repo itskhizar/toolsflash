@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/shared/Breadcrumbs.astro';
-import { buildBreadcrumbSchema } from '@/lib/seo';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '@/lib/seo';
 
 export const prerender = true;
 
@@ -11,6 +11,16 @@ const breadcrumbs = [
   { name: 'Home', url: '/' },
   { name: 'Cookie Policy', url: '/cookie-policy' },
 ];
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildWebPageSchema({
+    name: 'Cookie Policy — ToolsFlash',
+    description:
+      'How ToolsFlash uses essential browser storage, consent preferences, optional analytics, and Google AdSense cookies.',
+    url: '/cookie-policy',
+    dateModified: '2026-12-06',
+  }),
+];
 ---
 
 <BaseLayout
@@ -18,7 +28,7 @@ const breadcrumbs = [
   description="Learn how ToolsFlash uses essential browser storage, consent preferences, optional analytics, and Google AdSense cookies, and how to control them."
   canonicalPath="/cookie-policy"
   noAds
-  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+  schemas={schemas}
 >
   <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
     <Breadcrumbs items={breadcrumbs} />

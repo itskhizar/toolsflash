@@ -9,7 +9,7 @@ import {
   hasNonIndexableFeedParams,
   type BlogPost,
 } from '@/lib/directus';
-import { buildBreadcrumbSchema, buildCanonicalUrl } from '@/lib/seo';
+import { buildBreadcrumbSchema, buildProfilePageSchema } from '@/lib/seo';
 
 export const prerender = false;
 
@@ -19,7 +19,7 @@ const author = slug ? await getAuthorBySlug(slug) : null;
 let posts: BlogPost[] = [];
 let pagePath = '/blog';
 let breadcrumbs: { name: string; url: string }[] = [];
-let personSchema: Record<string, unknown> = {};
+let profileSchema: Record<string, unknown> = {};
 let hasPosts = false;
 const isFilteredVariant = hasNonIndexableFeedParams(Astro.url);
 
@@ -43,12 +43,11 @@ if (!author) {
     { name: 'Blog', url: '/blog' },
     { name: author.name, url: pagePath },
   ];
-  personSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
+  profileSchema = buildProfilePageSchema({
     name: author.name,
-    url: buildCanonicalUrl(pagePath),
-  };
+    description: `Read technical tutorials and browser-tool guides written by ${author.name} on ToolsFlash.`,
+    url: pagePath,
+  });
 }
 ---
 
@@ -62,7 +61,7 @@ if (!author) {
       canonicalPath={pagePath}
       noindexFollow={isFilteredVariant || !hasPosts}
       noAds={!hasPosts}
-      schemas={[buildBreadcrumbSchema(breadcrumbs), personSchema]}
+      schemas={[buildBreadcrumbSchema(breadcrumbs), profileSchema]}
     >
       <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <Breadcrumbs items={breadcrumbs} />

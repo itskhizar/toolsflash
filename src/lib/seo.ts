@@ -84,6 +84,10 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       'Browser Image Compression and Conversion',
       'FFmpeg WebAssembly Audio and Video Tools',
       'Browser-Based OCR',
+      'WHO Child Growth Monitoring',
+      'Astrological and Lunar Calendar Calculations',
+      'AI Token and LLM API Cost Estimation',
+      'Online Financial and Scientific Calculators',
       'Privacy-First Web Utilities',
     ],
     description: SITE_MISSION,
@@ -159,6 +163,81 @@ export function buildCollectionPageSchema(opts: {
   };
 }
 
+export function buildWebPageSchema(opts: {
+  name: string;
+  description: string;
+  url: string;
+  inLanguage?: string;
+  pageType?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage';
+  mainEntityId?: string;
+  speakableSelectors?: string[];
+  dateModified?: string;
+  image?: string;
+}): Record<string, unknown> {
+  const siteUrl = getSiteUrl();
+  const resolvedUrl = resolveAbsoluteUrl(opts.url);
+  const selectors = (opts.speakableSelectors || []).map((s) => s.trim()).filter(Boolean);
+  return {
+    '@context': 'https://schema.org',
+    '@type': opts.pageType || 'WebPage',
+    '@id': `${resolvedUrl}#webpage`,
+    name: opts.name,
+    description: opts.description,
+    url: resolvedUrl,
+    inLanguage: opts.inLanguage || 'en-US',
+    isPartOf: {
+      '@id': `${siteUrl}/#website`,
+    },
+    about: {
+      '@id': `${siteUrl}/#organization`,
+    },
+    ...(opts.mainEntityId ? { mainEntity: { '@id': opts.mainEntityId } } : {}),
+    ...(opts.dateModified ? { dateModified: opts.dateModified } : {}),
+    ...(opts.image ? { primaryImageOfPage: resolveAbsoluteUrl(opts.image) } : {}),
+    ...(selectors.length > 0
+      ? {
+          speakable: {
+            '@type': 'SpeakableSpecification',
+            cssSelector: selectors,
+          },
+        }
+      : {}),
+  };
+}
+
+export function buildProfilePageSchema(opts: {
+  name: string;
+  description: string;
+  url: string;
+  sameAs?: string[];
+}): Record<string, unknown> {
+  const siteUrl = getSiteUrl();
+  const resolvedUrl = resolveAbsoluteUrl(opts.url);
+  const links = (opts.sameAs || []).map((s) => s.trim()).filter(Boolean);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    '@id': `${resolvedUrl}#profilepage`,
+    name: opts.name,
+    description: opts.description,
+    url: resolvedUrl,
+    inLanguage: 'en-US',
+    isPartOf: {
+      '@id': `${siteUrl}/#website`,
+    },
+    mainEntity: {
+      '@type': 'Person',
+      '@id': `${resolvedUrl}#person`,
+      name: opts.name,
+      url: resolvedUrl,
+      worksFor: {
+        '@id': `${siteUrl}/#organization`,
+      },
+      ...(links.length > 0 ? { sameAs: links } : {}),
+    },
+  };
+}
+
 export function buildSoftwareApplicationSchema(opts: {
   name: string;
   description: string;
@@ -167,9 +246,15 @@ export function buildSoftwareApplicationSchema(opts: {
   applicationCategory?: string;
   image?: string;
   featureList?: string[];
+  inLanguage?: string;
+  keywords?: string[];
+  softwareVersion?: string;
 }): Record<string, unknown> {
   const siteUrl = getSiteUrl();
   const cleanFeatures = (opts.featureList || []).map((f) => f.trim()).filter(Boolean);
+  const uniqueKeywords = Array.from(
+    new Set((opts.keywords || []).map((k) => k.trim()).filter(Boolean))
+  );
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
@@ -177,7 +262,8 @@ export function buildSoftwareApplicationSchema(opts: {
     name: `${opts.name} — ${SITE_NAME}`,
     description: opts.description,
     url: opts.url,
-    inLanguage: 'en-US',
+    inLanguage: opts.inLanguage || 'en-US',
+    softwareVersion: opts.softwareVersion || '1.0',
     isAccessibleForFree: true,
     image: resolveAbsoluteUrl(opts.image || DEFAULT_OG_IMAGE_PATH),
     applicationCategory: opts.applicationCategory || 'UtilitiesApplication',
@@ -185,11 +271,18 @@ export function buildSoftwareApplicationSchema(opts: {
     operatingSystem: 'Any',
     browserRequirements: 'Requires JavaScript',
     permissions: 'No account or server file upload required',
+    isPartOf: {
+      '@id': `${siteUrl}/#website`,
+    },
     ...(cleanFeatures.length > 0 ? { featureList: cleanFeatures } : {}),
+    ...(uniqueKeywords.length > 0 ? { keywords: uniqueKeywords.join(', ') } : {}),
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
+    },
+    author: {
+      '@id': `${siteUrl}/#organization`,
     },
     publisher: {
       '@type': 'Organization',
@@ -257,11 +350,16 @@ export function buildArticleSchema(opts: {
     new Set((opts.keywords || []).map((k) => k.trim()).filter(Boolean))
   );
 
+  const siteUrl = getSiteUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: opts.title,
     description: opts.description,
+    inLanguage: 'en-US',
+    isPartOf: {
+      '@id': `${siteUrl}/#website`,
+    },
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': opts.url,
@@ -276,17 +374,20 @@ export function buildArticleSchema(opts: {
       '@type': 'Person',
       name: opts.authorName,
       ...(opts.authorUrl ? { url: resolveAbsoluteUrl(opts.authorUrl) } : {}),
+      worksFor: {
+        '@id': `${siteUrl}/#organization`,
+      },
     },
     publisher: {
       '@type': 'Organization',
-      '@id': `${getSiteUrl()}/#organization`,
+      '@id': `${siteUrl}/#organization`,
       name: SITE_NAME,
-      url: getSiteUrl(),
+      url: siteUrl,
       logo: {
         '@type': 'ImageObject',
-        url: resolveAbsoluteUrl(DEFAULT_OG_IMAGE_PATH),
-        width: 1200,
-        height: 630,
+        url: `${siteUrl}/favicon-192x192.png`,
+        width: 192,
+        height: 192,
       },
     },
     speakable: {

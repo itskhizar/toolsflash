@@ -27,6 +27,24 @@ import {
 } from '@/data/i18n-tools';
 import { poshanCalculatorConfig } from '@/tools/poshan-calculator/config';
 import { chineseGenderPredictorConfig } from '@/tools/chinese-gender-predictor/config';
+import {
+  calculateBigThree,
+  computeAscendantLongitude,
+  computeMoonLongitude,
+  computeSunLongitude,
+  dateToJulianDay,
+} from '@/tools/sun-moon-rising-calculator/logic';
+import {
+  calculateAllModelCosts,
+  estimateTokens,
+  formatUsd,
+} from '@/tools/ai-token-cost-calculator/logic';
+import {
+  buildArticleSchema,
+  buildProfilePageSchema,
+  buildSoftwareApplicationSchema,
+  buildWebPageSchema,
+} from '@/lib/seo';
 
 describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock', () => {
   it('generates plus, dot, and random privacy aliases locally without servers', () => {
@@ -120,5 +138,118 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     expect(LOCALE_META.ar.dir).toBe('rtl');
     expect(LOCALE_META.ur.dir).toBe('rtl');
     expect(LOCALE_META.hi.dir).toBe('ltr');
+  });
+
+  it('computes Sun, Moon & Rising signs accurately via Meeus solar/lunar ephemeris & sidereal Ascendant', () => {
+    // J2000.0 reference epoch: 2000-01-01 12:00 UTC -> Sun ~280.4° (Capricorn 10°), Moon ~223° (Scorpio 13°)
+    const jdJ2000 = dateToJulianDay(2000, 1, 1, 12);
+    expect(jdJ2000).toBeCloseTo(2451545.0, 4);
+    const sunLon = computeSunLongitude(jdJ2000);
+    expect(sunLon).toBeGreaterThan(279.5);
+    expect(sunLon).toBeLessThan(281.5);
+    const moonLon = computeMoonLongitude(jdJ2000);
+    expect(moonLon).toBeGreaterThan(220);
+    expect(moonLon).toBeLessThan(227);
+
+    const fullChart = calculateBigThree({
+      birthDate: '2000-01-01',
+      birthTime: '12:00',
+      utcOffsetHours: 0,
+      latitude: 51.5074,
+      longitude: -0.1278,
+    });
+    expect(fullChart).not.toBeNull();
+    expect(fullChart!.sun.sign.name).toBe('Capricorn');
+    expect(fullChart!.moon.sign.name).toBe('Scorpio');
+    expect(fullChart!.rising).not.toBeNull();
+    expect(fullChart!.chartRuler).toBe(fullChart!.rising!.sign.ruler);
+
+    // Unknown birth time mode returns Sun & Moon without Rising
+    const unknownTime = calculateBigThree({
+      birthDate: '1998-06-15',
+      timeUnknown: true,
+      utcOffsetHours: -5,
+      latitude: 40.7128,
+      longitude: -74.006,
+    });
+    expect(unknownTime?.sun.sign.name).toBe('Gemini');
+    expect(unknownTime?.rising).toBeNull();
+    expect(unknownTime?.chartRuler).toBeNull();
+
+    // Polar clamp avoids NaN at extreme latitudes
+    const polar = computeAscendantLongitude(jdJ2000, 82, 0);
+    expect(Number.isFinite(polar.ascendantDeg)).toBe(true);
+    expect(polar.polarWarning).toBe(true);
+  });
+
+  it('estimates LLM prompt tokens and monthly API costs with prompt caching locally', () => {
+    const est = estimateTokens('Summarize this JSON invoice payload for customer support.');
+    expect(est.tokens).toBeGreaterThan(6);
+    expect(est.tokens).toBeLessThan(25);
+    expect(est.words).toBe(8);
+
+    const rowsNoCache = calculateAllModelCosts({
+      inputTokens: 2000,
+      outputTokens: 500,
+      requestsPerDay: 1000,
+      cacheHitPercent: 0,
+      customInputPer1M: 0.5,
+      customOutputPer1M: 2.0,
+    });
+    const rowsCached = calculateAllModelCosts({
+      inputTokens: 2000,
+      outputTokens: 500,
+      requestsPerDay: 1000,
+      cacheHitPercent: 50,
+    });
+    expect(rowsNoCache.some((r) => r.model.id === 'custom-model')).toBe(true);
+    expect(rowsNoCache[0].monthlyCost).toBeLessThanOrEqual(rowsNoCache[rowsNoCache.length - 1].monthlyCost);
+    const sonnetCached = rowsCached.find((r) => r.model.id === 'claude-sonnet-4')!;
+    expect(sonnetCached.monthlyCacheSavings).toBeGreaterThan(0);
+    expect(sonnetCached.monthlyCost).toBeLessThan(sonnetCached.monthlyWithoutCache);
+    expect(formatUsd(12.345)).toBe('$12.35');
+  });
+
+  it('emits connected Entity Graph schema nodes with Speakable, ProfilePage & square publisher logo', () => {
+    const wp = buildWebPageSchema({
+      name: 'Sun, Moon & Rising Sign Calculator',
+      description: 'Big Three astrology calculator',
+      url: '/calculators/sun-moon-rising-calculator',
+      mainEntityId: 'https://toolsflash.org/calculators/sun-moon-rising-calculator#webapp',
+      speakableSelectors: ['h1', '[data-aeo-summary]'],
+    });
+    expect(wp['@type']).toBe('WebPage');
+    expect((wp.speakable as Record<string, unknown>)['@type']).toBe('SpeakableSpecification');
+
+    const profile = buildProfilePageSchema({
+      name: 'Khizar Ahmad',
+      description: 'Author at ToolsFlash',
+      url: '/blog/author/khizar-ahmad',
+    });
+    expect(profile['@type']).toBe('ProfilePage');
+    expect((profile.mainEntity as Record<string, unknown>)['@type']).toBe('Person');
+
+    const app = buildSoftwareApplicationSchema({
+      name: 'AI Token Cost Calculator',
+      description: 'Count tokens locally',
+      url: 'https://toolsflash.org/developer-tools/ai-token-cost-calculator',
+      category: 'Developer Tools',
+      inLanguage: 'en',
+      keywords: ['ai token cost calculator', 'llm pricing'],
+    });
+    expect(app.inLanguage).toBe('en');
+    expect(app.keywords).toBe('ai token cost calculator, llm pricing');
+
+    const article = buildArticleSchema({
+      title: 'Test Guide',
+      description: 'Test description',
+      url: 'https://toolsflash.org/blog/test-guide',
+      publishedTime: '2026-12-29T00:00:00Z',
+      authorName: 'ToolsFlash Team',
+    });
+    expect(article.inLanguage).toBe('en-US');
+    const pubLogo = ((article.publisher as Record<string, unknown>).logo as Record<string, unknown>);
+    expect(pubLogo.url).toBe('https://toolsflash.org/favicon-192x192.png');
+    expect(pubLogo.width).toBe(192);
   });
 });

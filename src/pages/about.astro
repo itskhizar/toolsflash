@@ -5,6 +5,8 @@ import {
   buildBreadcrumbSchema,
   buildItemListSchema,
   buildOrganizationSchema,
+  buildWebPageSchema,
+  getSiteUrl,
   SITE_MISSION,
   SITE_TAGLINE,
 } from '@/lib/seo';
@@ -13,7 +15,7 @@ import { getToolUrl } from '@/lib/tool-types';
 
 export const prerender = true;
 
-const LAST_UPDATED = 'December 14, 2026';
+const LAST_UPDATED = 'December 29, 2026';
 
 const categories = getActiveCategories();
 
@@ -24,6 +26,14 @@ const breadcrumbs = [
 
 const schemas = [
   buildBreadcrumbSchema(breadcrumbs),
+  buildWebPageSchema({
+    name: 'About ToolsFlash',
+    description: SITE_MISSION,
+    url: '/about',
+    pageType: 'AboutPage',
+    mainEntityId: `${getSiteUrl()}/#organization`,
+    dateModified: '2026-12-29',
+  }),
   buildOrganizationSchema(),
   buildItemListSchema({
     name: 'ToolsFlash Services & Online Tools Directory',
