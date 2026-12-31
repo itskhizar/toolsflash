@@ -31,6 +31,7 @@ import HeicToJpg from '@/tools/heic-to-jpg/HeicToJpg';
 import SvgToPng from '@/tools/svg-to-png/SvgToPng';
 import ImageMetadataViewer from '@/tools/image-metadata-viewer/ImageMetadataViewer';
 import BackgroundRemover from '@/tools/background-remover/BackgroundRemover';
+import GifMaker from '@/tools/gif-maker/GifMaker';
 
 // Video & Audio Tools (4)
 import VideoConverter from '@/tools/video-converter/VideoConverter';
@@ -58,6 +59,8 @@ import WorldClockTimezoneConverter from '@/tools/world-clock-timezone-converter/
 import PoshanCalculator from '@/tools/poshan-calculator/PoshanCalculator';
 import ChineseGenderPredictor from '@/tools/chinese-gender-predictor/ChineseGenderPredictor';
 import SunMoonRisingCalculator from '@/tools/sun-moon-rising-calculator/SunMoonRisingCalculator';
+import LegalCostCalculator from '@/tools/legal-cost-calculator/LegalCostCalculator';
+import ChildSupportEstimator from '@/tools/child-support-estimator/ChildSupportEstimator';
 import BmiCalculator from '@/tools/bmi-calculator/BmiCalculator';
 import AgeCalculator from '@/tools/age-calculator/AgeCalculator';
 import CurrencyConverter from '@/tools/currency-converter/CurrencyConverter';
@@ -143,6 +146,7 @@ const isNoindexFollow = baseConfig ? !isTier1LocalizedTool(baseConfig.slug) : tr
       {localizedConfig.slug === 'svg-to-png' && <SvgToPng client:idle />}
       {localizedConfig.slug === 'image-metadata-viewer' && <ImageMetadataViewer client:idle />}
       {localizedConfig.slug === 'background-remover' && <BackgroundRemover client:idle />}
+      {localizedConfig.slug === 'gif-maker' && <GifMaker client:idle />}
 
       {/* Video & Audio Tools */}
       {localizedConfig.slug === 'video-converter' && <VideoConverter client:idle />}
@@ -170,6 +174,8 @@ const isNoindexFollow = baseConfig ? !isTier1LocalizedTool(baseConfig.slug) : tr
       {localizedConfig.slug === 'poshan-calculator' && <PoshanCalculator client:idle />}
       {localizedConfig.slug === 'chinese-gender-predictor' && <ChineseGenderPredictor client:idle />}
       {localizedConfig.slug === 'sun-moon-rising-calculator' && <SunMoonRisingCalculator client:idle />}
+      {localizedConfig.slug === 'legal-cost-calculator' && <LegalCostCalculator client:idle />}
+      {localizedConfig.slug === 'child-support-estimator' && <ChildSupportEstimator client:idle />}
       {localizedConfig.slug === 'bmi-calculator' && <BmiCalculator client:idle />}
       {localizedConfig.slug === 'age-calculator' && <AgeCalculator client:idle />}
       {localizedConfig.slug === 'currency-converter' && <CurrencyConverter client:idle />}

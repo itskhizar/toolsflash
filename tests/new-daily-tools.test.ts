@@ -51,6 +51,9 @@ import {
   estimateTokens,
   formatUsd,
 } from '@/tools/ai-token-cost-calculator/logic';
+import { delayMsToFps, encodeAnimatedGif } from '@/tools/gif-maker/logic';
+import { estimateLegalCost, legalEstimateToCsv } from '@/tools/legal-cost-calculator/logic';
+import { childSupportToCsv, estimateChildSupport } from '@/tools/child-support-estimator/logic';
 import {
   buildArticleSchema,
   buildProfilePageSchema,
@@ -173,8 +176,8 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     expect(LOCALE_META.th.dir).toBe('ltr');
     expect(LOCALE_META.bn.dir).toBe('ltr');
 
-    // Every single live tool has idiomatic native name & description in ALL 20 non-English locales (57 x 20 = 1,140)
-    expect(LIVE_TOOL_CONFIGS.length).toBeGreaterThanOrEqual(57);
+    // Every single live tool has idiomatic native name & description in ALL 20 non-English locales (60 x 20 = 1,200)
+    expect(LIVE_TOOL_CONFIGS.length).toBeGreaterThanOrEqual(60);
     for (const tool of LIVE_TOOL_CONFIGS) {
       for (const locale of NON_DEFAULT_LOCALES) {
         const summary = getLocalizedToolSummary(tool, locale);
@@ -348,5 +351,92 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     );
     expect(extracted).toHaveLength(2);
     expect(extracted[0]).toContain('Drop your video locally');
+  });
+
+  it('encodes multi-frame RGBA buffers into a valid GIF89a animated binary in pure TypeScript', () => {
+    const mkSolid = (r: number, g: number, b: number) => {
+      const rgba = new Uint8ClampedArray(8 * 8 * 4);
+      for (let i = 0; i < 64; i++) {
+        rgba[i * 4] = r;
+        rgba[i * 4 + 1] = g;
+        rgba[i * 4 + 2] = b;
+        rgba[i * 4 + 3] = 255;
+      }
+      return { width: 8, height: 8, rgba };
+    };
+    const bytes = encodeAnimatedGif([mkSolid(190, 18, 60), mkSolid(15, 23, 42)], {
+      width: 8,
+      height: 8,
+      delayMs: 200,
+      loopCount: 0,
+      dither: false,
+    });
+    // GIF89a magic signature & 0x3B trailer
+    expect(String.fromCharCode(...bytes.slice(0, 6))).toBe('GIF89a');
+    expect(bytes[bytes.length - 1]).toBe(0x3b);
+    expect(bytes.length).toBeGreaterThan(800);
+    expect(delayMsToFps(200)).toBe('5.0');
+  });
+
+  it('estimates Legal Cost across hourly, flat-fee, and contingency models with YMYL disclaimer', () => {
+    const divorceHourly = estimateLegalCost({
+      practiceArea: 'family-divorce',
+      billingModel: 'hourly',
+      marketTier: 'mid-metro',
+      complexity: 'standard',
+      paralegalSharePct: 25,
+    });
+    expect(divorceHourly.lowTotal).toBeLessThan(divorceHourly.midTotal);
+    expect(divorceHourly.midTotal).toBeLessThan(divorceHourly.highTotal);
+    expect(divorceHourly.estimatedRetainer).toBeGreaterThanOrEqual(1000);
+    expect(divorceHourly.questionsToAsk).toHaveLength(5);
+
+    const injuryContingency = estimateLegalCost({
+      practiceArea: 'personal-injury',
+      billingModel: 'contingency',
+      marketTier: 'major-metro',
+      complexity: 'standard',
+      expectedSettlement: 100000,
+    });
+    expect(injuryContingency.contingencyPct).toBe(33.3);
+    expect(injuryContingency.contingencyFeeAmount).toBe(33300);
+    expect(injuryContingency.estimatedNetSettlement).toBeLessThan(100000);
+    expect(legalEstimateToCsv(injuryContingency)).toContain('NOT legal advice');
+  });
+
+  it('estimates Child Support under Income Shares & Percentage models with 50/50 overnight credit', () => {
+    const primary = estimateChildSupport({
+      model: 'income-shares',
+      numberOfChildren: 2,
+      payerMonthlyGross: 7000,
+      recipientMonthlyGross: 3000,
+      payerOvernightsPerYear: 40,
+      monthlyHealthInsurance: 300,
+      monthlyChildcare: 500,
+    });
+    const shared50 = estimateChildSupport({
+      model: 'income-shares',
+      numberOfChildren: 2,
+      payerMonthlyGross: 7000,
+      recipientMonthlyGross: 3000,
+      payerOvernightsPerYear: 183,
+      monthlyHealthInsurance: 300,
+      monthlyChildcare: 500,
+    });
+    expect(primary.payerIncomeSharePct).toBe(70);
+    expect(primary.payerAddOnShare).toBe(560);
+    expect(shared50.overnightCredit).toBeGreaterThan(0);
+    expect(shared50.estimatedMonthlySupport).toBeLessThan(primary.estimatedMonthlySupport);
+    expect(shared50.custodyLabel).toContain('50/50');
+
+    const pctModel = estimateChildSupport({
+      model: 'percentage-income',
+      numberOfChildren: 1,
+      payerMonthlyGross: 5000,
+      recipientMonthlyGross: 4000,
+      payerOvernightsPerYear: 0,
+    });
+    expect(pctModel.estimatedMonthlySupport).toBeGreaterThan(700);
+    expect(childSupportToCsv(primary)).toContain('NOT legal advice');
   });
 });

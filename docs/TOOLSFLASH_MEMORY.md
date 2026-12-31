@@ -84,12 +84,12 @@ Do **not** break or undo any of the following verified implementations:
 
 ---
 
-## 4. Live Tools Inventory (57 Tools Across 7 Categories)
+## 4. Live Tools Inventory (60 Tools Across 7 Categories)
 - **PDF (`/pdf-tools/`):** `merge-pdf`, `split-pdf`, `compress-pdf`, `rotate-pdf`, `delete-pdf-pages`, `sign-pdf`, `jpg-to-pdf`, `pdf-to-jpg`, `pdf-to-word`, `word-to-pdf`, `invoice-generator`, `resume-builder`, `cv-builder`
-- **Image (`/image-tools/`):** `compress-image`, `resize-image`, `crop-image`, `image-converter`, `heic-to-jpg`, `svg-to-png`, `image-metadata-viewer`, `background-remover`
+- **Image (`/image-tools/`):** `compress-image`, `resize-image`, `crop-image`, `image-converter`, `heic-to-jpg`, `svg-to-png`, `image-metadata-viewer`, `background-remover`, `gif-maker`
 - **Video & Audio (`/video-tools/`):** `video-converter`, `mp4-to-mp3`, `compress-video`, `video-to-gif`
 - **Text (`/text-tools/`):** `word-counter`, `text-case-converter`, `text-diff`, `remove-duplicate-lines`, `text-to-pdf`, `ocr-image-to-text`
-- **Calculators (`/calculators/`):** `loan-emi-calculator`, `percentage-calculator`, `gpa-calculator`, `date-difference-calculator`, `salary-to-hourly-calculator`, `time-to-days-converter`, `weather-forecast`, `world-clock-timezone-converter`, `poshan-calculator`, `chinese-gender-predictor`, `sun-moon-rising-calculator`, `bmi-calculator`, `age-calculator`, `currency-converter`, `unit-converter`
+- **Calculators (`/calculators/`):** `loan-emi-calculator`, `percentage-calculator`, `gpa-calculator`, `date-difference-calculator`, `salary-to-hourly-calculator`, `time-to-days-converter`, `weather-forecast`, `world-clock-timezone-converter`, `poshan-calculator`, `chinese-gender-predictor`, `sun-moon-rising-calculator`, `legal-cost-calculator`, `child-support-estimator`, `bmi-calculator`, `age-calculator`, `currency-converter`, `unit-converter`
 - **Developer (`/developer-tools/`):** `json-formatter`, `ai-token-cost-calculator`, `csv-to-json`, `regex-tester`, `base64-encoder-decoder`, `password-generator`, `qr-code-generator`, `email-alias-generator`
 - **Data / File (`/file-tools/`):** `csv-to-excel`, `excel-to-csv`, `split-csv`
 
@@ -266,3 +266,10 @@ Do **not** break or undo any of the following verified implementations:
   - Differentiated **`ToolsFlash.org`** across the homepage (`ToolsFlash.org — 57 Local Browser Tools in 21 Languages`), `/tools`, `/about` (explicit official `.org` disambiguation notice), `public/site.webmanifest` (`short_name: "ToolsFlash.org"`, `start_url: "/?source=pwa"`), and JSON-LD `Organization` + `WebSite` (`disambiguatingDescription`, `brand: ToolsFlash.org`, `founder.sameAs` linking GitHub + `khizarahmad.com`).
   - Built 100% browser-local **Pin Favorite Tools & Recent History** direct-return retention bar (`src/components/shared/PinnedToolsBar.astro` + 1-click **Pin Tool ★** toggle in `ToolLayout.astro`, displayed on `/` and `/tools` with `Ctrl+D` bookmark prompt) so repeat visitors return straight to `toolsflash.org` instead of re-Googling the brand name.
   - Differentiated all 14 flagship tool `<title>` tags with concrete long-tail use cases (`Under 1MB–2MB`, `50KB–200KB`, `128–320k`, `Multi-Page CV With Photo`, `FFmpeg Local`, `Plus & Dot`, `No Upload`) and explicit `| ToolsFlash.org` brand suffix (all 51–55 chars).
+- **2026-12-31 (High-Traffic GIF Maker + High-CPC YMYL Legal Cost & Child Support Tools — 60 Live Browser Tools):**
+  - Researched `gifmaker.com` (multi-image sequencing, speed/FPS delay, canvas sizing, looping, zero watermark) and Google AdSense's *3 Types of Sites* (free online tool site + blog guides = top AdSense synergy) plus high-CPC legal/finance intent.
+  - Built & launched 3 brand-new 100% client-side browser utilities (all wired across English + all 20 non-English locales = 1,200 localized tool summaries, XML sitemaps, and `/llms.txt`):
+    1. `/image-tools/gif-maker` (**GIF Maker** — pure TypeScript GIF89a LZW encoder + HTML5 Canvas with multi-frame reorder/duplicate/reverse, live animated preview, FPS delay slider, Contain/Cover fit, dithering, and infinite/fixed loops — zero uploads).
+    2. `/calculators/legal-cost-calculator` (**Legal Cost & Attorney Fee Calculator** — 8 practice areas, Hourly+Retainer vs. Flat Fee vs. Contingency net settlement take-home, 5 tailored pre-hiring attorney consultation questions, CSV export, and prominent Google YMYL **Not Legal Advice** banner).
+    3. `/calculators/child-support-estimator` (**Child Support Estimator** — Income Shares & Percentage-of-Income models, 1–6 children, 0–183 nights/yr 50/50 shared custody slider, pro-rated health insurance & childcare add-ons, CSV export, and prominent Google YMYL **Not Legal Advice / Not an Official Court Worksheet** banner).
+  - Upgraded `src/pages/disclaimer.astro` with a dedicated **Section 2 — Not Legal Advice (Google YMYL Disclosure)** explicitly covering both legal/family estimators.

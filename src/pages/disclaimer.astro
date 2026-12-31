@@ -5,7 +5,7 @@ import { buildBreadcrumbSchema, buildWebPageSchema } from '@/lib/seo';
 
 export const prerender = true;
 
-const LAST_UPDATED = 'December 29, 2026';
+const LAST_UPDATED = 'December 31, 2026';
 
 const breadcrumbs = [
   { name: 'Home', url: '/' },
@@ -16,9 +16,9 @@ const schemas = [
   buildWebPageSchema({
     name: 'Disclaimer & DMCA Notice — ToolsFlash',
     description:
-      'General, financial, health, and cultural calculator disclaimers plus DMCA copyright contact procedures for ToolsFlash (toolsflash.org).',
+      'Not Legal Advice, financial, health, and cultural calculator disclaimers plus DMCA copyright procedures for ToolsFlash.org.',
     url: '/disclaimer',
-    dateModified: '2026-12-29',
+    dateModified: '2026-12-31',
   }),
 ];
 ---
@@ -48,7 +48,23 @@ const schemas = [
           output before submitting important documents and keep original backups.
         </p>
 
-        <h2>2. Financial, Health, Astrology &amp; Reference Utilities</h2>
+        <h2>2. Not Legal Advice (Legal &amp; Family Cost Estimators — YMYL Disclosure)</h2>
+        <p>
+          ToolsFlash is <strong>not a law firm</strong> and does not provide legal advice, legal
+          representation, or attorney referrals. Outputs from the{' '}
+          <a href="/calculators/legal-cost-calculator">Legal Cost &amp; Attorney Fee Calculator</a>{' '}
+          and the <a href="/calculators/child-support-estimator">Child Support Estimator</a> are
+          strictly <strong>general educational budgeting estimates</strong> based on generalized US
+          billing ranges and guideline methodologies. Using these calculators does{' '}
+          <strong>not</strong> create an attorney-client relationship, does not predict actual law
+          firm quotes, and is <strong>not</strong> an official state court worksheet or binding
+          support order. Laws, statutory guidelines, court filing fees, tax adjustments, and
+          judicial discretion differ sharply across states and countries. Always consult a licensed
+          attorney in your jurisdiction or your state judiciary’s official calculator before making
+          legal or financial decisions.
+        </p>
+
+        <h2>3. Financial, Health, Astrology &amp; Reference Utilities</h2>
         <p>
           Results from the <a href="/calculators/loan-emi-calculator">Loan &amp; EMI Calculator</a>,{' '}
           <a href="/calculators/currency-converter">Currency Converter</a>,{' '}
@@ -71,14 +87,14 @@ const schemas = [
           scientific or medical predictive validity.
         </p>
 
-        <h2>3. External Links</h2>
+        <h2>4. External Links</h2>
         <p>
           Articles on the <a href="/blog">ToolsFlash Blog</a> may reference external documentation
           or official resources. We are not responsible for the content, availability, or privacy
           practices of third-party websites.
         </p>
 
-        <h2>4. Copyright &amp; DMCA Takedown Requests</h2>
+        <h2>5. Copyright &amp; DMCA Takedown Requests</h2>
         <p>
           ToolsFlash respects intellectual property rights and does not host user-uploaded files.
           If you believe any original page or blog media hosted on <code>toolsflash.org</code>{' '}

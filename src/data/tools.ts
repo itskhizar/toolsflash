@@ -40,6 +40,7 @@ import { imageConverterConfig } from '@/tools/image-converter/config';
 import { resizeImageConfig } from '@/tools/resize-image/config';
 import { heicToJpgConfig } from '@/tools/heic-to-jpg/config';
 import { backgroundRemoverConfig } from '@/tools/background-remover/config';
+import { gifMakerConfig } from '@/tools/gif-maker/config';
 import { cropImageConfig } from '@/tools/crop-image/config';
 import { imageMetadataViewerConfig } from '@/tools/image-metadata-viewer/config';
 import { svgToPngConfig } from '@/tools/svg-to-png/config';
@@ -104,6 +105,8 @@ import { worldClockTimezoneConfig } from '@/tools/world-clock-timezone-converter
 import { poshanCalculatorConfig } from '@/tools/poshan-calculator/config';
 import { chineseGenderPredictorConfig } from '@/tools/chinese-gender-predictor/config';
 import { sunMoonRisingCalculatorConfig } from '@/tools/sun-moon-rising-calculator/config';
+import { legalCostCalculatorConfig } from '@/tools/legal-cost-calculator/config';
+import { childSupportEstimatorConfig } from '@/tools/child-support-estimator/config';
 
 // ============================================================================
 // Developer Tools (4 existing + 9 new = 13)
@@ -169,6 +172,9 @@ const DEFAULT_LIBRARIES: Record<string, string> = {
   'chinese-gender-predictor': 'Intl Chinese Lunar Calendar (Pure TypeScript)',
   'sun-moon-rising-calculator': 'Meeus Solar/Lunar Ephemeris & Sidereal Ascendant (Pure TypeScript)',
   'ai-token-cost-calculator': 'Local BPE Heuristic & LLM Pricing Engine (Pure TypeScript)',
+  'gif-maker': 'HTML5 Canvas + Pure TypeScript GIF89a LZW',
+  'legal-cost-calculator': 'Pure TypeScript',
+  'child-support-estimator': 'Pure TypeScript',
 };
 
 const DEFAULT_APP_CATEGORY: Record<ToolCategory, string> = {
@@ -234,6 +240,7 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
   svgToPngConfig,
   imageMetadataViewerConfig,
   backgroundRemoverConfig,
+  gifMakerConfig,
   flipImageConfig,
   grayscaleImageConfig,
   addBorderImageConfig,
@@ -285,6 +292,8 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
   poshanCalculatorConfig,
   chineseGenderPredictorConfig,
   sunMoonRisingCalculatorConfig,
+  legalCostCalculatorConfig,
+  childSupportEstimatorConfig,
   bmiCalculatorConfig,
   ageCalculatorConfig,
   currencyConverterConfig,

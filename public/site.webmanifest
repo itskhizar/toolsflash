@@ -1,7 +1,7 @@
 {
-  "name": "ToolsFlash.org — 57 Local Browser Tools",
+  "name": "ToolsFlash.org — 60 Local Browser Tools",
   "short_name": "ToolsFlash.org",
-  "description": "Official ToolsFlash.org: 57 free, zero-upload browser tools for PDF, images, video, audio, calculators, developer utilities, and CSV/Excel in 21 languages.",
+  "description": "Official ToolsFlash.org: 60 free, zero-upload browser tools for PDF, images, GIF, video, audio, calculators, developer utilities, and CSV/Excel in 21 languages.",
   "start_url": "/?source=pwa",
   "display": "standalone",
   "background_color": "#ffffff",
