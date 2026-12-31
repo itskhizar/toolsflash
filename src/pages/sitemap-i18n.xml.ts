@@ -1,13 +1,12 @@
 import type { APIRoute } from 'astro';
-import { getActiveCategories } from '@/lib/tools-registry';
 import {
   buildPageAlternates,
+  INDEXED_LOCALES,
+  INDEXED_NON_DEFAULT_LOCALES,
   LOCALE_META,
-  NON_DEFAULT_LOCALES,
-  SUPPORTED_LOCALES,
 } from '@/i18n/locales';
 import { getLocalizedToolPath, getToolAlternates, LOCALIZED_TOOLS } from '@/data/i18n-tools';
-import { getAllLocalizedFlagshipBlogs, getBlogAlternates } from '@/i18n/flagship-blogs';
+import { getBlogAlternates, getIndexedLocalizedFlagshipBlogs } from '@/i18n/flagship-blogs';
 import { CATEGORIES } from '@/lib/tool-types';
 import { DEFAULT_OG_IMAGE_PATH, getSiteUrl, resolveAbsoluteUrl } from '@/lib/seo';
 
@@ -23,14 +22,14 @@ function escapeXml(str: string): string {
 }
 
 /**
- * Dedicated Multilingual Sitemap (/sitemap-i18n.xml) covering 600 high-value native URLs
- * across all 20 non-English locales (es, zh, hi, ar, pt, ur, tr, tl, id, fr, de, ja, ko, ru, vi, th, it, bn, pl, ms):
- * - 20 localized Homepages
- * - 20 localized All-Tools directories
- * - 140 localized Category hubs
- * - 300 Tier-1 Flagship Localized Tools (15 tools x 20 languages)
- * - 20 localized Blog hubs
- * - 100 Flagship Localized Blog Guides (5 guides x 20 languages)
+ * Lean, AdSense-safe Multilingual Sitemap (/sitemap-i18n.xml) covering 210 high-value native URLs
+ * across the 10 core proven high-demand / high-RPM locales (es, zh, hi, ar, pt, id, fr, de, it, vi):
+ * - 10 localized Homepages
+ * - 150 Tier-1 Flagship Localized Tools (15 tools × 10 core locales)
+ * - 50 Flagship Localized Blog Guides (5 native guides × 10 core locales)
+ *
+ * Secondary locales and directory/category shell pages stay live for visitors with `noindex, follow`
+ * and are excluded from this sitemap to strictly avoid Scaled Content Abuse.
  */
 export const GET: APIRoute = async () => {
   const site = getSiteUrl();
@@ -69,30 +68,15 @@ export const GET: APIRoute = async () => {
   </url>`);
   };
 
-  const homeAlts = buildPageAlternates('/', SUPPORTED_LOCALES);
-  const toolsAlts = buildPageAlternates('/tools', SUPPORTED_LOCALES);
-  const blogAlts = buildPageAlternates('/blog', SUPPORTED_LOCALES);
-  const activeCategories = getActiveCategories();
+  const homeAlts = buildPageAlternates('/', INDEXED_LOCALES);
 
-  // 1. Localized Homepages, /tools, /blog & 7 Categories across all 10 languages
-  for (const locale of NON_DEFAULT_LOCALES) {
+  // 1. 10 Core Localized Homepages
+  for (const locale of INDEXED_NON_DEFAULT_LOCALES) {
     const labels = LOCALE_META[locale].labels;
     pushUrl(`/${locale}`, '0.95', 'weekly', homeAlts, {
       loc: DEFAULT_OG_IMAGE_PATH,
       title: labels.homeH1,
     });
-    pushUrl(`/${locale}/tools`, '0.85', 'weekly', toolsAlts);
-    pushUrl(`/${locale}/blog`, '0.8', 'weekly', blogAlts);
-
-    for (const cat of activeCategories) {
-      const catTr = labels.categories[cat.slug];
-      const catAlts = buildPageAlternates(`/${cat.urlSlug}`, SUPPORTED_LOCALES);
-      pushUrl(`/${locale}/${cat.urlSlug}`, '0.8', 'weekly', catAlts, {
-        loc: cat.coverImage,
-        title: catTr.name,
-        caption: catTr.description,
-      });
-    }
   }
 
   // 2. 150 Tier-1 Flagship Localized Tool Pages
@@ -107,7 +91,7 @@ export const GET: APIRoute = async () => {
   }
 
   // 3. 50 Flagship Localized Blog Guides
-  for (const guide of getAllLocalizedFlagshipBlogs()) {
+  for (const guide of getIndexedLocalizedFlagshipBlogs()) {
     const alts = getBlogAlternates(guide.slug);
     pushUrl(`/${guide.locale}/blog/${guide.slug}`, '0.8', 'monthly', alts, {
       loc: guide.coverImage,

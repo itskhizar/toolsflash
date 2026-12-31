@@ -6,7 +6,6 @@ import {
   getBlogCategories,
 } from '@/lib/directus';
 import { getSiteUrl, resolveAbsoluteUrl } from '@/lib/seo';
-import { buildPageAlternates, SUPPORTED_LOCALES } from '@/i18n/locales';
 import { getBlogAlternates } from '@/i18n/flagship-blogs';
 
 export const prerender = false;
@@ -76,12 +75,12 @@ export const GET: APIRoute = async () => {
     );
   };
 
-  // Blog index (with 11-language alternates pointing to /<lang>/blog in sitemap-i18n.xml)
+  // Blog index (canonical English hub; localized /<lang>/blog shells stay noindex)
   entries.push(`  <url>
     <loc>${escapeXml(`${site}/blog`)}</loc>
     <lastmod>${indexablePosts[0]?.updated_at || indexablePosts[0]?.publish_date || now}</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.85</priority>${buildAltXml(buildPageAlternates('/blog', SUPPORTED_LOCALES))}
+    <priority>0.85</priority>
   </url>`);
 
   // Blog pagination pages (matches BLOG_FEED_PAGE_SIZE = 9)

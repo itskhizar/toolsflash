@@ -1,8 +1,9 @@
 import {
   buildPageAlternates,
+  INDEXED_LOCALES,
+  INDEXED_NON_DEFAULT_LOCALES,
   LOCALE_META,
   NON_DEFAULT_LOCALES,
-  SUPPORTED_LOCALES,
   type HreflangAlternate,
   type NonDefaultLocale,
 } from './locales';
@@ -1380,12 +1381,24 @@ export function getAllLocalizedFlagshipBlogs(): LocalizedBlogGuide[] {
 }
 
 /**
- * Returns full 21-language bidirectional hreflang alternates for flagship localized blogs,
- * or empty array for English-only blog slugs.
+ * Returns only the 50 indexable flagship localized blog guides (5 guides × 10 core indexed locales)
+ * included in /sitemap-i18n.xml to keep domain indexation lean and Scaled-Content-Abuse-free.
+ */
+export function getIndexedLocalizedFlagshipBlogs(): LocalizedBlogGuide[] {
+  const indexed: LocalizedBlogGuide[] = [];
+  for (const locale of INDEXED_NON_DEFAULT_LOCALES) {
+    indexed.push(...getLocalizedFlagshipBlogsForLocale(locale));
+  }
+  return indexed;
+}
+
+/**
+ * Returns bidirectional 11-language hreflang alternates (en + 10 core indexed locales)
+ * for flagship localized blogs, or empty array for English-only blog slugs.
  */
 export function getBlogAlternates(slug: string): HreflangAlternate[] {
   if (!isFlagshipLocalizedBlog(slug)) return [];
-  return buildPageAlternates(`/blog/${slug}`, SUPPORTED_LOCALES);
+  return buildPageAlternates(`/blog/${slug}`, INDEXED_LOCALES);
 }
 
 export function getLocalizedBlogCategoryLabel(locale: NonDefaultLocale): string {

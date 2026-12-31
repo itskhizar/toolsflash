@@ -6,7 +6,6 @@ import CommunityCta from '@/components/shared/CommunityCta.astro';
 import PinnedToolsBar from '@/components/shared/PinnedToolsBar.astro';
 import { LIVE_TOOL_CONFIGS, getActiveCategories, getToolsByCategory } from '@/lib/tools-registry';
 import {
-  buildPageAlternates,
   LOCALE_META,
   NON_DEFAULT_LOCALES,
   SUPPORTED_LOCALES,
@@ -17,7 +16,6 @@ import { buildBreadcrumbSchema, buildCollectionPageSchema, buildItemListSchema }
 export const prerender = true;
 
 const categories = getActiveCategories();
-const toolsAlternates = buildPageAlternates('/tools', SUPPORTED_LOCALES);
 const breadcrumbs = [
   { name: 'Home', url: '/' },
   { name: 'All Tools', url: '/tools' },
@@ -49,7 +47,6 @@ const schemas = [
   description="Browse all 64 zero-upload browser tools on ToolsFlash.org across PDF, Image, GIF, Video, Tax, Legal, Solar, Marketing, and Excel in 21 languages."
   canonicalPath="/tools"
   noAds
-  alternates={toolsAlternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
   schemas={schemas}
 >
   <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">

@@ -67,6 +67,33 @@ export const NON_DEFAULT_LOCALES: readonly NonDefaultLocale[] = [
   'ms',
 ];
 
+/**
+ * Core 10 proven high-demand & high-RPM non-English locales indexed in Google & /sitemap-i18n.xml.
+ * All 10 remaining locales stay live & usable in the language switcher for human visitors,
+ * while carrying `noindex, follow` (and zero hreflang/sitemap entries) to strictly prevent
+ * Google 2026–2027 Scaled Content Abuse or AdSense "Low Value Content" flags.
+ */
+export const INDEXED_NON_DEFAULT_LOCALES: readonly NonDefaultLocale[] = [
+  'es',
+  'zh',
+  'hi',
+  'ar',
+  'pt',
+  'id',
+  'fr',
+  'de',
+  'it',
+  'vi',
+];
+
+export const INDEXED_LOCALES: readonly SupportedLocale[] = ['en', ...INDEXED_NON_DEFAULT_LOCALES];
+
+const INDEXED_LOCALE_SET = new Set<string>(INDEXED_LOCALES);
+
+export function isIndexedLocale(value: string | undefined): boolean {
+  return Boolean(value && INDEXED_LOCALE_SET.has(value));
+}
+
 export function isSupportedLocale(value: string | undefined): value is SupportedLocale {
   return Boolean(value && (SUPPORTED_LOCALES as readonly string[]).includes(value));
 }

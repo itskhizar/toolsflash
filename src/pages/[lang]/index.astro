@@ -18,10 +18,11 @@ import {
 } from '@/lib/seo';
 import {
   buildPageAlternates,
+  INDEXED_LOCALES,
+  isIndexedLocale,
   isNonDefaultLocale,
   LOCALE_META,
   localizePath,
-  SUPPORTED_LOCALES,
   type NonDefaultLocale,
 } from '@/i18n/locales';
 import { getLocalizedToolSummary } from '@/i18n/tool-catalog';
@@ -63,7 +64,8 @@ const popularTools = validLocale
     )
   : [];
 const localizedGuides = validLocale ? getLocalizedFlagshipBlogsForLocale(validLocale) : [];
-const alternates = validLocale ? buildPageAlternates('/', SUPPORTED_LOCALES) : [];
+const localeIsIndexed = Boolean(validLocale && isIndexedLocale(validLocale));
+const alternates = localeIsIndexed ? buildPageAlternates('/', INDEXED_LOCALES) : [];
 const pagePath = validLocale ? `/${validLocale}` : '/';
 
 const schemas =
@@ -99,6 +101,7 @@ const schemas =
       title={labels.homeSeoTitle}
       description={labels.homeSeoDescription}
       canonicalPath={pagePath}
+      noindexFollow={!localeIsIndexed}
       locale={validLocale}
       alternates={alternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
       schemas={schemas}

@@ -3,7 +3,7 @@ import { LIVE_TOOL_CONFIGS, getActiveCategories } from '@/lib/tools-registry';
 import {
   buildPageAlternates,
   getToolAlternates,
-  SUPPORTED_LOCALES,
+  INDEXED_LOCALES,
 } from '@/data/i18n-tools';
 import { CATEGORIES, getToolUrl } from '@/lib/tool-types';
 import { DEFAULT_OG_IMAGE_PATH, getSiteUrl, resolveAbsoluteUrl } from '@/lib/seo';
@@ -56,20 +56,20 @@ export const GET: APIRoute = async () => {
   </url>`);
   };
 
-  // Core hubs (bidirectional 11-language alternates pointing to /sitemap-i18n.xml counterparts)
+  // Homepage (bidirectional 11-language alternates matching /sitemap-i18n.xml)
   pushUrl(
     '/',
     '1.0',
     'weekly',
     {
       loc: DEFAULT_OG_IMAGE_PATH,
-      title: 'ToolsFlash — Free Online PDF, Image, Video & Excel Tools',
+      title: 'ToolsFlash.org — Free Online PDF, Image, Video, Calculator & Dev Tools',
     },
-    buildPageAlternates('/', SUPPORTED_LOCALES)
+    buildPageAlternates('/', INDEXED_LOCALES)
   );
-  pushUrl('/tools', '0.9', 'weekly', undefined, buildPageAlternates('/tools', SUPPORTED_LOCALES));
+  pushUrl('/tools', '0.9', 'weekly');
 
-  // Category landing pages
+  // Category landing pages (English canonical hubs; localized category shells stay noindex)
   for (const cat of getActiveCategories()) {
     pushUrl(
       `/${cat.urlSlug}`,
@@ -79,8 +79,7 @@ export const GET: APIRoute = async () => {
         loc: cat.coverImage,
         title: cat.name,
         caption: cat.coverAlt,
-      },
-      buildPageAlternates(`/${cat.urlSlug}`, SUPPORTED_LOCALES)
+      }
     );
   }
 

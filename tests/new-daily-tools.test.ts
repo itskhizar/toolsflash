@@ -22,6 +22,9 @@ import {
 import {
   getLocalizedToolPath,
   getToolAlternates,
+  INDEXED_LOCALES,
+  INDEXED_NON_DEFAULT_LOCALES,
+  isIndexedLocale,
   isTier1LocalizedTool,
   LOCALIZED_TOOLS,
   LOCALE_META,
@@ -34,7 +37,11 @@ import {
   stripLocalePrefix,
 } from '@/i18n/locales';
 import { getLocalizedToolSummary } from '@/i18n/tool-catalog';
-import { getAllLocalizedFlagshipBlogs, getBlogAlternates } from '@/i18n/flagship-blogs';
+import {
+  getAllLocalizedFlagshipBlogs,
+  getBlogAlternates,
+  getIndexedLocalizedFlagshipBlogs,
+} from '@/i18n/flagship-blogs';
 import { LIVE_TOOL_CONFIGS } from '@/data/tools';
 import { poshanCalculatorConfig } from '@/tools/poshan-calculator/config';
 import { chineseGenderPredictorConfig } from '@/tools/chinese-gender-predictor/config';
@@ -192,16 +199,25 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
       }
     }
 
-    // Tier-1 flagship tools: 15 tools x 20 languages = 300 indexable entries with 21-language hreflang
-    expect(LOCALIZED_TOOLS).toHaveLength(300);
+    // Lean Scaled-Content-Abuse-safe indexing: 10 proven high-demand/high-RPM locales + English (= 11 indexed locales)
+    expect(INDEXED_NON_DEFAULT_LOCALES).toHaveLength(10);
+    expect(INDEXED_LOCALES).toHaveLength(11);
+    expect(isIndexedLocale('zh')).toBe(true);
+    expect(isIndexedLocale('id')).toBe(true);
+    expect(isIndexedLocale('it')).toBe(true);
+    expect(isIndexedLocale('vi')).toBe(true);
+    expect(isIndexedLocale('ja')).toBe(false); // live for visitors with noindex, follow
+
+    // Tier-1 flagship tools: 15 tools x 10 core indexed locales = 150 indexable entries with 11-language hreflang
+    expect(LOCALIZED_TOOLS).toHaveLength(150);
     const poshanAlts = getToolAlternates(poshanCalculatorConfig);
-    expect(poshanAlts).toHaveLength(21);
+    expect(poshanAlts).toHaveLength(11);
     expect(poshanAlts.map((a) => a.hreflang)).toContain('zh-Hans');
-    expect(poshanAlts.map((a) => a.hreflang)).toContain('tl');
-    expect(poshanAlts.map((a) => a.hreflang)).toContain('ja');
-    expect(poshanAlts.map((a) => a.hreflang)).toContain('ko');
     expect(poshanAlts.map((a) => a.hreflang)).toContain('de');
-    expect(poshanAlts.map((a) => a.hreflang)).toContain('bn');
+    expect(poshanAlts.map((a) => a.hreflang)).toContain('it');
+    expect(poshanAlts.map((a) => a.hreflang)).toContain('vi');
+    expect(poshanAlts.map((a) => a.hreflang)).toContain('id');
+    expect(poshanAlts.map((a) => a.hreflang)).not.toContain('ja');
     expect(getLocalizedToolPath('hi', poshanCalculatorConfig)).toBe('/hi/calculators/poshan-calculator');
     expect(getLocalizedToolPath('zh', chineseGenderPredictorConfig)).toBe('/zh/calculators/chinese-gender-predictor');
     expect(getLocalizedToolPath('ja', poshanCalculatorConfig)).toBe('/ja/calculators/poshan-calculator');
@@ -223,10 +239,11 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     expect(localizePath('/ko/pdf-tools/merge-pdf', 'en')).toBe('/pdf-tools/merge-pdf');
     expect(localizePath('/privacy-policy', 'zh')).toBe('/zh');
 
-    // 5 flagship native guides x 20 languages = 100 indexable localized blog guides
+    // 5 flagship native guides: 100 total rendered (20 languages), 50 indexed (10 core locales) with 11-language hreflang
     const allGuides = getAllLocalizedFlagshipBlogs();
     expect(allGuides).toHaveLength(100);
-    expect(getBlogAlternates('how-to-compress-pdf-without-losing-quality')).toHaveLength(21);
+    expect(getIndexedLocalizedFlagshipBlogs()).toHaveLength(50);
+    expect(getBlogAlternates('how-to-compress-pdf-without-losing-quality')).toHaveLength(11);
     expect(getBlogAlternates('non-flagship-guide')).toHaveLength(0);
   });
 
@@ -547,9 +564,9 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     expect(solarScheduleToCsv(solar)).toContain('Year,Production (kWh)');
   });
 
-  it('validates all 14 semantic educational tool guides and DefinedTermSet schema generation', () => {
+  it('validates all 15 semantic educational tool guides and DefinedTermSet schema generation', () => {
     const slugs = Object.keys(TOOL_GUIDES);
-    expect(slugs).toHaveLength(14);
+    expect(slugs).toHaveLength(15);
     const liveSlugs = new Set(LIVE_TOOL_CONFIGS.map((t) => t.slug));
 
     for (const slug of slugs) {

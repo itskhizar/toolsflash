@@ -11,10 +11,8 @@ import {
   hasNonIndexableFeedParams,
 } from '@/lib/directus';
 import { buildBreadcrumbSchema, buildCollectionPageSchema, buildItemListSchema } from '@/lib/seo';
-import { buildPageAlternates, SUPPORTED_LOCALES } from '@/i18n/locales';
 
 export const prerender = false;
-const blogAlternates = buildPageAlternates('/blog', SUPPORTED_LOCALES);
 
 // Redirect legacy query-string pagination (?page=2) cleanly to crawlable /blog/page/2
 const rawPageParam = Astro.url.searchParams.get('page');
@@ -77,7 +75,6 @@ const blogSchemas: Record<string, unknown>[] = [
   noindexFollow={hasPosts && isFilteredVariant}
   nextUrl={paginated.totalPages > 1 ? '/blog/page/2' : undefined}
   noAds={!hasPosts}
-  alternates={blogAlternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
   schemas={blogSchemas}
 >
   <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">

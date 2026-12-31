@@ -3,6 +3,9 @@ import { getToolUrl } from '@/lib/tool-types';
 import { LIVE_TOOL_CONFIGS } from '@/data/tools';
 import {
   buildPageAlternates,
+  INDEXED_LOCALES,
+  INDEXED_NON_DEFAULT_LOCALES,
+  isIndexedLocale,
   LOCALE_META,
   SUPPORTED_LOCALES,
   type HreflangAlternate,
@@ -22,6 +25,9 @@ import {
 export {
   buildLocalizedToolConfig,
   buildPageAlternates,
+  INDEXED_LOCALES,
+  INDEXED_NON_DEFAULT_LOCALES,
+  isIndexedLocale,
   isTier1LocalizedTool,
   LOCALE_META,
   SUPPORTED_LOCALES,
@@ -30,9 +36,9 @@ export {
 export type { HreflangAlternate, LocaleMeta, LocaleUiStrings, LocalizedToolEntry, NonDefaultLocale, SupportedLocale };
 
 /**
- * 300 Tier-1 indexable multilingual tool pages (15 flagship tools × 20 global locales).
- * All remaining 42 live tools are also rendered natively in all 20 languages via
- * `src/pages/[lang]/[category]/[tool].astro` with `noindex, follow` to preserve crawl budget.
+ * 150 Tier-1 indexable multilingual tool pages (15 flagship tools × 10 core indexed locales).
+ * All remaining tools and secondary locales stay live and usable for visitors with
+ * `noindex, follow` to preserve crawl budget and prevent Scaled Content Abuse.
  */
 export const LOCALIZED_TOOLS: LocalizedToolEntry[] = buildTier1LocalizedTools(LIVE_TOOL_CONFIGS);
 
@@ -45,11 +51,11 @@ export function getLocalizedToolPath(
 }
 
 /**
- * Returns full 21-language bidirectional hreflang alternates for Tier-1 indexable tools.
- * Returns empty array for Tier-2 tools so Google only receives hreflang clusters for
- * indexable flagship pages.
+ * Returns bidirectional 11-language hreflang alternates (en + 10 core indexed locales)
+ * for Tier-1 indexable tools. Returns empty array for Tier-2 tools so Google never sees
+ * hreflang tags pointing to noindex URLs.
  */
 export function getToolAlternates(tool: Pick<ToolConfig, 'slug' | 'category'>): HreflangAlternate[] {
   if (!isTier1LocalizedTool(tool.slug)) return [];
-  return buildPageAlternates(getToolUrl(tool), SUPPORTED_LOCALES);
+  return buildPageAlternates(getToolUrl(tool), INDEXED_LOCALES);
 }

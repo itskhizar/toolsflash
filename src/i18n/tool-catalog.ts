@@ -517,14 +517,14 @@ export const TOOL_CATALOG_I18N: Record<string, LocaleToolMap> = {
   },
   'chinese-gender-predictor': {
     es: { name: 'Calculadora Tabla China 2027', shortDescription: 'Calcula tu edad lunar china y consulta la tabla china interactiva Niño o Niña.' },
-    zh: { name: '2026–2027 清宫表计算器', shortDescription: '自动换算农历虚岁与受孕月份，查看 18–45 岁交互式传统清宫表（仅供娱乐）。' },
+    zh: { name: '2027 清宫图生男生女预测表', shortDescription: '自动换算农历虚岁与受孕月份，查看 18–45 岁交互式传统清宫表（仅供娱乐）。' },
     hi: { name: 'चाइनीज जेंडर कैलेंडर 2027', shortDescription: 'ऑटोमैटिक चाइनीज लूनर एज और इंटरैक्टिव 18–45 जेंडर चार्ट देखें (मनोरंजन हेतु)।' },
     ar: { name: 'حاسبة الجدول الصيني 2027', shortDescription: 'احسبي العمر القمري الصيني وتصفحي الجدول الصيني التفاعلي (للترفيه فقط).' },
     pt: { name: 'Tabela Chinesa da Gravidez 2027', shortDescription: 'Calcule sua idade lunar chinesa e consulte a tabela interativa Menino ou Menina.' },
     ur: { name: 'چائنیز جینڈر کیلنڈر 2027', shortDescription: 'خودکار چائنیز قمری عمر اور انٹرایکٹو 18–45 چارٹ دیکھیں (صرف تفریح)۔' },
     tr: { name: 'Çin Takvimi Cinsiyet Hesaplama 2027', shortDescription: 'Çin ay yaşı otomatik hesaplamalı 18–45 etkileşimli 2026–2027 Çin takvimi.' },
     tl: { name: 'Chinese Gender Predictor 2027', shortDescription: 'Kalkulahin ang Chinese Lunar Age at tingnan ang interactive 18–45 gender chart.' },
-    id: { name: 'Kalender Kehamilan Cina 2027', shortDescription: 'Hitung usia lunar Cina otomatis dan lihat tabel interaktif 18–45 tahun.' },
+    id: { name: 'Kalender Cina Kehamilan 2027', shortDescription: 'Hitung usia lunar Cina otomatis dan lihat tabel prediksi gender interaktif 18–45 tahun.' },
     fr: { name: 'Calendrier Chinois Grossesse 2027', shortDescription: 'Calculez votre âge lunaire chinois et consultez le tableau interactif 18–45 ans.' },
   },
   'sun-moon-rising-calculator': {

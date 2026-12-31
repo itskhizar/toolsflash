@@ -504,7 +504,7 @@ export const TOOL_CATALOG_WAVE2: Record<string, Wave2ToolMap> = {
     ru: { name: 'Китайский календарь пола ребёнка 2027', shortDescription: 'Авторасчёт лунного возраста матери и интерактивная таблица 18–45 лет.' },
     vi: { name: 'Lịch Vạn Niên Sinh Trai Gái 2027', shortDescription: 'Tự động tính tuổi mụ âm lịch và tra bảng tương tác 18–45 tuổi (tham khảo).' },
     th: { name: 'ปฏิทินจีนทายเพศลูก 2027', shortDescription: 'คำนวณอายุตามจันทรคติจีนอัตโนมัติพร้อมตารางโต้ตอบอายุ 18–45 ปี (เพื่อความบันเทิง)' },
-    it: { name: 'Calendario Cinese Gravidanza 2027', shortDescription: 'Calcolo automatico dell’età lunare cinese e tabella interattiva 18–45.' },
+    it: { name: 'Calendario Cinese Gravidanza 2027 Online', shortDescription: 'Calcolo online automatico dell’età lunare cinese e tabella interattiva 18–45 anni.' },
     bn: { name: 'চাইনিজ জেন্ডার ক্যালেন্ডার ২০২৭', shortDescription: 'স্বয়ংক্রিয় চাইনিজ লুনার বয়স ও ১৮–৪৫ ইন্টারেক্টিভ চার্ট দেখুন (শুধু বিনোদন)।' },
     pl: { name: 'Chiński Kalendarz Płci 2027', shortDescription: 'Automatyczny wiek księżycowy matki i interaktywna tabela 18–45 lat.' },
     ms: { name: 'Kalendar Jantina Cina 2027', shortDescription: 'Kira usia lunar Cina automatik dan semak carta interaktif 18–45 tahun.' },

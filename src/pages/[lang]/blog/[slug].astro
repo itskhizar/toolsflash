@@ -13,6 +13,7 @@ import {
   buildFaqSchema,
 } from '@/lib/seo';
 import {
+  isIndexedLocale,
   isNonDefaultLocale,
   LOCALE_META,
   localizePath,
@@ -73,7 +74,8 @@ const otherNativeGuides = validLocale
 
 const pagePath = validLocale ? `/${validLocale}/blog/${slug}` : `/blog/${slug}`;
 const pageUrl = buildCanonicalUrl(pagePath);
-const alternates = nativeGuide ? getBlogAlternates(nativeGuide.slug) : [];
+const localeIsIndexed = Boolean(validLocale && isIndexedLocale(validLocale));
+const alternates = nativeGuide && localeIsIndexed ? getBlogAlternates(nativeGuide.slug) : [];
 
 const breadcrumbs =
   validLocale && labels
@@ -118,6 +120,7 @@ const nativeSchemas =
       ogImage={nativeGuide.coverImage}
       publishedTime={nativeGuide.publishDate}
       modifiedTime={nativeGuide.publishDate}
+      noindexFollow={!localeIsIndexed}
       locale={validLocale}
       alternates={alternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
       schemas={nativeSchemas}

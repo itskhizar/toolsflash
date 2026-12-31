@@ -3,7 +3,7 @@ import ToolLayout from '@/layouts/ToolLayout.astro';
 import NotFoundPage from '@/components/shared/NotFoundPage.astro';
 import { getRelatedTools, getToolConfigBySlug } from '@/data/tools';
 import { CATEGORIES } from '@/lib/tool-types';
-import { isNonDefaultLocale, type NonDefaultLocale } from '@/i18n/locales';
+import { isIndexedLocale, isNonDefaultLocale, type NonDefaultLocale } from '@/i18n/locales';
 import { buildLocalizedToolConfig, isTier1LocalizedTool } from '@/i18n/flagship-tools';
 
 // All 57 live browser tool islands (code-split per tool by Astro/Vite)
@@ -111,9 +111,12 @@ const localizedConfig =
     ? buildLocalizedToolConfig(baseConfig, validLocale)
     : null;
 const relatedTools = baseConfig ? getRelatedTools(baseConfig.related) : [];
-// Only the 15 Tier-1 flagship tools are indexable in Google across all 10 languages;
-// the other 42 tools remain live & translated for visitors with `noindex, follow` to protect crawl budget.
-const isNoindexFollow = baseConfig ? !isTier1LocalizedTool(baseConfig.slug) : true;
+// Only the 15 Tier-1 flagship tools across the 10 core indexed locales (= 150 pages) are indexable;
+// secondary locales and Tier-2 tools stay live for visitors with `noindex, follow` to prevent Scaled Content Abuse.
+const isNoindexFollow =
+  baseConfig && validLocale
+    ? !(isIndexedLocale(validLocale) && isTier1LocalizedTool(baseConfig.slug))
+    : true;
 ---
 
 {
@@ -177,7 +180,9 @@ const isNoindexFollow = baseConfig ? !isTier1LocalizedTool(baseConfig.slug) : tr
       {localizedConfig.slug === 'weather-forecast' && <WeatherForecast client:idle />}
       {localizedConfig.slug === 'world-clock-timezone-converter' && <WorldClockTimezoneConverter client:idle />}
       {localizedConfig.slug === 'poshan-calculator' && <PoshanCalculator client:idle />}
-      {localizedConfig.slug === 'chinese-gender-predictor' && <ChineseGenderPredictor client:idle />}
+      {localizedConfig.slug === 'chinese-gender-predictor' && (
+        <ChineseGenderPredictor client:idle locale={validLocale} />
+      )}
       {localizedConfig.slug === 'sun-moon-rising-calculator' && <SunMoonRisingCalculator client:idle />}
       {localizedConfig.slug === 'legal-cost-calculator' && <LegalCostCalculator client:idle />}
       {localizedConfig.slug === 'child-support-estimator' && <ChildSupportEstimator client:idle />}

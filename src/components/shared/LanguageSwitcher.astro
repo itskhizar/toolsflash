@@ -77,6 +77,7 @@ const localeLinks = SUPPORTED_LOCALES.map((code) => {
                 <a
                   href={item.href}
                   hreflang={item.hreflang}
+                  title={`${item.nativeName} (${item.englishName})`}
                   aria-current={item.isCurrent ? 'page' : undefined}
                   class:list={[
                     'flex items-center justify-between gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors',
@@ -85,7 +86,9 @@ const localeLinks = SUPPORTED_LOCALES.map((code) => {
                       : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
                   ]}
                 >
-                  <span class="truncate">{item.nativeName}</span>
+                  <span class="truncate">
+                    {item.code === 'zh' ? '中文 (Chinese)' : item.nativeName}
+                  </span>
                   <span class="shrink-0 text-[10px] uppercase opacity-70">{item.code}</span>
                 </a>
               </li>
@@ -108,6 +111,7 @@ const localeLinks = SUPPORTED_LOCALES.map((code) => {
           <a
             href={item.href}
             hreflang={item.hreflang}
+            title={`${item.nativeName} (${item.englishName})`}
             aria-current={item.isCurrent ? 'page' : undefined}
             class:list={[
               'rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
@@ -116,7 +120,7 @@ const localeLinks = SUPPORTED_LOCALES.map((code) => {
                 : 'border-outline-variant bg-surface text-on-surface-variant hover:border-primary hover:text-primary',
             ]}
           >
-            {item.nativeName}
+            {item.code === 'zh' ? '中文 (Chinese)' : item.nativeName}
           </a>
         ))}
       </div>
@@ -138,6 +142,7 @@ const localeLinks = SUPPORTED_LOCALES.map((code) => {
           <a
             href={item.href}
             hreflang={item.hreflang}
+            title={`${item.nativeName} (${item.englishName})`}
             aria-current={item.isCurrent ? 'page' : undefined}
             class:list={[
               'rounded-full border px-3 py-1 font-semibold transition-colors',
@@ -146,7 +151,7 @@ const localeLinks = SUPPORTED_LOCALES.map((code) => {
                 : 'border-outline-variant bg-surface text-on-surface-variant hover:border-primary hover:text-primary',
             ]}
           >
-            {item.nativeName}
+            {item.code === 'zh' ? '中文 (Chinese)' : item.nativeName}
           </a>
         ))}
       </div>

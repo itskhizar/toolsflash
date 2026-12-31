@@ -24,7 +24,7 @@ import {
   buildOrganizationSchema,
   buildWebsiteSchema,
 } from '@/lib/seo';
-import { buildPageAlternates, SUPPORTED_LOCALES } from '@/i18n/locales';
+import { buildPageAlternates, INDEXED_LOCALES } from '@/i18n/locales';
 
 export const prerender = false;
 
@@ -40,7 +40,7 @@ async function getCachedHomeFeed() {
   return fresh;
 }
 
-const homeAlternates = buildPageAlternates('/', SUPPORTED_LOCALES);
+const homeAlternates = buildPageAlternates('/', INDEXED_LOCALES);
 
 Astro.response.headers.set(
   'Cache-Control',

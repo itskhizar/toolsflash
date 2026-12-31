@@ -15,10 +15,8 @@ import {
   buildItemListSchema,
 } from '@/lib/seo';
 import {
-  buildPageAlternates,
   LOCALE_META,
   localizePath,
-  SUPPORTED_LOCALES,
   type SupportedLocale,
 } from '@/i18n/locales';
 import { getLocalizedToolSummary } from '@/i18n/tool-catalog';
@@ -37,7 +35,6 @@ const tools = getToolsByCategory(categorySlug);
 const otherCategories = getActiveCategories().filter((c) => c.slug !== categorySlug);
 const englishPath = `/${category.urlSlug}`;
 const pagePath = localizePath(englishPath, locale);
-const alternates = buildPageAlternates(englishPath, SUPPORTED_LOCALES);
 
 const relatedGuides =
   locale === 'en'
@@ -135,8 +132,8 @@ function formatDate(iso: string): string {
   description={localizedCat.seoDescription}
   canonicalPath={pagePath}
   ogImage={category.coverImage}
+  noindexFollow={locale !== 'en'}
   locale={locale}
-  alternates={alternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
   schemas={schemas}
 >
   <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">

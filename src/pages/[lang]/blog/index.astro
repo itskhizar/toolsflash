@@ -7,11 +7,9 @@ import { getToolUrl } from '@/lib/tool-types';
 import { getAllPublishedPosts } from '@/lib/content';
 import { buildBreadcrumbSchema, buildCollectionPageSchema, buildItemListSchema } from '@/lib/seo';
 import {
-  buildPageAlternates,
   isNonDefaultLocale,
   LOCALE_META,
   localizePath,
-  SUPPORTED_LOCALES,
   type NonDefaultLocale,
 } from '@/i18n/locales';
 import { getLocalizedToolSummary } from '@/i18n/tool-catalog';
@@ -35,7 +33,6 @@ if (!validLocale) {
 const meta = validLocale ? LOCALE_META[validLocale] : null;
 const labels = meta?.labels;
 const pagePath = validLocale ? `/${validLocale}/blog` : '/blog';
-const alternates = validLocale ? buildPageAlternates('/blog', SUPPORTED_LOCALES) : [];
 const nativeGuides = validLocale ? getLocalizedFlagshipBlogsForLocale(validLocale) : [];
 
 const QUICK_SLUGS = [
@@ -113,8 +110,8 @@ const schemas =
       title={labels.blogSeoTitle}
       description={labels.blogSeoDescription}
       canonicalPath={pagePath}
+      noindexFollow={true}
       locale={validLocale}
-      alternates={alternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
       schemas={schemas}
     >
       <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">

@@ -11,7 +11,7 @@ export const cvBuilderConfig: ToolConfig = {
     'Create a multi-page Curriculum Vitae (CV) with optional headshot photo, publications, languages, and references. Export clean A4 or Letter PDF free.',
   h1: 'Free Multi-Page CV Builder (With Optional Photo)',
   intro:
-    'Create a comprehensive, multi-page Curriculum Vitae (CV) with an optional profile photo, research publications, languages, and references—exported cleanly to PDF inside your browser.',
+    'CV Builder creates a comprehensive, multi-page Curriculum Vitae (CV) with an optional profile photo, research publications, languages, and references—exported cleanly to PDF inside your browser.',
   shortDescription: 'Build a multi-page academic or international CV with optional photo and PDF export.',
   icon: 'resume',
   howTo: [

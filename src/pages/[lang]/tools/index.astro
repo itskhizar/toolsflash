@@ -7,11 +7,9 @@ import { LIVE_TOOL_CONFIGS, getActiveCategories, getToolsByCategory } from '@/li
 import { getToolUrl } from '@/lib/tool-types';
 import { buildBreadcrumbSchema, buildCollectionPageSchema, buildItemListSchema } from '@/lib/seo';
 import {
-  buildPageAlternates,
   isNonDefaultLocale,
   LOCALE_META,
   localizePath,
-  SUPPORTED_LOCALES,
   type NonDefaultLocale,
 } from '@/i18n/locales';
 import { getLocalizedToolSummary } from '@/i18n/tool-catalog';
@@ -35,7 +33,6 @@ const meta = validLocale ? LOCALE_META[validLocale] : null;
 const labels = meta?.labels;
 const categories = validLocale ? getActiveCategories() : [];
 const pagePath = validLocale ? `/${validLocale}/tools` : '/tools';
-const alternates = validLocale ? buildPageAlternates('/tools', SUPPORTED_LOCALES) : [];
 
 const breadcrumbs =
   validLocale && labels
@@ -85,9 +82,9 @@ const schemas =
       title={labels.toolsSeoTitle}
       description={labels.toolsSeoDescription}
       canonicalPath={pagePath}
+      noindexFollow={true}
       locale={validLocale}
       noAds
-      alternates={alternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
       schemas={schemas}
     >
       <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">

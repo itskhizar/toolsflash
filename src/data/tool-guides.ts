@@ -1324,6 +1324,105 @@ export const TOOL_GUIDES: Record<string, ToolEducationalGuide> = {
     sourceLinks: [
       { label: 'CFPB Mortgage Loan Estimate Explainer', href: 'https://www.consumerfinance.gov/owning-a-home/loan-estimate/' },
     ],
+    ymylBanner:
+      'For Informational Purposes Only (Not Financial or Lending Advice): Monthly EMI calculations cover principal and interest only and exclude property taxes, insurance, PMI, HOA dues, and lender origination fees. Verify binding terms with a licensed mortgage lender or financial advisor.',
+  },
+
+  'bmi-calculator': {
+    quickAnswer:
+      'Adult Body Mass Index (BMI) equals weight in kilograms divided by height in meters squared (or weight in pounds divided by height in inches squared multiplied by 703). According to the CDC and World Health Organization (WHO), a healthy adult BMI falls between 18.5 and 24.9, while 25.0–29.9 indicates Overweight and 30.0 or above indicates Obese.',
+    semanticEntities: [
+      'Body Mass Index (BMI) Formula',
+      'WHO Adult BMI Categories',
+      'CDC Healthy Weight Range',
+      'Metric vs US Imperial BMI Calculation',
+      'Lean Muscle Mass vs Body Fat Limitation',
+      'Waist-to-Height Ratio',
+      'Pediatric Growth Percentiles vs Adult BMI',
+      'Obesity Screening Metric',
+    ],
+    formulaHeading: 'Standard Metric & US Imperial Adult BMI Formulas',
+    formulaCode:
+      'Metric BMI = Weight (kg) ÷ [ Height (m) ]²   |   US Imperial BMI = [ Weight (lbs) ÷ Height (in)² ] × 703',
+    formulaExplanation:
+      'Both formulas return the identical numerical Body Mass Index score by scaling body weight against height squared. Because adult BMI does not directly measure body-fat percentage or muscle distribution, clinicians use BMI as an initial population-level screening indicator alongside waist circumference, blood pressure, and metabolic lab work.',
+    workedExample: {
+      heading: 'Worked Example: 5 ft 10 in (177.8 cm) Adult Weighing 165 lbs (74.8 kg)',
+      scenario:
+        'An adult checks their Body Mass Index and healthy weight target range in both US Imperial and Metric units.',
+      steps: [
+        'Convert height to inches (70 in) or meters (1.778 m).',
+        'US Imperial Math: (165 ÷ 70²) × 703 = (165 ÷ 4,900) × 703 = 23.7 BMI.',
+        'Metric Math: 74.84 ÷ (1.778 × 1.778) = 74.84 ÷ 3.161 = 23.7 BMI.',
+        'WHO/CDC Classification: 23.7 sits comfortably inside the Normal Weight band (18.5–24.9), with a healthy height-adjusted weight range of roughly 129 to 174 lbs (58.5 to 78.7 kg).',
+      ],
+      resultSummary:
+        'Switching between Imperial and Metric gives identical results and immediately reveals your personalized 18.5–24.9 healthy weight window.',
+    },
+    benchmarkTable: {
+      heading: 'WHO & CDC Adult Body Mass Index (BMI) Classification Table (Ages 20+)',
+      caption: 'Standard adult screening thresholds published by the World Health Organization and US CDC.',
+      columns: ['BMI Range (kg/m²)', 'WHO / CDC Category', 'General Clinical Screening Note'],
+      rows: [
+        ['Below 18.5', 'Underweight', 'May indicate nutritional deficiency or low lean mass—review with a clinician.'],
+        ['18.5 – 24.9', 'Normal / Healthy Weight', 'Associated with lowest baseline cardiometabolic risk in general adult populations.'],
+        ['25.0 – 29.9', 'Overweight', 'Evaluate alongside waist circumference, muscle mass, and blood markers.'],
+        ['30.0 – 34.9', 'Obesity (Class I)', 'Higher cardiometabolic risk; consult a healthcare provider for tailored guidance.'],
+        ['35.0 and above', 'Obesity (Class II–III)', 'Clinical medical evaluation recommended for personalized health planning.'],
+      ],
+    },
+    mistakesHeading: '5 Common BMI Misconceptions to Keep in Mind',
+    commonMistakes: [
+      'Applying adult BMI bands (18.5–24.9) to children or teenagers under age 20—pediatric screening requires age- and sex-specific growth standards such as our WHO Poshan Calculator (0–5 years).',
+      'Ignoring lean muscle mass—strength athletes and bodybuilders often score above 25.0 despite having low body-fat percentages.',
+      'Overlooking body-fat distribution—visceral abdominal fat (waist circumference) predicts metabolic risk much better than scale weight alone.',
+      'Measuring height in shoes or weighing after heavy meals, which can easily swing BMI by 0.5–1.0 points between readings.',
+      'Treating a single BMI number as a medical diagnosis rather than one screening data point to discuss with a doctor.',
+    ],
+    glossaryHeading: 'Key BMI & Health Screening Terms',
+    glossary: [
+      {
+        term: 'Body Mass Index (BMI)',
+        definition: 'A standardized weight-to-height ratio (kg/m²) developed for quick adult population weight screening across Underweight, Normal, Overweight, and Obese bands.',
+      },
+      {
+        term: 'Healthy Weight Range',
+        definition: 'The minimum and maximum body weight corresponding to BMI 18.5 through 24.9 for a person’s exact height.',
+      },
+      {
+        term: 'Visceral vs. Subcutaneous Fat',
+        definition: 'Visceral fat surrounds internal abdominal organs and carries higher cardiovascular risk than subcutaneous fat under the skin—not separately measured by BMI.',
+      },
+      {
+        term: 'Pediatric Growth Z-Score',
+        definition: 'An age- and sex-adjusted standard deviation score used instead of adult BMI cut-offs to evaluate infants and children.',
+      },
+    ],
+    contextualLinks: [
+      {
+        label: 'Poshan Child Growth Monitor (0–5 Years)',
+        href: '/calculators/poshan-calculator',
+        reason: 'Use official WHO 2006 age- and sex-specific Z-scores for children under 5 instead of adult BMI.',
+      },
+      {
+        label: 'Exact Age Calculator',
+        href: '/calculators/age-calculator',
+        reason: 'Calculate exact chronological age in years, months, and days locally.',
+      },
+      {
+        label: 'Unit Converter (kg/lbs & cm/ft)',
+        href: '/calculators/unit-converter',
+        reason: 'Convert clinic weights and heights between imperial and metric systems.',
+      },
+    ],
+    sourcesNote:
+      'Thresholds follow US Centers for Disease Control and Prevention (CDC) and World Health Organization (WHO) adult BMI guidelines.',
+    sourceLinks: [
+      { label: 'CDC: About Adult BMI', href: 'https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html' },
+      { label: 'WHO: Healthy Lifestyle & Body Mass Index', href: 'https://www.who.int/europe/news-room/fact-sheets/item/a-healthy-lifestyle---who-recommendations' },
+    ],
+    ymylBanner:
+      'For Informational Purposes Only (Not Medical Advice): BMI is a general screening ratio that does not measure body fat, muscle mass, bone density, or overall health. Always consult a qualified physician for medical assessment or weight-management advice.',
   },
 
   'compress-image': {

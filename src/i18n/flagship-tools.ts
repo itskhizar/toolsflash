@@ -1,7 +1,7 @@
 import type { ToolCategory, ToolConfig } from '@/lib/tool-types';
 import {
+  INDEXED_NON_DEFAULT_LOCALES,
   LOCALE_META,
-  NON_DEFAULT_LOCALES,
   type NonDefaultLocale,
 } from './locales';
 import { getLocalizedToolSummary } from './tool-catalog';
@@ -1949,13 +1949,14 @@ export interface LocalizedToolEntry {
 }
 
 /**
- * Returns all 300 Tier-1 indexable flagship localized tool entries (15 tools × 20 locales).
+ * Returns all 150 Tier-1 indexable flagship localized tool entries (15 tools × 10 core indexed locales).
+ * Secondary locales remain live for visitors with `noindex, follow` to prevent Scaled Content Abuse.
  */
 export function buildTier1LocalizedTools(liveTools: ToolConfig[]): LocalizedToolEntry[] {
   const tier1Bases = liveTools.filter((t) => isTier1LocalizedTool(t.slug));
   const entries: LocalizedToolEntry[] = [];
   for (const baseConfig of tier1Bases) {
-    for (const locale of NON_DEFAULT_LOCALES) {
+    for (const locale of INDEXED_NON_DEFAULT_LOCALES) {
       entries.push({
         locale,
         baseConfig,

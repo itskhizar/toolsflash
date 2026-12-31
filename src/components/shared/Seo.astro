@@ -71,9 +71,13 @@ const adsEnabled =
       (typeof import.meta !== 'undefined' ? import.meta.env.PUBLIC_ADS_ENABLED : 'false')
   ).toLowerCase() === 'true';
 
-const adsenseClient =
+const adsenseClient = (
   process.env.PUBLIC_ADSENSE_CLIENT ??
-  (typeof import.meta !== 'undefined' ? import.meta.env.PUBLIC_ADSENSE_CLIENT : '');
+  (typeof import.meta !== 'undefined' ? import.meta.env.PUBLIC_ADSENSE_CLIENT : '') ??
+  ''
+).trim();
+
+const hasAdsenseClient = Boolean(adsenseClient);
 
 const gaId =
   process.env.PUBLIC_GA_ID ??
@@ -109,7 +113,8 @@ const pinterestVerification =
 const effectivePinterestVerification =
   pinterestVerification || '97f4c8d2b58222b3e42dad97d0782f06';
 
-const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noindexFollow && !noAds;
+const shouldLoadAds = adsEnabled && hasAdsenseClient && !noindex && !noindexFollow && !noAds;
+const shouldVerifyAdsense = hasAdsenseClient && !noindex;
 ---
 
 <title>{title}</title>
@@ -147,6 +152,16 @@ const shouldLoadAds = adsEnabled && Boolean(adsenseClient) && !noindex && !noind
 <link rel="alternate" type="text/plain" title={`${SITE_NAME} LLMs.txt`} href="/llms.txt" />
 <link rel="alternate" type="text/plain" title={`${SITE_NAME} LLMs Full`} href="/llms-full.txt" />
 {shouldLoadAds && <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />}
+{shouldVerifyAdsense && <meta name="google-adsense-account" content={adsenseClient} />}
+{
+  shouldVerifyAdsense && !shouldLoadAds && (
+    <script
+      async
+      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsenseClient)}`}
+      crossorigin="anonymous"
+    />
+  )
+}
 <meta name="application-name" content={SITE_NAME} />
 <meta name="theme-color" content="#BE123C" />
 {
