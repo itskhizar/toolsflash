@@ -5,7 +5,7 @@ export const cropImageConfig: ToolConfig = {
   name: 'Crop Image',
   category: 'image',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'Free Online Image Cropper — Aspect Ratio & PX | ToolsFlash',
+  seoTitle: 'Crop Image Free — Aspect Ratio & PX | ToolsFlash.org',
   seoDescription:
     'Crop JPG, PNG, and WebP photos free online to 1:1, 4:3, 16:9, or 9:16 aspect ratios or exact pixels. Runs locally in your browser with zero uploads.',
   h1: 'Crop Image Online Free',

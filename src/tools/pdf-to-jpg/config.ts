@@ -5,7 +5,7 @@ export const pdfToJpgConfig: ToolConfig = {
   name: 'PDF to JPG',
   category: 'pdf',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'PDF to JPG Free - Convert PDF to Images | ToolsFlash',
+  seoTitle: 'PDF to JPG & PNG High-Res (ZIP, Local) | ToolsFlash.org',
   seoDescription:
     'Convert PDF pages to high-resolution JPG or PNG images free in your browser. Download single pages or all images in one ZIP—zero uploads or watermarks.',
   h1: 'Convert PDF to JPG Online',

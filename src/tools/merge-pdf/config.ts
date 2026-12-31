@@ -5,7 +5,7 @@ export const mergePdfConfig: ToolConfig = {
   name: 'Merge PDF',
   category: 'pdf',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'Merge PDF Online Free - Combine PDFs Instantly | ToolsFlash',
+  seoTitle: 'Merge PDF Offline (No Upload, Private) | ToolsFlash.org',
   seoDescription:
     'Combine multiple PDF files into one document directly in your browser. Reorder pages, merge instantly, and keep files private with zero uploads.',
   h1: 'Merge PDF Files Online',

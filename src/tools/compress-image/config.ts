@@ -5,7 +5,7 @@ export const compressImageConfig: ToolConfig = {
   name: 'Compress Image',
   category: 'image',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'Compress Image Free - Shrink JPG, PNG & WebP | ToolsFlash',
+  seoTitle: 'Compress Image to 50KB–200KB (Local) | ToolsFlash.org',
   seoDescription:
     'Shrink JPEG, PNG, and WebP file sizes directly in your browser using a fast Web Worker. Adjust quality, max size, and format with zero uploads.',
   h1: 'Compress Image Online (JPG, PNG & WebP)',

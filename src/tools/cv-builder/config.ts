@@ -6,7 +6,7 @@ export const cvBuilderConfig: ToolConfig = {
   category: 'pdf',
   badge: 'CV PDF',
   privacyBadge: 'Built in your browser - zero uploads',
-  seoTitle: 'Free CV Builder Online With Photo (No Signup) | ToolsFlash',
+  seoTitle: 'Free Multi-Page CV Builder With Photo | ToolsFlash.org',
   seoDescription:
     'Create a multi-page Curriculum Vitae (CV) with optional headshot photo, publications, languages, and references. Export clean A4 or Letter PDF free.',
   h1: 'Free Multi-Page CV Builder (With Optional Photo)',

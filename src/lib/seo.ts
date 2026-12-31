@@ -91,13 +91,20 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       'Privacy-First Web Utilities',
     ],
     description: SITE_MISSION,
+    disambiguatingDescription:
+      'Official ToolsFlash.org (https://toolsflash.org), an independent open-web platform founded by Khizar Ahmad offering 57 client-side browser utilities in 21 languages and original human-written guides; unaffiliated with toolsflash.com or other similarly named domains.',
     url: siteUrl,
+    brand: {
+      '@type': 'Brand',
+      name: 'ToolsFlash.org',
+      url: siteUrl,
+    },
     founder: {
       '@type': 'Person',
       '@id': `${siteUrl}/blog/author/khizar#person`,
       name: 'Khizar Ahmad',
       url: `${siteUrl}/blog/author/khizar`,
-      sameAs: ['https://github.com/itskhizar'],
+      sameAs: ['https://github.com/itskhizar', 'https://khizarahmad.com'],
     },
     sameAs: ['https://github.com/itskhizar/toolsflash'],
     logo: {
@@ -473,14 +480,6 @@ export function buildArticleSchema(opts: {
     ...(uniqueKeywords.length > 0 ? { keywords: uniqueKeywords.join(', ') } : {}),
     ...(aboutNodes.length > 0 ? { about: aboutNodes } : {}),
     ...(mentionNodes.length > 0 ? { mentions: mentionNodes } : {}),
-    ...(speakableSelectors.length > 0
-      ? {
-          speakable: {
-            '@type': 'SpeakableSpecification',
-            cssSelector: speakableSelectors,
-          },
-        }
-      : {}),
     author: {
       '@type': 'Person',
       name: opts.authorName,
@@ -503,7 +502,10 @@ export function buildArticleSchema(opts: {
     },
     speakable: {
       '@type': 'SpeakableSpecification',
-      cssSelector: ['h1', '.prose-content > p:first-of-type'],
+      cssSelector:
+        speakableSelectors.length > 0
+          ? speakableSelectors
+          : ['h1', '.prose-content > p:first-of-type'],
     },
   };
 }
@@ -514,8 +516,10 @@ export function buildWebsiteSchema(): Record<string, unknown> {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${siteUrl}/#website`,
-    name: SITE_NAME,
-    alternateName: ['Tools Flash', 'ToolsFlash.org', 'toolsflash'],
+    name: 'ToolsFlash.org',
+    alternateName: ['ToolsFlash', 'Tools Flash', 'toolsflash.org'],
+    disambiguatingDescription:
+      'Official ToolsFlash.org by Khizar Ahmad — 57 local browser tools in 21 languages and 24 practical tutorials (unaffiliated with toolsflash.com).',
     url: siteUrl,
     inLanguage: 'en-US',
     description: SITE_MISSION,

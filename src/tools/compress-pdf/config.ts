@@ -6,7 +6,7 @@ export const compressPdfConfig: ToolConfig = {
   category: 'pdf',
   badge: 'Popular',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'Compress PDF Without Losing Quality Free | ToolsFlash',
+  seoTitle: 'Compress PDF Under 1MB–2MB (No Upload) | ToolsFlash.org',
   seoDescription:
     'Compress PDF without losing quality directly in your browser. Reduce PDF file size under 2 MB or 1 MB with zero server uploads and instant download.',
   h1: 'Compress PDF Online Free',

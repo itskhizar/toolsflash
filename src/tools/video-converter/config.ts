@@ -10,7 +10,7 @@ export const videoConverterConfig: ToolConfig = {
   library: 'ffmpeg.wasm',
   applicationCategory: 'MultimediaApplication',
   privacyBadge: 'Media stays local — FFmpeg WASM loads once',
-  seoTitle: 'Free Browser Video Converter — MP4, MOV, WebM | ToolsFlash',
+  seoTitle: 'Browser Video Converter (FFmpeg Local) | ToolsFlash.org',
   seoDescription:
     'Convert MOV, AVI, MKV, WebM, and MP4 videos locally in your browser with FFmpeg WebAssembly. Free H.264/AAC video converter with zero uploads.',
   h1: 'Free Browser Video Converter (MP4, WebM, MOV, MKV)',

@@ -1,8 +1,8 @@
 {
-  "name": "ToolsFlash",
-  "short_name": "ToolsFlash",
-  "description": "Free, fast, private browser tools for PDF, images, video, audio, calculators, developer utilities, and CSV/Excel files.",
-  "start_url": "/",
+  "name": "ToolsFlash.org — 57 Local Browser Tools",
+  "short_name": "ToolsFlash.org",
+  "description": "Official ToolsFlash.org: 57 free, zero-upload browser tools for PDF, images, video, audio, calculators, developer utilities, and CSV/Excel in 21 languages.",
+  "start_url": "/?source=pwa",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#BE123C",

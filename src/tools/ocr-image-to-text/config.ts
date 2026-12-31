@@ -6,7 +6,7 @@ export const ocrImageToTextConfig: ToolConfig = {
   category: 'text',
   badge: 'OCR',
   privacyBadge: 'Image stays local — language data loads on demand',
-  seoTitle: 'OCR Online Image to Text Free - Extract Text | ToolsFlash',
+  seoTitle: 'OCR Image to Text Online (No Upload) | ToolsFlash.org',
   seoDescription:
     'Free online OCR image to text converter. Extract editable text from JPG, PNG screenshots, receipts, and scanned pages locally in your browser—zero uploads.',
   h1: 'Image to Text Converter (Free Online OCR)',

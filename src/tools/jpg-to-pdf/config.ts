@@ -5,7 +5,7 @@ export const jpgToPdfConfig: ToolConfig = {
   name: 'JPG to PDF',
   category: 'pdf',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'JPG to PDF Free - Convert Images to PDF | ToolsFlash',
+  seoTitle: 'JPG to PDF Free — A4 & Letter (Local) | ToolsFlash.org',
   seoDescription:
     'Convert JPG, JPEG, PNG, and WebP images into one clean PDF right in your browser. Customize A4/Letter size, orientation, and margins with zero uploads.',
   h1: 'Convert JPG & Images to PDF',

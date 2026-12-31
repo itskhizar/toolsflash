@@ -6,7 +6,7 @@ export const emailAliasGeneratorConfig: ToolConfig = {
   category: 'developer',
   badge: 'Privacy',
   privacyBadge: 'Generated in your browser - zero uploads',
-  seoTitle: 'Email Alias Generator Free - Plus & Dot Aliases | ToolsFlash',
+  seoTitle: 'Gmail Alias Generator (Plus & Dot) | ToolsFlash.org',
   seoDescription:
     'Generate private Gmail dot variations and plus (+) email aliases in your browser. Filter spam, organize newsletters, and track signups privately.',
   h1: 'Email Alias Generator (Plus & Dot Privacy Aliases)',

@@ -6,7 +6,7 @@ export const pdfToWordConfig: ToolConfig = {
   category: 'pdf',
   badge: 'Popular',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'PDF to Word Converter Free - Export .docx | ToolsFlash',
+  seoTitle: 'PDF to Word (.docx) Free — No Upload | ToolsFlash.org',
   seoDescription:
     'Convert text-based PDF documents into editable Microsoft Word (.docx) files directly in your browser. Zero uploads, clean paragraphs and page breaks.',
   h1: 'Convert PDF to Word (.docx) Online',

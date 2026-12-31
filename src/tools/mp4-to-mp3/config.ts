@@ -10,7 +10,7 @@ export const mp4ToMp3Config: ToolConfig = {
   library: 'ffmpeg.wasm',
   applicationCategory: 'MultimediaApplication',
   privacyBadge: 'Media stays local — FFmpeg WASM loads once',
-  seoTitle: 'MP4 to MP3 Converter Online Free - No Uploads | ToolsFlash',
+  seoTitle: 'MP4 to MP3 Converter (128–320k, Local) | ToolsFlash.org',
   seoDescription:
     'Convert MP4, MOV, MKV, and WebM videos into crisp MP3 audio files at 128k to 320k bitrate locally in your browser using FFmpeg WebAssembly.',
   h1: 'MP4 to MP3 Audio Converter Online',

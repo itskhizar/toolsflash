@@ -5,6 +5,7 @@ import GuidesFeed from '@/components/shared/GuidesFeed.astro';
 import AdSlot from '@/components/shared/AdSlot.astro';
 import Faq from '@/components/shared/Faq.astro';
 import CommunityCta from '@/components/shared/CommunityCta.astro';
+import PinnedToolsBar from '@/components/shared/PinnedToolsBar.astro';
 import {
   getActiveCategories,
   getToolConfigBySlug,
@@ -121,8 +122,8 @@ const schemas = [
 ---
 
 <BaseLayout
-  title="ToolsFlash — Free Online PDF, Image, Video & Excel Tools"
-  description="ToolsFlash (toolsflash.org) offers 57 free browser tools with zero uploads: merge & compress PDFs, shrink images, convert MP4 to MP3 & split Excel."
+  title="ToolsFlash.org — 57 Local Browser Tools in 21 Languages"
+  description="Official ToolsFlash.org by Khizar Ahmad: 57 zero-upload browser PDF, image, video, calculator & dev tools in 21 languages plus 24 practical tutorials."
   canonicalPath="/"
   noindexFollow={isFilteredVariant}
   alternates={homeAlternates.map((a) => ({ hreflang: a.hreflang, href: a.href }))}
@@ -141,13 +142,13 @@ const schemas = [
         class="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-container px-4 py-1 text-xs font-semibold text-on-primary-container"
       >
         <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
-        ToolsFlash.org &bull; One Platform. Every Tool You Need.
+        Official ToolsFlash.org &bull; 57 Local Tools &bull; 21 Languages &bull; 24 Guides
       </div>
 
       <h1
         class="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12]"
       >
-        ToolsFlash: Free Tools for{' '}
+        ToolsFlash.org: Free Tools for{' '}
         <span
           id="tf-hero-rotator"
           class="inline-grid align-bottom text-left"
@@ -274,6 +275,9 @@ const schemas = [
           ))
         }
       </div>
+
+      <!-- Personalized Local Pinned Favorites & Recent Tools (Returning Visitors) -->
+      <PinnedToolsBar />
 
       <!-- Quick Category Shortcuts -->
       <nav

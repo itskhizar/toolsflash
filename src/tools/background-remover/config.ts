@@ -6,7 +6,7 @@ export const backgroundRemoverConfig: ToolConfig = {
   category: 'image',
   badge: 'Popular',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'Background Remover & Image Color Changer Free | ToolsFlash',
+  seoTitle: 'Remove Image Background & Color Free | ToolsFlash.org',
   seoDescription:
     'Remove white or solid backgrounds, change PNG/JPG background colors, and export transparent PNGs free in your browser. Zero uploads or watermarks.',
   h1: 'Free Online Background Remover',

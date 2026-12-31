@@ -5,7 +5,7 @@ export const resizeImageConfig: ToolConfig = {
   name: 'Resize Image',
   category: 'image',
   privacyBadge: 'Processed in your browser - no uploads',
-  seoTitle: 'Resize Image Free - Exact Pixels & Presets | ToolsFlash',
+  seoTitle: 'Resize Image by Exact Pixels & Ratios | ToolsFlash.org',
   seoDescription:
     'Resize JPG, PNG, and WebP photos by pixels, percentage, or social media presets right in your browser. Lock aspect ratio with zero uploads.',
   h1: 'Resize Image Online Free',
