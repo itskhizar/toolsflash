@@ -56,7 +56,7 @@ export const aiTokenCostCalculatorConfig: ToolConfig = {
       a: 'Yes. ToolsFlash runs all token counting and pricing arithmetic 100% locally in your browser with zero server calls or prompt logging.',
     },
   ],
-  related: ['json-formatter', 'word-counter', 'regex-tester', 'csv-to-json'],
+  related: ['ai-prompt-builder', 'code-playground', 'json-formatter', 'word-counter', 'regex-tester', 'utm-roas-calculator'],
   keywords: [
     'ai token cost calculator',
     'llm api pricing calculator',

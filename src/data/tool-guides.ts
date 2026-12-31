@@ -1519,6 +1519,196 @@ export const TOOL_GUIDES: Record<string, ToolEducationalGuide> = {
       { label: 'web.dev: Optimize Images for Core Web Vitals (LCP)', href: 'https://web.dev/articles/optimize-lcp' },
     ],
   },
+
+  'code-playground': {
+    quickAnswer:
+      'A browser-side HTML, CSS, and JavaScript code playground compiles your markup, styles, and scripts into an isolated HTML5 iframe using the srcdoc attribute and sandbox="allow-scripts" (without allow-same-origin). This lets you prototype responsive layouts, inspect live console.log output via postMessage, and export a standalone .html file 100% locally with zero backend containers or login walls.',
+    semanticEntities: [
+      'HTML5 iframe srcdoc Sandbox',
+      'Opaque Origin Script Isolation',
+      'Window postMessage Console Bridge',
+      'Responsive CSS Grid and Flexbox Viewport Testing',
+      'Standalone Single-File HTML5 Export',
+      'Client-Side Front-End Prototyping',
+      'DOM Event Debugging',
+      'Cross-Site Scripting Prevention',
+    ],
+    formulaHeading: 'Sandboxed Browser Execution Model & Security Boundary',
+    formulaCode:
+      '<iframe sandbox="allow-scripts" srcdoc="HTML + CSS + JS">  →  Opaque Unique Origin (Zero Cookie / localStorage / Parent DOM Access)',
+    formulaExplanation:
+      'Standard web pages share cookies and storage across same-origin frames. By rendering user code inside an iframe with sandbox="allow-scripts" and deliberately omitting allow-same-origin, the browser assigns the preview an opaque null origin. Your JavaScript runs natively at full V8/SpiderMonkey speed while staying strictly quarantined from ToolsFlash cookies, storage, and navigation.',
+    workedExample: {
+      heading: 'Worked Example: Prototyping & Exporting a Responsive 375px Mobile Card',
+      scenario:
+        'A front-end developer wants to test a responsive CSS Grid pricing or KPI tile layout across desktop, tablet, and mobile screens before merging into a React or Astro app.',
+      steps: [
+        'Select the Responsive CSS Grid starter template (or paste your HTML markup into index.html and rules into styles.css).',
+        'Toggle between Desktop (100%), Tablet (768px), and Mobile (375px) viewport controls to confirm grid columns stack cleanly without horizontal overflow.',
+        'Add interactive button click handlers in script.js and verify DOM state transitions inside the Sandbox Console below.',
+        'Click Export .html to download a clean, zero-dependency HTML5 file with no editor wrapper code attached.',
+      ],
+      resultSummary:
+        'Testing layout edge cases in an isolated local sandbox takes seconds and avoids spinning up a full npm dev server for quick UI experiments.',
+    },
+    benchmarkTable: {
+      heading: 'Browser Sandbox vs. Cloud IDE Containers: When to Use Which',
+      caption: 'Honest comparison of local HTML5 sandboxes versus server-hosted cloud workspaces.',
+      columns: ['Capability', 'ToolsFlash Local Sandbox (Zero Server)', 'Cloud Container IDEs (Remote VPS)'],
+      rows: [
+        ['Startup Speed', 'Instant (<50 ms, zero boot queue)', '5–30 seconds container cold start'],
+        ['Privacy & Code Confidentiality', '100% stays in local browser RAM', 'Source uploaded to remote cloud servers'],
+        ['Account / Pricing', 'Free, zero signup, unlimited runs', 'Login required; compute-minute limits'],
+        ['Supported Languages', 'HTML5, CSS3, ES2024 JS, SVG, Canvas', 'Node.js, Python, Docker, backend databases'],
+        ['Offline Standalone Export', '1-click clean single-file .html download', 'Requires git export or archive download'],
+      ],
+    },
+    mistakesHeading: '5 Front-End Prototyping Mistakes to Watch For in Browser Sandboxes',
+    commonMistakes: [
+      'Leaving Auto-run checked while typing a while(true) loop—uncheck Auto-run before editing complex loops so an unfinished termination condition does not stall the preview frame.',
+      'Writing closing </script> text literals inside JavaScript strings—ToolsFlash automatically escapes closing script tags so your preview never terminates prematurely.',
+      'Testing CSS solely at desktop width without toggling the 375px Mobile preview to catch overflowing tables or clipped fixed-width containers.',
+      'Expecting localStorage or parent cookies to work inside a strict opaque-origin sandbox—use in-memory variables when prototyping isolated components.',
+      'Pasting proprietary production code into public cloud pen sites where drafts default to public indexed URLs.',
+    ],
+    glossaryHeading: 'Key Browser Sandbox & Front-End Terms',
+    glossary: [
+      {
+        term: 'iframe sandbox Attribute',
+        definition: 'An HTML5 security directive restricting what embedded frames can do; using only allow-scripts runs JS inside a quarantined opaque origin with zero access to the parent site.',
+      },
+      {
+        term: 'srcdoc Document',
+        definition: 'An HTML5 iframe property that injects inline HTML markup directly from local browser memory without making an external HTTP request.',
+      },
+      {
+        term: 'Window.postMessage()',
+        definition: 'The standard cross-origin browser messaging API used here to safely relay console.log and runtime error strings from the isolated preview frame to the Sandbox Console.',
+      },
+      {
+        term: 'Responsive Breakpoint',
+        definition: 'Viewport width thresholds (commonly 375px mobile, 768px tablet, and 1280px+ desktop) where CSS media queries and Grid layouts adapt.',
+      },
+    ],
+    contextualLinks: [
+      {
+        label: 'JSON Formatter & Validator',
+        href: '/developer-tools/json-formatter',
+        reason: 'Validate and pretty-print mock API JSON fixtures before pasting them into your playground script.',
+      },
+      {
+        label: 'JavaScript Regex Tester',
+        href: '/developer-tools/regex-tester',
+        reason: 'Debug regular expressions and named capture groups visually before wiring them into JS validation.',
+      },
+      {
+        label: 'AI Prompt Formatter & PII Scrubber',
+        href: '/developer-tools/ai-prompt-builder',
+        reason: 'Scrub secrets and format clean XML/Markdown coding prompts locally before asking an AI assistant.',
+      },
+    ],
+    sourcesNote:
+      'Sandbox isolation follows the WHATWG HTML Living Standard iframe sandbox specification and MDN Window.postMessage security guidelines.',
+    sourceLinks: [
+      { label: 'MDN: HTML <iframe> sandbox Security', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe#sandbox' },
+      { label: 'MDN: Window.postMessage() API', href: 'https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage' },
+    ],
+  },
+
+  'ai-prompt-builder': {
+    quickAnswer:
+      'Before pasting logs, code, or customer notes into any external AI assistant, formatting structured prompts (Role, Context, Task, Constraints, Output Format), masking PII and leaked API keys locally with reversible placeholders ([EMAIL_1], [API_KEY_1]), and splitting long transcripts into token-budgeted chunks with overlap prevents accidental data leaks and dramatically improves LLM accuracy—100% locally in your browser.',
+    semanticEntities: [
+      'Structured XML Prompt Engineering',
+      'Local PII and Secret Redaction',
+      'Reversible Placeholder Tokenization',
+      'API Key Leak Prevention (sk-, AIza, AKIA, ghp_)',
+      'LLM Context-Window Chunk Splitting',
+      'Chunk Overlap Continuity',
+      'OWASP Top 10 for LLM Applications',
+      'BPE Token Budget Planning',
+    ],
+    formulaHeading: 'Chunk Token Budgeting & Reversible Local Redaction Pipeline',
+    formulaCode:
+      'Effective New Tokens / Chunk = Max Chunk Tokens − Overlap Tokens  |  Local Scrub → Safe External LLM Call → Local Placeholder Restore',
+    formulaExplanation:
+      'Enterprise security incidents frequently occur when engineers paste raw stack traces, JWT bearer tokens, AWS keys (AKIA...), or customer emails directly into third-party chat boxes. Running deterministic regex redaction locally inside your browser replaces each unique secret with a numbered token like [API_KEY_1] while keeping the restoration dictionary exclusively in temporary local RAM—allowing you to paste the model’s response back and restore original values safely without ever exposing secrets over the wire.',
+    workedExample: {
+      heading: 'Worked Example: Scrubbing a Production Incident Log Before LLM Root-Cause Analysis',
+      scenario:
+        'An engineer needs help diagnosing a 3-paragraph incident trace containing a customer email (alice.chen@acme-corp.example), a leaked OpenAI key (sk-proj-...), an AWS access key (AKIA...), and an internal IPv4 address.',
+      steps: [
+        'Paste the raw incident log into Tab 2 (PII & Secret Scrubber) with Emails, API Keys, JWTs, Phones, IPv4, and SSN/Cards checked.',
+        'Verify the Local Redaction Audit pills: every structured secret is swapped to [EMAIL_1], [API_KEY_1], [API_KEY_2], and [IP_ADDR_1]—zero network requests fired.',
+        'Copy the Safe Redacted Prompt into Tab 1 (Prompt Formatter) or directly into your preferred AI assistant to request a root-cause fix.',
+        'Paste the assistant’s drafted customer reply or config patch into the optional Local Restore box to swap [EMAIL_1] back cleanly on your own device.',
+      ],
+      resultSummary:
+        'You get full LLM troubleshooting productivity while keeping customer PII, bearer tokens, and cloud keys strictly off third-party training and logging pipelines.',
+    },
+    benchmarkTable: {
+      heading: 'Prompt Structure Formats & Common Secret Patterns Detected Locally',
+      caption: 'Choose the prompt syntax suited to your target model and verify which patterns regex redaction covers automatically.',
+      columns: ['Format / Secret Type', 'Pattern / Syntax', 'Best Use Case'],
+      rows: [
+        ['XML Delimited Prompt', '<role>, <context>, <task>, <constraints>', 'Best separation of instructions vs. untrusted context (Claude, Gemini, complex agents).'],
+        ['Markdown Sections', '## Role, ## Context, ## Constraints', 'Clean, human-readable prompts across ChatGPT, docs, and team prompt libraries.'],
+        ['JSON Messages Array', '{ "messages": [{ "role": "system" }, ...] }', 'Drop-in payload structure for standard REST chat-completions APIs.'],
+        ['Cloud & AI API Keys', 'sk-*, sk-ant-*, AIza*, AKIA*, ghp_*, xox*', 'Catches OpenAI, Anthropic, Google, AWS IAM, GitHub, and Slack tokens locally.'],
+        ['JWT & Customer PII', 'eyJ... JWTs · Emails · US Phones · IPv4 · SSN', 'Masks auth headers and structured customer records before external sharing.'],
+      ],
+    },
+    mistakesHeading: '5 Prompt Engineering & AI Privacy Mistakes Developers Make',
+    commonMistakes: [
+      'Pasting raw .env files, Authorization: Bearer JWT headers, or production stack traces into cloud chat windows before scrubbing credentials.',
+      'Mixing system instructions and raw pasted customer text without clear XML or Markdown delimiters, increasing prompt-injection confusion.',
+      'Splitting a 40-page transcript cleanly by character count mid-sentence with zero overlap, causing the LLM to lose speaker names and definitions between parts.',
+      'Assuming automated regex catches 100% of sensitive data—always scan redacted text once manually for internal codenames, street addresses, or freeform person names.',
+      'Uploading proprietary prompts to online "BYO API key" wrappers instead of keeping keys in your own trusted IDE or server environment.',
+    ],
+    glossaryHeading: 'Key Prompt Engineering & AI Security Terms',
+    glossary: [
+      {
+        term: 'PII Redaction (De-Identification)',
+        definition: 'Replacing Personally Identifiable Information (emails, phone numbers, SSNs, IP addresses) with neutral placeholders prior to sharing text with external tools.',
+      },
+      {
+        term: 'XML Tag Prompt Delimiters',
+        definition: 'Semantic XML wrappers (<context>, <task>, <constraints>) recommended by leading LLM labs to help models separate instructions from raw input data.',
+      },
+      {
+        term: 'Chunk Overlap Tokens',
+        definition: 'A small trailing window of tokens repeated at the start of the next text chunk so cross-boundary concepts remain intact during multi-part analysis.',
+      },
+      {
+        term: 'Prompt Injection Boundary',
+        definition: 'A structural separation preventing untrusted text inside a document or ticket from overriding the core system instructions.',
+      },
+    ],
+    contextualLinks: [
+      {
+        label: 'AI Token & LLM API Cost Calculator',
+        href: '/developer-tools/ai-token-cost-calculator',
+        reason: 'Forecast monthly GPT, Claude, Gemini, and DeepSeek API spend for your formatted prompt size.',
+      },
+      {
+        label: 'Live Browser Code Playground',
+        href: '/developer-tools/code-playground',
+        reason: 'Test HTML, CSS, and JavaScript snippets generated from your prompts inside a safe isolated iframe.',
+      },
+      {
+        label: 'JSON Formatter & Validator',
+        href: '/developer-tools/json-formatter',
+        reason: 'Validate structured JSON outputs and minify tool schemas locally.',
+      },
+    ],
+    sourcesNote:
+      'Prompt structuring and sensitive-data prevention practices follow OWASP Top 10 for LLM Applications (LLM02 Sensitive Information Disclosure) and official Anthropic/OpenAI prompt-structuring documentation.',
+    sourceLinks: [
+      { label: 'OWASP Top 10 for LLM Applications', href: 'https://genai.owasp.org/llm-top-10/' },
+      { label: 'Anthropic: Use XML Tags to Structure Prompts', href: 'https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/use-xml-tags' },
+    ],
+  },
 };
 
 export function getToolGuide(slug: string): ToolEducationalGuide | undefined {

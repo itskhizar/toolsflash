@@ -66,6 +66,18 @@ import { buildUtmUrl, calculateAdRoas, utmBatchToCsv } from '@/tools/utm-roas-ca
 import { generateNdaDraft, generatePrivacyPolicy } from '@/tools/privacy-policy-nda-generator/logic';
 import { calculateSolarSavings, solarScheduleToCsv } from '@/tools/solar-savings-calculator/logic';
 import {
+  buildSandboxedPreviewDoc,
+  buildStandaloneHtml,
+  computePlaygroundStats,
+  escapeClosingScript,
+} from '@/tools/code-playground/logic';
+import {
+  formatStructuredPrompt,
+  restoreScrubbedText,
+  scrubPiiAndSecrets,
+  splitIntoContextChunks,
+} from '@/tools/ai-prompt-builder/logic';
+import {
   buildArticleSchema,
   buildDefinedTermSetSchema,
   buildProfilePageSchema,
@@ -189,8 +201,8 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     expect(LOCALE_META.th.dir).toBe('ltr');
     expect(LOCALE_META.bn.dir).toBe('ltr');
 
-    // Every single live tool has idiomatic native name & description in ALL 20 non-English locales (64 x 20 = 1,280)
-    expect(LIVE_TOOL_CONFIGS.length).toBeGreaterThanOrEqual(64);
+    // Every single live tool has idiomatic native name & description in ALL 20 non-English locales (66 x 20 = 1,320)
+    expect(LIVE_TOOL_CONFIGS.length).toBeGreaterThanOrEqual(66);
     for (const tool of LIVE_TOOL_CONFIGS) {
       for (const locale of NON_DEFAULT_LOCALES) {
         const summary = getLocalizedToolSummary(tool, locale);
@@ -564,9 +576,9 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     expect(solarScheduleToCsv(solar)).toContain('Year,Production (kWh)');
   });
 
-  it('validates all 15 semantic educational tool guides and DefinedTermSet schema generation', () => {
+  it('validates all 17 semantic educational tool guides and DefinedTermSet schema generation', () => {
     const slugs = Object.keys(TOOL_GUIDES);
-    expect(slugs).toHaveLength(15);
+    expect(slugs).toHaveLength(17);
     const liveSlugs = new Set(LIVE_TOOL_CONFIGS.map((t) => t.slug));
 
     for (const slug of slugs) {
@@ -603,5 +615,73 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
       mentions: TOOL_GUIDES['freelance-tax-calculator'].semanticEntities,
     });
     expect((appWithMentions.mentions as Array<Record<string, unknown>>).length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('builds safe sandboxed iframe previews and standalone HTML exports in Live Code Playground', () => {
+    expect(escapeClosingScript('const s = "</script>";')).toBe('const s = "<\\/script>";');
+    const standalone = buildStandaloneHtml('<h1>Hi</h1>', 'h1 { color: red; }', 'console.log(1);');
+    expect(standalone).toContain('<!doctype html>');
+    expect(standalone).toContain('<h1>Hi</h1>');
+    expect(standalone).toContain('h1 { color: red; }');
+    expect(standalone).not.toContain('tfPlayground');
+
+    const sandboxDoc = buildSandboxedPreviewDoc('<p>Ok</p>', '', 'console.log("hi");', 'ch-1');
+    expect(sandboxDoc).toContain('tfPlayground');
+    expect(sandboxDoc).toContain('"ch-1"');
+
+    const stats = computePlaygroundStats('<div>a</div>', 'body{}', 'let x=1;\nlet y=2;');
+    expect(stats.totalBytes).toBeGreaterThan(20);
+    expect(stats.lines).toBe(4);
+  });
+
+  it('formats XML/Markdown/JSON prompts, scrubs & restores PII/API keys locally, and splits context chunks', () => {
+    const xmlRes = formatStructuredPrompt({
+      role: 'Senior Engineer',
+      context: 'Astro app',
+      task: 'Optimize LCP',
+      constraints: 'No heavy libs\nKeep under 100KB',
+      outputFormatSpec: 'Bullet list',
+      exampleInput: '',
+      exampleOutput: '',
+      format: 'xml',
+    });
+    expect(xmlRes.output).toContain('<role>');
+    expect(xmlRes.output).toContain('<constraints>');
+    expect(xmlRes.tokens).toBeGreaterThan(10);
+
+    const jsonRes = formatStructuredPrompt({
+      role: 'Reviewer',
+      context: '',
+      task: 'Audit code',
+      constraints: '',
+      outputFormatSpec: '',
+      exampleInput: 'bad()',
+      exampleOutput: 'good()',
+      format: 'json',
+    });
+    expect(JSON.parse(jsonRes.output).messages).toHaveLength(4);
+
+    const raw =
+      'Contact jane@demo.example or 415-555-0198 with key sk-proj-1234567890abcdef123456 and AWS AKIAIOSFODNN7EXAMPLE from 10.0.0.42.';
+    const scrubbed = scrubPiiAndSecrets(raw, {
+      emails: true,
+      phones: true,
+      apiKeys: true,
+      ipv4: true,
+      ssnAndCards: true,
+      jwtTokens: true,
+    });
+    expect(scrubbed.totalReplacements).toBe(5);
+    expect(scrubbed.redactedText).toContain('[EMAIL_1]');
+    expect(scrubbed.redactedText).toContain('[API_KEY_1]');
+    expect(scrubbed.redactedText).not.toContain('jane@demo.example');
+    expect(scrubbed.redactedText).not.toContain('AKIAIOSFODNN7EXAMPLE');
+    expect(restoreScrubbedText(scrubbed.redactedText, scrubbed.restoreMap)).toBe(raw);
+
+    const doc = Array.from({ length: 12 }, (_, i) => `Paragraph ${i + 1}: ` + 'word '.repeat(60)).join('\n\n');
+    const chunks = splitIntoContextChunks(doc, 180, 40, true);
+    expect(chunks.length).toBeGreaterThanOrEqual(4);
+    expect(chunks[0].wrappedText).toContain('[Part 1 of');
+    expect(chunks[1].text).toContain('Paragraph');
   });
 });

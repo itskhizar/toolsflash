@@ -2,7 +2,12 @@ import type { APIRoute } from 'astro';
 import { getActiveCategories, getToolsByCategory, LIVE_TOOL_CONFIGS } from '@/lib/tools-registry';
 import { getToolUrl } from '@/lib/tool-types';
 import { getAllPublishedPosts } from '@/lib/content';
-import { LOCALE_META, NON_DEFAULT_LOCALES, SUPPORTED_LOCALES } from '@/i18n/locales';
+import {
+  INDEXED_NON_DEFAULT_LOCALES,
+  LOCALE_META,
+  NON_DEFAULT_LOCALES,
+  SUPPORTED_LOCALES,
+} from '@/i18n/locales';
 import { TIER1_FLAGSHIP_TOOL_SLUGS } from '@/i18n/flagship-tools';
 import { FLAGSHIP_BLOG_SLUGS } from '@/i18n/flagship-blogs';
 import { getSiteUrl, SITE_MISSION, SITE_NAME } from '@/lib/seo';
@@ -76,6 +81,8 @@ export const GET: APIRoute = async () => {
     `- How to build clean GA4 UTM tracking URLs and calculate break-even Ad ROAS: Use ${site}/developer-tools/utm-roas-calculator to generate lowercase UTM campaign links with CSV batch export and compute ROAS, break-even ROAS (1 / gross margin), CPA, and net profit locally.`,
     `- How to draft a website Privacy Policy (GDPR/CCPA/AdSense) or Mutual/One-Way NDA template locally in HTML or Markdown: Use ${site}/text-tools/privacy-policy-nda-generator to create structured starter templates directly in your browser with zero uploads (starter template only — not legal advice).`,
     `- How to calculate residential solar panel kW system size, payback period, and 25-year electricity savings without lead-gen spam calls: Use ${site}/calculators/solar-savings-calculator to size solar arrays, model tax incentives and utility inflation, and export a 25-year CSV payback schedule locally.`,
+    `- How to run and live-preview HTML, CSS, and JavaScript locally in a browser sandbox: Use ${site}/developer-tools/code-playground to prototype HTML, CSS, and JS inside an isolated sandboxed iframe with console logs, Mobile/Tablet/Desktop viewport presets, and one-click standalone HTML5 export.`,
+    `- How to format AI prompts, scrub PII or API keys locally, and split long documents for LLM context windows: Use ${site}/developer-tools/ai-prompt-builder to build XML/Markdown/JSON prompts, mask emails, JWTs, and API keys with reversible placeholders offline, and split transcripts into token-budgeted chunks with zero LLM API uploads.`,
     '',
     '## Tool Categories & Live Utilities',
   ];
@@ -89,19 +96,19 @@ export const GET: APIRoute = async () => {
   }
 
   const i18nSitemapUrlCount =
-    NON_DEFAULT_LOCALES.length *
-    (3 + categories.length + TIER1_FLAGSHIP_TOOL_SLUGS.length + FLAGSHIP_BLOG_SLUGS.length);
+    INDEXED_NON_DEFAULT_LOCALES.length *
+    (1 + TIER1_FLAGSHIP_TOOL_SLUGS.length + FLAGSHIP_BLOG_SLUGS.length);
   lines.push(
     '',
-    `## Multilingual Editions (${NON_DEFAULT_LOCALES.length} Global Languages + Bidirectional hreflang)`,
-    `- Multilingual Sitemap (${i18nSitemapUrlCount} indexable native URLs): ${site}/sitemap-i18n.xml`,
-    `- Flagship Localized Tools (${TIER1_FLAGSHIP_TOOL_SLUGS.length} tools × ${NON_DEFAULT_LOCALES.length} languages = ${TIER1_FLAGSHIP_TOOL_SLUGS.length * NON_DEFAULT_LOCALES.length}): ${TIER1_FLAGSHIP_TOOL_SLUGS.join(', ')}`,
-    `- Flagship Localized Guides (${FLAGSHIP_BLOG_SLUGS.length} guides × ${NON_DEFAULT_LOCALES.length} languages = ${FLAGSHIP_BLOG_SLUGS.length * NON_DEFAULT_LOCALES.length}): ${FLAGSHIP_BLOG_SLUGS.join(', ')}`
+    `## Multilingual Editions (${SUPPORTED_LOCALES.length} Languages Live · ${INDEXED_NON_DEFAULT_LOCALES.length} Core Indexed Locales + English)`,
+    `- Multilingual Sitemap (${i18nSitemapUrlCount} indexable native URLs across ${INDEXED_NON_DEFAULT_LOCALES.join(', ')}): ${site}/sitemap-i18n.xml`,
+    `- Flagship Localized Tools (${TIER1_FLAGSHIP_TOOL_SLUGS.length} tools × ${INDEXED_NON_DEFAULT_LOCALES.length} indexed languages = ${TIER1_FLAGSHIP_TOOL_SLUGS.length * INDEXED_NON_DEFAULT_LOCALES.length}): ${TIER1_FLAGSHIP_TOOL_SLUGS.join(', ')}`,
+    `- Flagship Localized Guides (${FLAGSHIP_BLOG_SLUGS.length} guides × ${INDEXED_NON_DEFAULT_LOCALES.length} indexed languages = ${FLAGSHIP_BLOG_SLUGS.length * INDEXED_NON_DEFAULT_LOCALES.length}): ${FLAGSHIP_BLOG_SLUGS.join(', ')}`
   );
-  for (const code of NON_DEFAULT_LOCALES) {
+  for (const code of INDEXED_NON_DEFAULT_LOCALES) {
     const meta = LOCALE_META[code];
     lines.push(
-      `- ${meta.englishName} (${meta.nativeName}, hreflang=${meta.hreflang}, dir=${meta.dir}): Home ${site}/${code} · Tools ${site}/${code}/tools · Blog ${site}/${code}/blog`
+      `- ${meta.englishName} (${meta.nativeName}, hreflang=${meta.hreflang}, dir=${meta.dir}): Home ${site}/${code}`
     );
   }
 

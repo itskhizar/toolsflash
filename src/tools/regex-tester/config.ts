@@ -61,7 +61,7 @@ export const regexTesterConfig: ToolConfig = {
       a: 'Yes. All matching happens locally in your browser tab, and match highlights are rendered as escaped React spans so pasted HTML is never executed.',
     },
   ],
-  related: ['json-formatter', 'text-diff', 'base64-encoder-decoder', 'csv-to-json'],
+  related: ['ai-prompt-builder', 'code-playground', 'json-formatter', 'text-diff', 'base64-encoder-decoder'],
   keywords: [
     'regex tester',
     'javascript regexp tester',

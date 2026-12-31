@@ -67,6 +67,8 @@ export const utmRoasCalculatorConfig: ToolConfig = {
   ],
   related: [
     'ai-token-cost-calculator',
+    'ai-prompt-builder',
+    'code-playground',
     'percentage-calculator',
     'qr-code-generator',
     'json-formatter',

@@ -130,6 +130,8 @@ import { xmlToJsonConfig } from '@/tools/xml-to-json/config';
 import { xmlToCsvConfig } from '@/tools/xml-to-csv/config';
 import { aiTokenCostCalculatorConfig } from '@/tools/ai-token-cost-calculator/config';
 import { utmRoasCalculatorConfig } from '@/tools/utm-roas-calculator/config';
+import { codePlaygroundConfig } from '@/tools/code-playground/config';
+import { aiPromptBuilderConfig } from '@/tools/ai-prompt-builder/config';
 
 // ============================================================================
 // Data & Spreadsheet Tools (4 new; Excel to PDF intentionally deferred)
@@ -181,6 +183,8 @@ const DEFAULT_LIBRARIES: Record<string, string> = {
   'child-support-estimator': 'Pure TypeScript',
   'freelance-tax-calculator': 'Pure TypeScript',
   'utm-roas-calculator': 'Pure TypeScript',
+  'code-playground': 'Sandboxed HTML5 iframe + Pure TypeScript',
+  'ai-prompt-builder': 'Pure TypeScript (Local Regex + BPE Estimator)',
   'privacy-policy-nda-generator': 'Pure TypeScript',
   'solar-savings-calculator': 'Pure TypeScript',
 };
@@ -313,6 +317,8 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
   // Developer Tools
   jsonFormatterConfig,
   aiTokenCostCalculatorConfig,
+  aiPromptBuilderConfig,
+  codePlaygroundConfig,
   utmRoasCalculatorConfig,
   csvToJsonConfig,
   regexTesterConfig,

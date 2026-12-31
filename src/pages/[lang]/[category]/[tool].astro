@@ -72,6 +72,8 @@ import UnitConverter from '@/tools/unit-converter/UnitConverter';
 // Developer Tools (8)
 import JsonFormatter from '@/tools/json-formatter/JsonFormatter';
 import AiTokenCostCalculator from '@/tools/ai-token-cost-calculator/AiTokenCostCalculator';
+import AiPromptBuilder from '@/tools/ai-prompt-builder/AiPromptBuilder';
+import CodePlayground from '@/tools/code-playground/CodePlayground';
 import UtmRoasCalculator from '@/tools/utm-roas-calculator/UtmRoasCalculator';
 import CsvToJson from '@/tools/csv-to-json/CsvToJson';
 import RegexTester from '@/tools/regex-tester/RegexTester';
@@ -196,6 +198,8 @@ const isNoindexFollow =
       {/* Developer Tools */}
       {localizedConfig.slug === 'json-formatter' && <JsonFormatter client:idle />}
       {localizedConfig.slug === 'ai-token-cost-calculator' && <AiTokenCostCalculator client:idle />}
+      {localizedConfig.slug === 'ai-prompt-builder' && <AiPromptBuilder client:idle />}
+      {localizedConfig.slug === 'code-playground' && <CodePlayground client:idle />}
       {localizedConfig.slug === 'utm-roas-calculator' && <UtmRoasCalculator client:idle />}
       {localizedConfig.slug === 'csv-to-json' && <CsvToJson client:idle />}
       {localizedConfig.slug === 'regex-tester' && <RegexTester client:idle />}

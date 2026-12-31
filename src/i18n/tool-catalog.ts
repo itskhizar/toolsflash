@@ -811,6 +811,30 @@ export const TOOL_CATALOG_I18N: Record<string, LocaleToolMap> = {
     id: { name: 'Kalkulator Hemat Panel Surya (25 Tahun)', shortDescription: 'Hitung ukuran sistem kW, jumlah panel surya, balik modal, dan penghematan 25 tahun.' },
     fr: { name: 'Calculateur d’Économies Solaires (25 ans)', shortDescription: 'Estimez puissance kW, nombre de panneaux, rentabilité et économies sur 25 ans.' },
   },
+  'code-playground': {
+    es: { name: 'Editor y Sandbox HTML, CSS y JS en Vivo', shortDescription: 'Escribe, prueba y previsualiza HTML, CSS y JavaScript en un iframe aislado sin subir código.' },
+    zh: { name: '在线 HTML/CSS/JS 代码沙盒预览', shortDescription: '在浏览器隔离沙盒中实时运行 HTML、CSS 与 JS，查看控制台并导出单文件 HTML。' },
+    hi: { name: 'लाइव HTML, CSS व JS कोड प्लेग्राउंड', shortDescription: 'ब्राउज़र सैंडबॉक्स में HTML, CSS और JavaScript लाइव चलाएँ, कंसोल देखें और HTML एक्सपोर्ट करें।' },
+    ar: { name: 'بيئة تجربة أكواد HTML و CSS و JS المباشرة', shortDescription: 'اكتب وجرّب أكواد HTML وCSS وJavaScript مباشرة داخل متصفحك المعزول مع وحدة تحكم فورية.' },
+    pt: { name: 'Playground HTML, CSS e JS ao Vivo', shortDescription: 'Escreva e teste HTML, CSS e JavaScript em sandbox local com console e exportação HTML.' },
+    ur: { name: 'لائیو HTML، CSS اور JS کوڈ پلے گراؤنڈ', shortDescription: 'براؤزر سینڈ باکس میں HTML، CSS اور JavaScript لائیو چلائیں اور کنسول لاگز دیکھیں۔' },
+    tr: { name: 'Canlı HTML, CSS ve JS Kod Alanı', shortDescription: 'İzole tarayıcı sandbox ortamında HTML, CSS ve JavaScript yazın, test edin ve dışa aktarın.' },
+    tl: { name: 'Live HTML, CSS & JS Code Playground', shortDescription: 'Magsulat at mag-preview ng HTML, CSS, at JavaScript sa sandboxed browser iframe nang lokal.' },
+    id: { name: 'Playground Kode HTML, CSS & JS Live', shortDescription: 'Tulis dan pratinjau HTML, CSS, dan JavaScript di sandbox browser terisolasi tanpa unggahan.' },
+    fr: { name: 'Bac à Sable Code HTML, CSS & JS en Direct', shortDescription: 'Écrivez, testez et exportez HTML, CSS et JavaScript dans un iframe isolé 100 % local.' },
+  },
+  'ai-prompt-builder': {
+    es: { name: 'Formateador de Prompts IA y Filtro PII', shortDescription: 'Estructura prompts XML/Markdown, oculta claves API o datos PII y divide textos largos en local.' },
+    zh: { name: 'AI 提示词格式化、隐私脱敏与分段工具', shortDescription: '本地构建 XML/Markdown 提示词、屏蔽邮箱与 API 密钥，并按 Token 拆分长文档。' },
+    hi: { name: 'AI प्रॉम्प्ट फॉर्मेटर, PII स्क्रबर व स्प्लिटर', shortDescription: 'XML/Markdown प्रॉम्प्ट बनाएँ, ईमेल व API की लोकल छिपाएँ और बड़े टेक्स्ट को चंक्स में बाँटें।' },
+    ar: { name: 'منسّق أوامر الذكاء الاصطناعي وإخفاء البيانات', shortDescription: 'نظّم أوامر XML/Markdown، أخفِ مفاتيح API والبيانات الحساسة محلياً وقسّم النصوص الطويلة.' },
+    pt: { name: 'Formatador de Prompts IA e Filtro PII', shortDescription: 'Estruture prompts XML/Markdown, oculte chaves API/PII localmente e divida documentos longos.' },
+    ur: { name: 'AI پرامپٹ فارمیٹر اور PII پرائیویسی اسکرَبر', shortDescription: 'XML/Markdown پرامپٹس بنائیں، API کلیدیں اور ذاتی ڈیٹا مقامی طور پر چھپائیں اور ٹیکسٹ تقسیم کریں۔' },
+    tr: { name: 'Yapay Zeka Prompt Biçimlendirici ve PII Maskeleme', shortDescription: 'XML/Markdown prompt hazırlayın, API anahtarlarını yerelde gizleyin ve metinleri bölün.' },
+    tl: { name: 'AI Prompt Formatter, PII Scrubber & Splitter', shortDescription: 'Ayusin ang XML/Markdown prompts, itago ang API keys/PII nang lokal, at hatiin ang mahabang teksto.' },
+    id: { name: 'Pemformat Prompt AI, Filter PII & Pemisah Teks', shortDescription: 'Susun prompt XML/Markdown, samarkan kunci API & PII secara lokal, dan bagi dokumen panjang.' },
+    fr: { name: 'Formateur de Prompts IA & Masquage PII', shortDescription: 'Structurez des prompts XML/Markdown, masquez clés API/PII en local et découpez vos textes.' },
+  },
 };
 
 /**
