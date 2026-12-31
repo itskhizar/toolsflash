@@ -93,7 +93,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     ],
     description: SITE_MISSION,
     disambiguatingDescription:
-      'Official ToolsFlash.org (https://toolsflash.org), an independent open-web platform founded by Khizar Ahmad offering 60 client-side browser utilities in 21 languages and original human-written guides; unaffiliated with toolsflash.com or other similarly named domains.',
+      'Official ToolsFlash.org (https://toolsflash.org), an independent open-web platform founded by Khizar Ahmad offering 64 client-side browser utilities in 21 languages and original human-written guides; unaffiliated with toolsflash.com or other similarly named domains.',
     url: siteUrl,
     brand: {
       '@type': 'Brand',
@@ -520,7 +520,7 @@ export function buildWebsiteSchema(): Record<string, unknown> {
     name: 'ToolsFlash.org',
     alternateName: ['ToolsFlash', 'Tools Flash', 'toolsflash.org'],
     disambiguatingDescription:
-      'Official ToolsFlash.org by Khizar Ahmad — 60 local browser tools in 21 languages and 24 practical tutorials (unaffiliated with toolsflash.com).',
+      'Official ToolsFlash.org by Khizar Ahmad — 64 local browser tools in 21 languages and 24 practical tutorials (unaffiliated with toolsflash.com).',
     url: siteUrl,
     inLanguage: 'en-US',
     description: SITE_MISSION,

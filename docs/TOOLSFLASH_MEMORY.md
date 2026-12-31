@@ -84,13 +84,13 @@ Do **not** break or undo any of the following verified implementations:
 
 ---
 
-## 4. Live Tools Inventory (60 Tools Across 7 Categories)
+## 4. Live Tools Inventory (64 Tools Across 7 Categories)
 - **PDF (`/pdf-tools/`):** `merge-pdf`, `split-pdf`, `compress-pdf`, `rotate-pdf`, `delete-pdf-pages`, `sign-pdf`, `jpg-to-pdf`, `pdf-to-jpg`, `pdf-to-word`, `word-to-pdf`, `invoice-generator`, `resume-builder`, `cv-builder`
 - **Image (`/image-tools/`):** `compress-image`, `resize-image`, `crop-image`, `image-converter`, `heic-to-jpg`, `svg-to-png`, `image-metadata-viewer`, `background-remover`, `gif-maker`
 - **Video & Audio (`/video-tools/`):** `video-converter`, `mp4-to-mp3`, `compress-video`, `video-to-gif`
-- **Text (`/text-tools/`):** `word-counter`, `text-case-converter`, `text-diff`, `remove-duplicate-lines`, `text-to-pdf`, `ocr-image-to-text`
-- **Calculators (`/calculators/`):** `loan-emi-calculator`, `percentage-calculator`, `gpa-calculator`, `date-difference-calculator`, `salary-to-hourly-calculator`, `time-to-days-converter`, `weather-forecast`, `world-clock-timezone-converter`, `poshan-calculator`, `chinese-gender-predictor`, `sun-moon-rising-calculator`, `legal-cost-calculator`, `child-support-estimator`, `bmi-calculator`, `age-calculator`, `currency-converter`, `unit-converter`
-- **Developer (`/developer-tools/`):** `json-formatter`, `ai-token-cost-calculator`, `csv-to-json`, `regex-tester`, `base64-encoder-decoder`, `password-generator`, `qr-code-generator`, `email-alias-generator`
+- **Text (`/text-tools/`):** `word-counter`, `text-case-converter`, `text-diff`, `remove-duplicate-lines`, `text-to-pdf`, `ocr-image-to-text`, `privacy-policy-nda-generator`
+- **Calculators (`/calculators/`):** `loan-emi-calculator`, `percentage-calculator`, `gpa-calculator`, `date-difference-calculator`, `salary-to-hourly-calculator`, `time-to-days-converter`, `weather-forecast`, `world-clock-timezone-converter`, `poshan-calculator`, `chinese-gender-predictor`, `sun-moon-rising-calculator`, `legal-cost-calculator`, `child-support-estimator`, `freelance-tax-calculator`, `solar-savings-calculator`, `bmi-calculator`, `age-calculator`, `currency-converter`, `unit-converter`
+- **Developer (`/developer-tools/`):** `json-formatter`, `ai-token-cost-calculator`, `utm-roas-calculator`, `csv-to-json`, `regex-tester`, `base64-encoder-decoder`, `password-generator`, `qr-code-generator`, `email-alias-generator`
 - **Data / File (`/file-tools/`):** `csv-to-excel`, `excel-to-csv`, `split-csv`
 
 ---
@@ -273,3 +273,9 @@ Do **not** break or undo any of the following verified implementations:
     2. `/calculators/legal-cost-calculator` (**Legal Cost & Attorney Fee Calculator** — 8 practice areas, Hourly+Retainer vs. Flat Fee vs. Contingency net settlement take-home, 5 tailored pre-hiring attorney consultation questions, CSV export, and prominent Google YMYL **Not Legal Advice** banner).
     3. `/calculators/child-support-estimator` (**Child Support Estimator** — Income Shares & Percentage-of-Income models, 1–6 children, 0–183 nights/yr 50/50 shared custody slider, pro-rated health insurance & childcare add-ons, CSV export, and prominent Google YMYL **Not Legal Advice / Not an Official Court Worksheet** banner).
   - Upgraded `src/pages/disclaimer.astro` with a dedicated **Section 2 — Not Legal Advice (Google YMYL Disclosure)** explicitly covering both legal/family estimators.
+- **2026-12-31 (4 Ultra-High-CPC Browser Tools — Finance/Tax, B2B Marketing, Legal Compliance & Home Solar — 64 Live Tools):**
+  - Built & launched 4 additional 100% browser-only utilities across all remaining high-CPC AdSense verticals (wired across English + all 20 non-English locales = **1,280** localized tool summaries, XML sitemaps, `/llms.txt`, and expanded YMYL Not Legal/Tax Advice disclosures in `src/pages/disclaimer.astro`):
+    1. `/calculators/freelance-tax-calculator` (**Freelance & 1099 Self-Employment Tax Calculator** — Schedule SE 15.3% on 92.35%, Social Security cap with W-2 overlap, QBI 20% deduction, federal/state tax, quarterly Form 1040-ES, invoice set-aside %, CSV export, YMYL Not Tax/CPA Advice banner).
+    2. `/developer-tools/utm-roas-calculator` (**UTM Link Builder & Ad ROAS Calculator** — GA4 lowercase UTM campaign URL generator with batch CSV sheet + Break-Even ROAS, CPA, AOV, CPC & net ad profit analyzer).
+    3. `/text-tools/privacy-policy-nda-generator` (**Privacy Policy & NDA Generator** — GDPR/CCPA/AdSense website privacy policy & Mutual/One-Way NDA drafts exported in Plain Text, Markdown, or clean HTML, with prominent YMYL Not Legal Advice banner).
+    4. `/calculators/solar-savings-calculator` (**Solar Panel Savings & 25-Year Payback Calculator** — kW system sizing, 400W panel count, roof sq ft, tax incentives, utility inflation, 0.5%/yr degradation, CO₂ offset & 25-year CSV cash-flow table with zero lead-gen phone spam).

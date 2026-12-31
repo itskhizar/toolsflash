@@ -46,6 +46,7 @@ import TextDiff from '@/tools/text-diff/TextDiff';
 import RemoveDuplicateLines from '@/tools/remove-duplicate-lines/RemoveDuplicateLines';
 import TextToPdf from '@/tools/text-to-pdf/TextToPdf';
 import OcrImageToText from '@/tools/ocr-image-to-text/OcrImageToText';
+import PrivacyPolicyNdaGenerator from '@/tools/privacy-policy-nda-generator/PrivacyPolicyNdaGenerator';
 
 // Calculators (15)
 import LoanEmiCalculator from '@/tools/loan-emi-calculator/LoanEmiCalculator';
@@ -61,6 +62,8 @@ import ChineseGenderPredictor from '@/tools/chinese-gender-predictor/ChineseGend
 import SunMoonRisingCalculator from '@/tools/sun-moon-rising-calculator/SunMoonRisingCalculator';
 import LegalCostCalculator from '@/tools/legal-cost-calculator/LegalCostCalculator';
 import ChildSupportEstimator from '@/tools/child-support-estimator/ChildSupportEstimator';
+import FreelanceTaxCalculator from '@/tools/freelance-tax-calculator/FreelanceTaxCalculator';
+import SolarSavingsCalculator from '@/tools/solar-savings-calculator/SolarSavingsCalculator';
 import BmiCalculator from '@/tools/bmi-calculator/BmiCalculator';
 import AgeCalculator from '@/tools/age-calculator/AgeCalculator';
 import CurrencyConverter from '@/tools/currency-converter/CurrencyConverter';
@@ -69,6 +72,7 @@ import UnitConverter from '@/tools/unit-converter/UnitConverter';
 // Developer Tools (8)
 import JsonFormatter from '@/tools/json-formatter/JsonFormatter';
 import AiTokenCostCalculator from '@/tools/ai-token-cost-calculator/AiTokenCostCalculator';
+import UtmRoasCalculator from '@/tools/utm-roas-calculator/UtmRoasCalculator';
 import CsvToJson from '@/tools/csv-to-json/CsvToJson';
 import RegexTester from '@/tools/regex-tester/RegexTester';
 import Base64Tool from '@/tools/base64-encoder-decoder/Base64Tool';
@@ -161,6 +165,7 @@ const isNoindexFollow = baseConfig ? !isTier1LocalizedTool(baseConfig.slug) : tr
       {localizedConfig.slug === 'remove-duplicate-lines' && <RemoveDuplicateLines client:idle />}
       {localizedConfig.slug === 'text-to-pdf' && <TextToPdf client:idle />}
       {localizedConfig.slug === 'ocr-image-to-text' && <OcrImageToText client:idle />}
+      {localizedConfig.slug === 'privacy-policy-nda-generator' && <PrivacyPolicyNdaGenerator client:idle />}
 
       {/* Calculators */}
       {localizedConfig.slug === 'loan-emi-calculator' && <LoanEmiCalculator client:idle />}
@@ -176,6 +181,8 @@ const isNoindexFollow = baseConfig ? !isTier1LocalizedTool(baseConfig.slug) : tr
       {localizedConfig.slug === 'sun-moon-rising-calculator' && <SunMoonRisingCalculator client:idle />}
       {localizedConfig.slug === 'legal-cost-calculator' && <LegalCostCalculator client:idle />}
       {localizedConfig.slug === 'child-support-estimator' && <ChildSupportEstimator client:idle />}
+      {localizedConfig.slug === 'freelance-tax-calculator' && <FreelanceTaxCalculator client:idle />}
+      {localizedConfig.slug === 'solar-savings-calculator' && <SolarSavingsCalculator client:idle />}
       {localizedConfig.slug === 'bmi-calculator' && <BmiCalculator client:idle />}
       {localizedConfig.slug === 'age-calculator' && <AgeCalculator client:idle />}
       {localizedConfig.slug === 'currency-converter' && <CurrencyConverter client:idle />}
@@ -184,6 +191,7 @@ const isNoindexFollow = baseConfig ? !isTier1LocalizedTool(baseConfig.slug) : tr
       {/* Developer Tools */}
       {localizedConfig.slug === 'json-formatter' && <JsonFormatter client:idle />}
       {localizedConfig.slug === 'ai-token-cost-calculator' && <AiTokenCostCalculator client:idle />}
+      {localizedConfig.slug === 'utm-roas-calculator' && <UtmRoasCalculator client:idle />}
       {localizedConfig.slug === 'csv-to-json' && <CsvToJson client:idle />}
       {localizedConfig.slug === 'regex-tester' && <RegexTester client:idle />}
       {localizedConfig.slug === 'base64-encoder-decoder' && <Base64Tool client:idle />}

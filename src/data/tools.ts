@@ -83,6 +83,7 @@ import { textToPdfConfig } from '@/tools/text-to-pdf/config';
 import { ocrImageToTextConfig } from '@/tools/ocr-image-to-text/config';
 import { textDiffConfig } from '@/tools/text-diff/config';
 import { removeDuplicateLinesConfig } from '@/tools/remove-duplicate-lines/config';
+import { privacyPolicyNdaGeneratorConfig } from '@/tools/privacy-policy-nda-generator/config';
 import { loremIpsumGeneratorConfig } from '@/tools/lorem-ipsum-generator/config';
 import { findAndReplaceConfig } from '@/tools/find-and-replace/config';
 import { slugGeneratorConfig } from '@/tools/slug-generator/config';
@@ -107,6 +108,8 @@ import { chineseGenderPredictorConfig } from '@/tools/chinese-gender-predictor/c
 import { sunMoonRisingCalculatorConfig } from '@/tools/sun-moon-rising-calculator/config';
 import { legalCostCalculatorConfig } from '@/tools/legal-cost-calculator/config';
 import { childSupportEstimatorConfig } from '@/tools/child-support-estimator/config';
+import { freelanceTaxCalculatorConfig } from '@/tools/freelance-tax-calculator/config';
+import { solarSavingsCalculatorConfig } from '@/tools/solar-savings-calculator/config';
 
 // ============================================================================
 // Developer Tools (4 existing + 9 new = 13)
@@ -126,6 +129,7 @@ import { jsonToXmlConfig } from '@/tools/json-to-xml/config';
 import { xmlToJsonConfig } from '@/tools/xml-to-json/config';
 import { xmlToCsvConfig } from '@/tools/xml-to-csv/config';
 import { aiTokenCostCalculatorConfig } from '@/tools/ai-token-cost-calculator/config';
+import { utmRoasCalculatorConfig } from '@/tools/utm-roas-calculator/config';
 
 // ============================================================================
 // Data & Spreadsheet Tools (4 new; Excel to PDF intentionally deferred)
@@ -175,6 +179,10 @@ const DEFAULT_LIBRARIES: Record<string, string> = {
   'gif-maker': 'HTML5 Canvas + Pure TypeScript GIF89a LZW',
   'legal-cost-calculator': 'Pure TypeScript',
   'child-support-estimator': 'Pure TypeScript',
+  'freelance-tax-calculator': 'Pure TypeScript',
+  'utm-roas-calculator': 'Pure TypeScript',
+  'privacy-policy-nda-generator': 'Pure TypeScript',
+  'solar-savings-calculator': 'Pure TypeScript',
 };
 
 const DEFAULT_APP_CATEGORY: Record<ToolCategory, string> = {
@@ -276,6 +284,7 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
   removeDuplicateLinesConfig,
   textToPdfConfig,
   ocrImageToTextConfig,
+  privacyPolicyNdaGeneratorConfig,
   loremIpsumGeneratorConfig,
   findAndReplaceConfig,
   slugGeneratorConfig,
@@ -294,6 +303,8 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
   sunMoonRisingCalculatorConfig,
   legalCostCalculatorConfig,
   childSupportEstimatorConfig,
+  freelanceTaxCalculatorConfig,
+  solarSavingsCalculatorConfig,
   bmiCalculatorConfig,
   ageCalculatorConfig,
   currencyConverterConfig,
@@ -302,6 +313,7 @@ export const ALL_TOOL_CONFIGS: RegisteredToolConfig[] = [
   // Developer Tools
   jsonFormatterConfig,
   aiTokenCostCalculatorConfig,
+  utmRoasCalculatorConfig,
   csvToJsonConfig,
   regexTesterConfig,
   base64Config,

@@ -54,6 +54,10 @@ import {
 import { delayMsToFps, encodeAnimatedGif } from '@/tools/gif-maker/logic';
 import { estimateLegalCost, legalEstimateToCsv } from '@/tools/legal-cost-calculator/logic';
 import { childSupportToCsv, estimateChildSupport } from '@/tools/child-support-estimator/logic';
+import { calculateFreelanceTax, freelanceTaxToCsv } from '@/tools/freelance-tax-calculator/logic';
+import { buildUtmUrl, calculateAdRoas, utmBatchToCsv } from '@/tools/utm-roas-calculator/logic';
+import { generateNdaDraft, generatePrivacyPolicy } from '@/tools/privacy-policy-nda-generator/logic';
+import { calculateSolarSavings, solarScheduleToCsv } from '@/tools/solar-savings-calculator/logic';
 import {
   buildArticleSchema,
   buildProfilePageSchema,
@@ -176,8 +180,8 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     expect(LOCALE_META.th.dir).toBe('ltr');
     expect(LOCALE_META.bn.dir).toBe('ltr');
 
-    // Every single live tool has idiomatic native name & description in ALL 20 non-English locales (60 x 20 = 1,200)
-    expect(LIVE_TOOL_CONFIGS.length).toBeGreaterThanOrEqual(60);
+    // Every single live tool has idiomatic native name & description in ALL 20 non-English locales (64 x 20 = 1,280)
+    expect(LIVE_TOOL_CONFIGS.length).toBeGreaterThanOrEqual(64);
     for (const tool of LIVE_TOOL_CONFIGS) {
       for (const locale of NON_DEFAULT_LOCALES) {
         const summary = getLocalizedToolSummary(tool, locale);
@@ -438,5 +442,105 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     });
     expect(pctModel.estimatedMonthlySupport).toBeGreaterThan(700);
     expect(childSupportToCsv(primary)).toContain('NOT legal advice');
+  });
+
+  it('calculates US 1099 freelance self-employment tax, QBI deduction & quarterly 1040-ES payments', () => {
+    const res = calculateFreelanceTax({
+      grossFreelanceIncome: 100000,
+      businessExpenses: 15000,
+      w2Income: 0,
+      filingStatus: 'single',
+      stateTaxRatePct: 5,
+      applyQbiDeduction: true,
+      retirementContribution: 5000,
+    });
+    expect(res.netBusinessProfit).toBe(85000);
+    expect(res.seTaxableBase).toBe(Math.round(85000 * 0.9235));
+    expect(res.totalSelfEmploymentTax).toBeGreaterThan(11000);
+    expect(res.qbiDeduction).toBeGreaterThan(0);
+    expect(res.quarterlyEstimatedPayment).toBe(Math.round(res.totalEstimatedTax / 4));
+    expect(res.annualNetTakeHome).toBeLessThan(85000);
+    expect(freelanceTaxToCsv(res)).toContain('NOT tax or CPA advice');
+  });
+
+  it('builds normalized GA4 UTM links and calculates Break-Even Ad ROAS & net profitability', () => {
+    const utm = buildUtmUrl({
+      baseUrl: 'toolsflash.org/tools?ref=home#top',
+      source: 'Google Ads',
+      medium: 'CPC',
+      campaign: 'Spring Launch 2027',
+      normalizeLowercase: true,
+    });
+    expect(utm.valid).toBe(true);
+    expect(utm.url).toContain('utm_source=google_ads');
+    expect(utm.url).toContain('utm_medium=cpc');
+    expect(utm.url).toContain('utm_campaign=spring_launch_2027');
+    expect(utm.url).toContain('#top');
+    expect(utmBatchToCsv([{ label: 'A', url: utm.url, source: 'google_ads', medium: 'cpc', campaign: 'spring' }])).toContain('Tagged URL');
+
+    const roas = calculateAdRoas({
+      adSpend: 2000,
+      revenue: 10000,
+      conversions: 100,
+      clicks: 2000,
+      grossMarginPct: 50,
+      otherCampaignFees: 500,
+    });
+    expect(roas.roas).toBe(5);
+    expect(roas.breakEvenRoas).toBe(2);
+    expect(roas.netProfitAfterAdSpend).toBe(2500);
+    expect(roas.isProfitable).toBe(true);
+  });
+
+  it('generates GDPR/CCPA/AdSense Privacy Policies and Mutual/One-Way NDA drafts in HTML & Markdown', () => {
+    const pp = generatePrivacyPolicy({
+      siteName: 'DemoSite',
+      siteUrl: 'https://demosite.example',
+      contactEmail: 'hi@demosite.example',
+      jurisdiction: 'United States',
+      effectiveDate: '2027-01-01',
+      usesAdsense: true,
+      usesAnalytics: true,
+      collectsContactForms: true,
+      hasUserAccounts: false,
+      includeGdpr: true,
+      includeCcpa: true,
+    });
+    expect(pp.html).toContain('<h1>Privacy Policy for DemoSite</h1>');
+    expect(pp.markdown).toContain('Google AdSense');
+    expect(pp.markdown).toContain('GDPR');
+    expect(pp.plainText).toContain('NOT legal advice');
+
+    const nda = generateNdaDraft({
+      disclosingParty: 'Alpha Corp',
+      receivingParty: 'Beta Dev',
+      ndaType: 'mutual',
+      purpose: 'software evaluation',
+      governingLaw: 'Delaware',
+      termYears: 3,
+      effectiveDate: '2027-01-01',
+    });
+    expect(nda.markdown).toContain('Mutual Non-Disclosure Agreement');
+    expect(nda.html).toContain('Alpha Corp');
+    expect(nda.plainText).toContain('3 year(s)');
+  });
+
+  it('sizes residential solar arrays and computes payback years and 25-year cumulative savings', () => {
+    const solar = calculateSolarSavings({
+      monthlyElectricBill: 220,
+      electricityRatePerKwh: 0.18,
+      peakSunHoursPerDay: 5.0,
+      offsetTargetPct: 90,
+      costPerWatt: 2.85,
+      incentivePct: 30,
+      annualUtilityInflationPct: 3.5,
+    });
+    expect(solar.recommendedSystemKw).toBeGreaterThan(5);
+    expect(solar.estimatedPanelCount).toBeGreaterThanOrEqual(12);
+    expect(solar.paybackYears).toBeGreaterThan(3);
+    expect(solar.paybackYears).toBeLessThan(15);
+    expect(solar.lifetime25YrNetProfit).toBeGreaterThan(20000);
+    expect(solar.yearlySchedule).toHaveLength(25);
+    expect(solarScheduleToCsv(solar)).toContain('Year,Production (kWh)');
   });
 });
