@@ -6,10 +6,10 @@ export const worldClockTimezoneConfig: ToolConfig = {
   category: 'calculator',
   badge: 'Daily',
   privacyBadge: 'Calculated in your browser - zero tracking',
-  seoTitle: 'World Clock Live & Time Zone Converter Free | ToolsFlash',
+  seoTitle: 'World Clock & World Time Converter Live Free | ToolsFlash',
   seoDescription:
-    'Check live local time across major cities worldwide and convert meeting times between EST, PST, GMT, IST, PKT, and JST with automatic DST.',
-  h1: 'World Clock & Time Zone Converter (Live Global Time)',
+    'Live world clock converter and world time converter for global cities. Compare EST, PST, GMT, IST, PKT, and JST meetings with automatic DST free.',
+  h1: 'World Clock & World Time Zone Converter (Live Global Time)',
   intro:
     'World Clock & Time Zone Converter displays live ticking times across global cities and converts any meeting date and time between time zones with automatic Daylight Saving Time handling.',
   shortDescription: 'Compare live city clocks and convert meeting times across time zones.',

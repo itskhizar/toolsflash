@@ -26,6 +26,19 @@ import {
 import { buildPageAlternates, SUPPORTED_LOCALES } from '@/i18n/locales';
 
 export const prerender = false;
+
+// Lightweight 60-second in-memory cache so homepage SSR responds in <350ms without blocking on PostgreSQL every hit
+let cachedHomeFeed: { data: Awaited<ReturnType<typeof getPublishedPosts>>; expiresAt: number } | null = null;
+async function getCachedHomeFeed() {
+  const now = Date.now();
+  if (cachedHomeFeed && cachedHomeFeed.expiresAt > now) {
+    return cachedHomeFeed.data;
+  }
+  const fresh = await getPublishedPosts({ page: 1, pageSize: BLOG_FEED_PAGE_SIZE });
+  cachedHomeFeed = { data: fresh, expiresAt: now + 60_000 };
+  return fresh;
+}
+
 const homeAlternates = buildPageAlternates('/', SUPPORTED_LOCALES);
 
 Astro.response.headers.set(
@@ -59,7 +72,7 @@ const popularTools = POPULAR_SLUGS.map((slug) => getToolConfigBySlug(slug)).filt
 );
 
 const categories = getActiveCategories();
-const latestFeed = await getPublishedPosts({ page: 1, pageSize: BLOG_FEED_PAGE_SIZE });
+const latestFeed = await getCachedHomeFeed();
 const isFilteredVariant = hasNonIndexableFeedParams(Astro.url);
 
 const homeFaqs = [

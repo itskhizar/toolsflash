@@ -56,6 +56,7 @@ import {
   buildProfilePageSchema,
   buildSoftwareApplicationSchema,
   buildWebPageSchema,
+  extractHowToStepsFromHtml,
 } from '@/lib/seo';
 
 describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock', () => {
@@ -316,9 +317,13 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
       category: 'Developer Tools',
       inLanguage: 'en',
       keywords: ['ai token cost calculator', 'llm pricing'],
+      aboutEntities: ['Developer Tools', 'LLM Tokenization'],
+      dateModified: '2026-12-31',
     });
     expect(app.inLanguage).toBe('en');
     expect(app.keywords).toBe('ai token cost calculator, llm pricing');
+    expect((app.about as Array<Record<string, unknown>>).length).toBe(2);
+    expect(app.dateModified).toBe('2026-12-31');
 
     const article = buildArticleSchema({
       title: 'Test Guide',
@@ -326,10 +331,22 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
       url: 'https://toolsflash.org/blog/test-guide',
       publishedTime: '2026-12-29T00:00:00Z',
       authorName: 'ToolsFlash Team',
+      aboutEntities: [{ name: 'Video Converter', url: '/video-tools/video-converter' }],
+      mentionTerms: ['FFmpeg WebAssembly', 'H.264'],
+      speakableSelectors: ['h1', '[data-aeo-summary]'],
     });
     expect(article.inLanguage).toBe('en-US');
+    expect((article.about as Array<Record<string, unknown>>)[0].name).toBe('Video Converter');
+    expect((article.mentions as Array<Record<string, unknown>>).length).toBe(2);
+    expect((article.speakable as Record<string, unknown>)['@type']).toBe('SpeakableSpecification');
     const pubLogo = ((article.publisher as Record<string, unknown>).logo as Record<string, unknown>);
     expect(pubLogo.url).toBe('https://toolsflash.org/favicon-192x192.png');
     expect(pubLogo.width).toBe(192);
+
+    const extracted = extractHowToStepsFromHtml(
+      '<p>Intro</p><ol><li><strong>Open tool:</strong> Drop your video locally.</li><li><strong>Export MP4:</strong> Download without watermarks.</li></ol>'
+    );
+    expect(extracted).toHaveLength(2);
+    expect(extracted[0]).toContain('Drop your video locally');
   });
 });

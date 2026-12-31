@@ -195,9 +195,9 @@ export const CATEGORIES: Record<ToolCategory, CategoryMeta> = {
       'Converting a screen recording, shrinking a clip for email, turning a demo into an animated GIF, or extracting an MP3 soundtrack should not mean waiting on slow cloud queues or handing private recordings to third-party servers. ToolsFlash Video & Audio utilities run FFmpeg WebAssembly locally inside your browser tab, so your clips stay on your own computer or phone throughout processing. Convert MOV, WebM, AVI, and MKV files to universal MP4, reduce video bitrates with predictable quality presets, convert MP4 recordings to MP3 audio, and generate lightweight animated GIFs with clear memory caps and instant downloads.',
     coverImage: '/images/categories/video-audio-tools-browser.webp',
     coverAlt: 'ToolsFlash browser-based Video and Audio tools powered by FFmpeg WebAssembly',
-    seoTitle: 'Video & Audio Tools - Convert & Compress | ToolsFlash',
+    seoTitle: 'Free Browser Video & Audio Converters (FFmpeg) | ToolsFlash',
     seoDescription:
-      'Convert MOV, WebM, AVI or MKV to MP4, compress video, extract MP3 audio, and make GIFs locally in your browser with FFmpeg WebAssembly.',
+      'Convert MP4, MOV, WebM, AVI, and MKV videos or extract MP3 audio directly in your browser with FFmpeg WebAssembly. Zero uploads, free, no signup.',
     accentClass: 'from-violet-600 to-purple-500',
     badgeClass: 'bg-violet-50 text-violet-700 border-violet-200',
     blogCategorySlugs: ['video-tools', 'audio-tools', 'media'],

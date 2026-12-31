@@ -172,9 +172,12 @@ export function buildCollectionPageSchema(opts: {
   description: string;
   url: string;
   image?: string;
+  dateModified?: string;
+  speakableSelectors?: string[];
 }): Record<string, unknown> {
   const siteUrl = getSiteUrl();
   const resolvedUrl = resolveAbsoluteUrl(opts.url);
+  const selectors = (opts.speakableSelectors || []).map((s) => s.trim()).filter(Boolean);
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -189,7 +192,16 @@ export function buildCollectionPageSchema(opts: {
     about: {
       '@id': `${siteUrl}/#organization`,
     },
+    ...(opts.dateModified ? { dateModified: opts.dateModified } : {}),
     ...(opts.image ? { primaryImageOfPage: resolveAbsoluteUrl(opts.image) } : {}),
+    ...(selectors.length > 0
+      ? {
+          speakable: {
+            '@type': 'SpeakableSpecification',
+            cssSelector: selectors,
+          },
+        }
+      : {}),
   };
 }
 
@@ -279,12 +291,17 @@ export function buildSoftwareApplicationSchema(opts: {
   inLanguage?: string;
   keywords?: string[];
   softwareVersion?: string;
+  aboutEntities?: string[];
+  dateModified?: string;
 }): Record<string, unknown> {
   const siteUrl = getSiteUrl();
   const cleanFeatures = (opts.featureList || []).map((f) => f.trim()).filter(Boolean);
   const uniqueKeywords = Array.from(
     new Set((opts.keywords || []).map((k) => k.trim()).filter(Boolean))
   );
+  const cleanAbout = Array.from(
+    new Set((opts.aboutEntities || []).map((a) => a.trim()).filter(Boolean))
+  ).slice(0, 6);
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
@@ -294,6 +311,7 @@ export function buildSoftwareApplicationSchema(opts: {
     url: opts.url,
     inLanguage: opts.inLanguage || 'en-US',
     softwareVersion: opts.softwareVersion || '1.0',
+    ...(opts.dateModified ? { dateModified: opts.dateModified } : {}),
     isAccessibleForFree: true,
     image: resolveAbsoluteUrl(opts.image || DEFAULT_OG_IMAGE_PATH),
     applicationCategory: opts.applicationCategory || 'UtilitiesApplication',
@@ -304,6 +322,14 @@ export function buildSoftwareApplicationSchema(opts: {
     isPartOf: {
       '@id': `${siteUrl}/#website`,
     },
+    ...(cleanAbout.length > 0
+      ? {
+          about: cleanAbout.map((term) => ({
+            '@type': 'Thing',
+            name: term,
+          })),
+        }
+      : {}),
     ...(cleanFeatures.length > 0 ? { featureList: cleanFeatures } : {}),
     ...(uniqueKeywords.length > 0 ? { keywords: uniqueKeywords.join(', ') } : {}),
     offers: {
@@ -323,6 +349,31 @@ export function buildSoftwareApplicationSchema(opts: {
   };
 }
 
+/**
+ * Extracts ordered workflow steps from the first clean `<ol><li>` list inside article HTML
+ * so tutorials automatically emit valid `HowTo` JSON-LD matching visible page copy.
+ */
+export function extractHowToStepsFromHtml(html: string): string[] {
+  if (!html) return [];
+  const olMatch = html.match(/<ol[^>]*>([\s\S]*?)<\/ol>/i);
+  if (!olMatch) return [];
+  const steps: string[] = [];
+  for (const li of olMatch[1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)) {
+    const clean = li[1]
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&rsquo;|&#39;/g, "'")
+      .replace(/&ldquo;|&rdquo;|&quot;/g, '"')
+      .replace(/&mdash;|&ndash;/g, '—')
+      .replace(/&times;/g, '×')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (clean.length >= 15) steps.push(clean);
+  }
+  return steps.length >= 2 && steps.length <= 10 ? steps : [];
+}
+
 export function buildHowToSchema(opts: {
   name: string;
   description: string;
@@ -331,7 +382,7 @@ export function buildHowToSchema(opts: {
   return {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
-    name: `How to use ${opts.name}`,
+    name: opts.name.toLowerCase().startsWith('how to') ? opts.name : `How to use ${opts.name}`,
     description: opts.description,
     step: opts.steps.map((text, index) => ({
       '@type': 'HowToStep',
@@ -370,6 +421,9 @@ export function buildArticleSchema(opts: {
   keywords?: string[];
   wordCount?: number;
   articleSection?: string;
+  aboutEntities?: { name: string; url?: string }[];
+  mentionTerms?: string[];
+  speakableSelectors?: string[];
 }): Record<string, unknown> {
   const imageList =
     opts.images && opts.images.length > 0
@@ -379,6 +433,23 @@ export function buildArticleSchema(opts: {
   const uniqueKeywords = Array.from(
     new Set((opts.keywords || []).map((k) => k.trim()).filter(Boolean))
   );
+  const aboutNodes = (opts.aboutEntities || [])
+    .filter((e) => e && e.name && e.name.trim().length > 0)
+    .slice(0, 4)
+    .map((e) => ({
+      '@type': 'Thing',
+      name: e.name.trim(),
+      ...(e.url ? { url: resolveAbsoluteUrl(e.url) } : {}),
+    }));
+  const mentionNodes = Array.from(
+    new Set((opts.mentionTerms || []).map((m) => m.trim()).filter(Boolean))
+  )
+    .slice(0, 8)
+    .map((term) => ({
+      '@type': 'Thing',
+      name: term,
+    }));
+  const speakableSelectors = (opts.speakableSelectors || []).map((s) => s.trim()).filter(Boolean);
 
   const siteUrl = getSiteUrl();
   return {
@@ -400,6 +471,16 @@ export function buildArticleSchema(opts: {
     ...(opts.articleSection ? { articleSection: opts.articleSection } : {}),
     ...(typeof opts.wordCount === 'number' && opts.wordCount > 0 ? { wordCount: opts.wordCount } : {}),
     ...(uniqueKeywords.length > 0 ? { keywords: uniqueKeywords.join(', ') } : {}),
+    ...(aboutNodes.length > 0 ? { about: aboutNodes } : {}),
+    ...(mentionNodes.length > 0 ? { mentions: mentionNodes } : {}),
+    ...(speakableSelectors.length > 0
+      ? {
+          speakable: {
+            '@type': 'SpeakableSpecification',
+            cssSelector: speakableSelectors,
+          },
+        }
+      : {}),
     author: {
       '@type': 'Person',
       name: opts.authorName,

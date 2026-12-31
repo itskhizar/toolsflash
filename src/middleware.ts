@@ -245,14 +245,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return context.redirect(`${legacyToolTarget}${url.search}`, 301);
     }
 
-    // 2d. Directus redirects collection lookup (301/302 for renamed blog slugs)
-    try {
-      const redirectRule = await getRedirectTarget(normalized);
-      if (redirectRule && redirectRule.target && redirectRule.target !== normalized) {
-        return context.redirect(redirectRule.target, redirectRule.status_code === 302 ? 302 : 301);
+    // 2d. Directus/PostgreSQL redirects lookup (skip '/' — homepage is never redirected, saving a DB round-trip on every hit)
+    if (normalized !== '/') {
+      try {
+        const redirectRule = await getRedirectTarget(normalized);
+        if (redirectRule && redirectRule.target && redirectRule.target !== normalized) {
+          return context.redirect(redirectRule.target, redirectRule.status_code === 302 ? 302 : 301);
+        }
+      } catch {
+        // Never block requests if CMS redirect lookup fails
       }
-    } catch {
-      // Never block requests if CMS redirect lookup fails
     }
   }
 

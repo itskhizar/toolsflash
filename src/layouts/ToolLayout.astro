@@ -73,6 +73,7 @@ const schemas: Record<string, unknown>[] = [
     inLanguage: localeMeta.hreflang,
     mainEntityId: `${pageUrl}#webapp`,
     speakableSelectors: ['h1', '[data-aeo-summary]'],
+    dateModified: '2026-12-31',
     image: category.coverImage,
   }),
   buildSoftwareApplicationSchema({
@@ -85,6 +86,8 @@ const schemas: Record<string, unknown>[] = [
     featureList: whyUseItems,
     inLanguage: localeMeta.hreflang,
     keywords: config.keywords,
+    aboutEntities: [localizedCategory.name, config.name, ...config.keywords.slice(0, 4)],
+    dateModified: '2026-12-31',
   }),
   ...(FEATURES.enableHowToSchema && config.howTo.length > 0
     ? [

@@ -6,10 +6,10 @@ export const salaryToHourlyCalculatorConfig: ToolConfig = {
   category: 'calculator',
   badge: 'Pay',
   privacyBadge: 'Calculated in your browser - zero tracking',
-  seoTitle: 'Salary to Hourly Calculator - Monthly & Annual | ToolsFlash',
+  seoTitle: 'Salary to Hourly Calculator — Annual & Monthly | ToolsFlash',
   seoDescription:
-    'Convert monthly or annual salary to hourly, daily, weekly, and biweekly pay instantly. Adjust work hours, unpaid leave, overtime, and estimated taxes free.',
-  h1: 'Salary to Hourly Calculator (Monthly, Daily & Annual)',
+    'Convert annual or monthly salary to hourly, daily, weekly & biweekly pay free. Adjust 2080 hours, unpaid leave, overtime, and net taxes locally.',
+  h1: 'Salary to Hourly Calculator (Annual, Monthly & Daily)',
   intro:
     'Convert any monthly salary, annual income, or hourly wage into a complete hourly, daily, weekly, biweekly, monthly, and yearly breakdown in your browser.',
   shortDescription: 'Convert monthly or annual salary to hourly, daily, weekly, and net pay.',
@@ -55,12 +55,18 @@ export const salaryToHourlyCalculatorConfig: ToolConfig = {
       q: 'Can I convert an hourly wage back into a monthly or annual salary?',
       a: 'Yes. Select "Hourly Wage" from the Pay Frequency menu, enter your hourly rate and weekly hours, and the calculator displays your daily, weekly, monthly, and annual totals immediately.',
     },
+    {
+      q: 'Why does unpaid time off or overtime change my effective hourly rate?',
+      a: 'A standard full-time year assumes 2,080 paid hours (40 hours × 52 weeks). If you take 3 unpaid weeks off or routinely work 45 uncompensated hours, dividing your fixed salary by real hours worked changes your true effective hourly wage.',
+    },
   ],
   related: ['percentage-calculator', 'loan-emi-calculator', 'time-to-days-converter', 'date-difference-calculator'],
   keywords: [
     'salary to hourly calculator',
+    'annual salary to hourly wage',
     'monthly salary to hourly',
-    'annual salary to daily rate',
+    '2080 hours salary calculator',
     'hourly to monthly pay converter',
+    'effective hourly rate calculator',
   ],
 };

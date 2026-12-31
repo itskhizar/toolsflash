@@ -95,6 +95,8 @@ const schemas = [
       description: localizedCat.seoDescription,
       url: pagePath,
       image: category.coverImage,
+      dateModified: '2026-12-31',
+      speakableSelectors: ['h1', '[data-aeo-summary]'],
     }),
     inLanguage: localeMeta.hreflang,
   },
@@ -161,7 +163,7 @@ function formatDate(iso: string): string {
       <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
         {localizedCat.name}
       </h1>
-      <p class="mt-2 max-w-3xl text-base font-medium leading-relaxed text-slate-800 sm:text-lg">
+      <p data-aeo-summary class="mt-2 max-w-3xl text-base font-medium leading-relaxed text-slate-800 sm:text-lg">
         {localizedCat.description}
       </p>
       <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">

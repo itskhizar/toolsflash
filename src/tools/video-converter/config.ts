@@ -10,10 +10,10 @@ export const videoConverterConfig: ToolConfig = {
   library: 'ffmpeg.wasm',
   applicationCategory: 'MultimediaApplication',
   privacyBadge: 'Media stays local — FFmpeg WASM loads once',
-  seoTitle: 'Video Converter Online - MP4, WebM, MOV, MKV | ToolsFlash',
+  seoTitle: 'Free Browser Video Converter — MP4, MOV, WebM | ToolsFlash',
   seoDescription:
-    'Convert MOV, AVI, MKV, WebM, and MP4 videos to MP4, WebM, MOV, or MKV locally in your browser with FFmpeg WebAssembly. Zero uploads, free.',
-  h1: 'Online Video Converter (MP4, WebM, MOV, MKV)',
+    'Convert MOV, AVI, MKV, WebM, and MP4 videos locally in your browser with FFmpeg WebAssembly. Free H.264/AAC video converter with zero uploads.',
+  h1: 'Free Browser Video Converter (MP4, WebM, MOV, MKV)',
   intro:
     'Video Converter transcodes MOV, AVI, MKV, WebM, and MP4 recordings into universally playable MP4, WebM, MOV, or MKV files directly inside your browser.',
   shortDescription: 'Convert MOV, AVI, MKV, WebM, and MP4 videos locally with FFmpeg.',
@@ -63,13 +63,19 @@ export const videoConverterConfig: ToolConfig = {
       q: 'Can I convert an iPhone MOV screen recording to MP4?',
       a: 'Yes. Select your .mov file, pick MP4 as the target format, and convert it to a standard H.264 MP4 that opens smoothly on Windows and Android devices.',
     },
+    {
+      q: 'Why does browser video conversion slow down on 4K or iPhone HEVC MOV files?',
+      a: '4K HEVC clips demand heavy CPU decoding inside single-threaded WebAssembly memory. Keeping clips under 100 MB (or 50 MB on mobile) and selecting MP4 Balanced preset finishes reliably without exhausting browser RAM.',
+    },
   ],
   related: ['compress-video', 'mp4-to-mp3', 'video-to-gif', 'compress-image'],
   keywords: [
-    'video converter online',
+    'free browser video converter',
+    'video converter online no upload',
     'mov to mp4 converter',
     'avi to mp4',
     'mkv to mp4 browser',
     'webm converter free',
+    'ffmpeg wasm video converter',
   ],
 };
