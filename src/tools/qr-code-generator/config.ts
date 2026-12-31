@@ -59,7 +59,7 @@ export const qrCodeGeneratorConfig: ToolConfig = {
       a: 'Phone cameras rely on contrast to locate the three corner squares. Always keep the foreground significantly darker than the background—dark navy, charcoal, or black on white scans fastest.',
     },
   ],
-  related: ['base64-encoder-decoder', 'password-generator', 'compress-image'],
+  related: ['utm-roas-calculator', 'base64-encoder-decoder', 'password-generator', 'compress-image'],
   keywords: [
     'qr code generator',
     'free qr code maker',

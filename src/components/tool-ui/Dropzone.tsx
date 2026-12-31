@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { Upload, AlertTriangle } from 'lucide-react';
 import { formatBytes } from '@/lib/download';
 
@@ -27,6 +27,7 @@ export const Dropzone: React.FC<DropzoneProps> = ({
   onFilesSelected,
   onFiles,
 }) => {
+  const inputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [sizeWarning, setSizeWarning] = useState<string | null>(null);
@@ -92,7 +93,11 @@ export const Dropzone: React.FC<DropzoneProps> = ({
         <span className="mt-4 inline-flex items-center rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700">
           {multiple ? 'Choose Files' : 'Choose File'}
         </span>
+        <label htmlFor={inputId} className="sr-only">
+          {displayLabel}
+        </label>
         <input
+          id={inputId}
           ref={inputRef}
           type="file"
           accept={accept}

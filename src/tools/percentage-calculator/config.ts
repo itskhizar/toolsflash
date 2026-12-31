@@ -56,7 +56,13 @@ export const percentageCalculatorConfig: ToolConfig = {
       a: 'Yes, it is free and supports decimal inputs with clean rounded output up to 4 decimal places.',
     },
   ],
-  related: ['loan-emi-calculator', 'currency-converter', 'unit-converter'],
+  related: [
+    'utm-roas-calculator',
+    'freelance-tax-calculator',
+    'loan-emi-calculator',
+    'salary-to-hourly-calculator',
+    'solar-savings-calculator',
+  ],
   keywords: [
     'percentage calculator',
     'how to calculate percentage',

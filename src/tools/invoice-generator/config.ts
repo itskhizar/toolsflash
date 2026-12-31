@@ -56,7 +56,14 @@ export const invoiceGeneratorConfig: ToolConfig = {
       a: 'You can switch cleanly between USD ($), GBP (£), EUR (€), CAD (C$), AUD (A$), and INR (₹).',
     },
   ],
-  related: ['merge-pdf', 'resume-builder', 'currency-converter', 'percentage-calculator'],
+  related: [
+    'freelance-tax-calculator',
+    'privacy-policy-nda-generator',
+    'merge-pdf',
+    'sign-pdf',
+    'resume-builder',
+    'percentage-calculator',
+  ],
   keywords: [
     'free invoice generator',
     'pdf invoice maker',

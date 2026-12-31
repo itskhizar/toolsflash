@@ -173,12 +173,12 @@ export const CATEGORIES: Record<ToolCategory, CategoryMeta> = {
     description:
       'Compress, resize, crop, inspect and convert images for web, email and social media privately.',
     longIntro:
-      'Large smartphone photos, incompatible iPhone HEIC files, vector SVGs, and heavy PNG screenshots slow down websites and stall portal upload forms. ToolsFlash Image Tools process your photos directly inside your browser using HTML5 Canvas and background Web Workers so personal pictures never leave your device. Reduce file size with before-and-after previews in Compress Image, crop to exact aspect ratios, render high-DPI PNGs from vector SVGs, inspect or strip camera EXIF metadata, switch cleanly between JPG, PNG, WebP, and HEIC, or erase solid backdrops with transparent PNG export.',
+      'Large smartphone photos, incompatible iPhone HEIC files, vector SVGs, multi-frame animations, and heavy PNG screenshots slow down websites and stall portal upload forms. ToolsFlash Image Tools process your photos directly inside your browser using HTML5 Canvas and background Web Workers so personal pictures never leave your device. Reduce file size with before-and-after previews in Compress Image, build watermark-free loops in GIF Maker, crop to exact aspect ratios, render high-DPI PNGs from vector SVGs, inspect or strip camera EXIF metadata, switch cleanly between JPG, PNG, WebP, and HEIC, or erase solid backdrops with transparent PNG export.',
     coverImage: '/images/categories/image-tools-browser.webp',
-    coverAlt: 'ToolsFlash browser-based Image Tools for compressing, resizing, cropping, and converting photos',
-    seoTitle: 'Image Tools - Compress, Crop, Resize & Convert | ToolsFlash',
+    coverAlt: 'ToolsFlash browser-based Image Tools for compressing, resizing, cropping, GIF creation, and converting photos',
+    seoTitle: 'Image Tools — Compress, Crop, GIF & Convert | ToolsFlash',
     seoDescription:
-      'Compress, crop, resize, convert JPG, PNG, WebP, HEIC and SVG images, and inspect EXIF metadata privately in your browser. Free and no signup.',
+      'Compress, crop, resize, create animated GIFs, convert JPG, PNG, WebP, HEIC & SVG, and inspect EXIF metadata locally in your browser. Zero uploads.',
     accentClass: 'from-emerald-600 to-teal-500',
     badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     blogCategorySlugs: ['image-optimization', 'image-tools', 'images'],
@@ -211,12 +211,12 @@ export const CATEGORIES: Record<ToolCategory, CategoryMeta> = {
     description:
       'Count, compare, clean, convert and format text quickly for writing, editing, study and work.',
     longIntro:
-      'Clean, well-structured text saves time across writing, studying, publishing, and daily office work. ToolsFlash Text Tools run right in your browser tab so unpublished drafts, essays, contracts, and scanned notes stay private on your own device. Track exact word counts, characters, reading time, and recurring keywords in Word Counter, compare two revisions side by side in Text Diff, strip repeated entries cleanly with Remove Duplicate Lines, fix capitalization in Text Case Converter, export notes with Text to PDF, or run browser-based OCR on screenshots while keeping your image local.',
+      'Clean, well-structured text saves time across writing, compliance drafting, studying, publishing, and daily office work. ToolsFlash Text Tools run right in your browser tab so unpublished drafts, NDAs, privacy policies, essays, and scanned notes stay private on your own device. Track exact word counts, characters, reading time, and recurring keywords in Word Counter, generate starter GDPR, CCPA, and AdSense Privacy Policies or Mutual and One-Way NDAs locally, compare two revisions side by side in Text Diff, strip repeated lines, fix capitalization in Text Case Converter, export notes with Text to PDF, or run local OCR on screenshots.',
     coverImage: '/images/categories/text-ocr-tools-browser.webp',
-    coverAlt: 'ToolsFlash Text Tools for counting words, comparing text diffs, cleaning lines, and OCR',
-    seoTitle: 'Text Tools - Count, Diff, Clean, Format & OCR | ToolsFlash',
+    coverAlt: 'ToolsFlash Text Tools for counting words, drafting privacy policies and NDAs, comparing text diffs, and OCR',
+    seoTitle: 'Text Tools — Count, Diff, OCR, Policy & NDA | ToolsFlash',
     seoDescription:
-      'Count words, compare text diffs, remove duplicate lines, convert text case, export text to PDF, and run browser OCR privately. Fast and free.',
+      'Count words, compare text diffs, draft GDPR/AdSense privacy policies & NDAs, clean duplicate lines, export text to PDF, and run local OCR free.',
     accentClass: 'from-blue-600 to-cyan-500',
     badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
     blogCategorySlugs: ['text-tools', 'productivity', 'writing'],
@@ -229,12 +229,12 @@ export const CATEGORIES: Record<ToolCategory, CategoryMeta> = {
     seeAllLabel: 'See all Calculators',
     description: 'Simple, accurate calculators for money, school, dates, health and everyday math.',
     longIntro:
-      'Clear, formula-verified calculators help you double-check everyday money, academic, schedule, health, and measurement questions without building spreadsheets from scratch. ToolsFlash Calculators compute instant results directly in your browser with zero signups or paywalls. Model fixed-rate mortgages and car loans with downloadable CSV amortization schedules in the Loan & EMI Calculator, plan semester grades in the GPA Calculator, count exact calendar and business days in Date Difference, solve discounts in Percentage Calculator, check Body Mass Index and exact age, or convert units and currencies effortlessly.',
+      'Clear, formula-verified calculators help you answer money, tax, legal budgeting, home solar, health, schedule, and everyday math questions without building spreadsheets from scratch. ToolsFlash Calculators compute instant results directly in your browser with zero signups, lead spam, or data uploads. Estimate US 1099 freelance self-employment taxes, compare attorney retainers and 50/50 child support models, forecast 25-year solar panel payback, model fixed-rate mortgage EMI with CSV amortization schedules, check WHO Poshan child growth Z-scores, convert salary to hourly wages, or track global world clock time zones effortlessly.',
     coverImage: '/images/categories/calculators-finance-tools.webp',
-    coverAlt: 'ToolsFlash Calculators for loan EMI, GPA, date difference, percentages, BMI, age, and units',
-    seoTitle: 'Calculators - Finance, GPA, Date, Health & Math | ToolsFlash',
+    coverAlt: 'ToolsFlash Calculators for freelance tax, legal cost, child support, solar savings, loan EMI, Poshan growth, and world clock',
+    seoTitle: 'Calculators — Tax, Legal, Solar, Loan & Math | ToolsFlash',
     seoDescription:
-      'Accurate online calculators for loan EMI, GPA, date difference, percentages, BMI, exact age, currency, and unit conversions. Fast and free.',
+      'Free browser calculators for 1099 freelance tax, legal costs, child support, solar payback, loan EMI, salary, WHO Poshan growth, GPA, and world time.',
     accentClass: 'from-amber-600 to-yellow-500',
     badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
     blogCategorySlugs: ['calculators', 'finance', 'productivity'],
@@ -247,12 +247,12 @@ export const CATEGORIES: Record<ToolCategory, CategoryMeta> = {
     seeAllLabel: 'See all Developer tools',
     description: 'Handy utilities for formatting, converting, encoding and testing - no setup needed.',
     longIntro:
-      "Pasting production API payloads, regex patterns, encoded credentials, CSV exports, or freshly generated passwords into server-hosted websites introduces avoidable security risks. ToolsFlash Developer Tools run locally inside your browser using native JavaScript and Web Crypto APIs, never logging or transmitting your input over the network. Pretty-print, validate, and sort nested payloads in JSON Formatter, transform spreadsheet data with CSV to JSON, test live capture groups in Regex Tester, encode UTF-8 text or binary files in Base64, generate high-entropy passwords, and build static PNG or SVG QR codes with zero tracking.",
+      "Pasting production API payloads, LLM prompts, campaign budgets, regex patterns, encoded credentials, or freshly generated passwords into server-hosted sites introduces avoidable privacy risks. ToolsFlash Developer Tools run locally inside your browser using native JavaScript and Web Crypto APIs, never logging or transmitting your input over the network. Pretty-print and sort nested JSON payloads, estimate monthly OpenAI, Claude, and Gemini API token spend, build GA4-compliant UTM tracking links and break-even Ad ROAS sheets, convert CSV to JSON, test live regex capture groups, encode Base64, generate high-entropy passwords, and create permanent PNG or SVG QR codes.",
     coverImage: '/images/categories/developer-security-tools.webp',
-    coverAlt: 'ToolsFlash Developer Tools for JSON formatting, CSV to JSON, regex testing, Base64, and QR codes',
-    seoTitle: 'Developer Tools - JSON, CSV, Regex, Base64 & QR | ToolsFlash',
+    coverAlt: 'ToolsFlash Developer and Marketing Tools for JSON, UTM and ROAS, AI token costs, regex, Base64, and QR codes',
+    seoTitle: 'Developer & Marketing Tools — JSON, UTM, AI | ToolsFlash',
     seoDescription:
-      'Format JSON, convert CSV to JSON, test regular expressions, encode Base64, generate passwords, and create static QR codes privately in your browser.',
+      'Format JSON, build GA4 UTM links, calculate Ad ROAS & LLM API token costs, test regex, encode Base64, generate passwords & static QR codes locally.',
     accentClass: 'from-zinc-700 to-zinc-900',
     badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
     blogCategorySlugs: ['developer-tools', 'productivity', 'security'],

@@ -64,7 +64,7 @@ export const videoToGifConfig: ToolConfig = {
       a: 'Trim the duration to the exact moment needed, lower frame rate to 8 or 10 FPS, and choose 320 px or 480 px width before rendering.',
     },
   ],
-  related: ['compress-video', 'video-converter', 'mp4-to-mp3', 'resize-image'],
+  related: ['gif-maker', 'compress-video', 'video-converter', 'mp4-to-mp3', 'resize-image'],
   keywords: [
     'video to gif',
     'mp4 to gif converter',

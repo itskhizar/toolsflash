@@ -18,8 +18,8 @@ export const SolarSavingsCalculator: React.FC = () => {
   const [electricRate, setElectricRate] = useState(0.18);
   const [sunHours, setSunHours] = useState(5.0);
   const [offsetPct, setOffsetPct] = useState(90);
-  const [costPerWatt, setCostPerWatt] = useState(2.85);
-  const [incentivePct, setIncentivePct] = useState(30);
+  const [costPerWatt, setCostPerWatt] = useState(2.8);
+  const [incentivePct, setIncentivePct] = useState(0);
   const [inflationPct, setInflationPct] = useState(3.5);
   const [showTable, setShowTable] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -141,7 +141,7 @@ export const SolarSavingsCalculator: React.FC = () => {
             </div>
             <div>
               <label htmlFor="sol-incentive" className="block text-xs font-semibold text-slate-700">
-                Tax Credit / Rebates (%)
+                State / Utility Rebates or Lease Discount (%)
               </label>
               <input
                 id="sol-incentive"
@@ -153,6 +153,26 @@ export const SolarSavingsCalculator: React.FC = () => {
                 onChange={(e) => setIncentivePct(Math.max(0, Math.min(60, Number(e.target.value))))}
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
               />
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {[
+                  { label: '0% Cash (2026–27)', pct: 0 },
+                  { label: '10% State', pct: 10 },
+                  { label: '20% Rebate', pct: 20 },
+                  { label: '30% Lease/PPA', pct: 30 },
+                ].map((p) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    onClick={() => setIncentivePct(p.pct)}
+                    className="cursor-pointer rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:border-primary hover:text-primary"
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                US 30% residential Section 25D cash credit expired Dec 31, 2025; enter active state/utility rebates or third-party Lease/PPA savings.
+              </p>
             </div>
           </div>
 

@@ -59,6 +59,6 @@ export const textToPdfConfig: ToolConfig = {
       a: 'Yes. Keep "Include page numbers" enabled to add a clean "Page X of Y" footer to every page.',
     },
   ],
-  related: ['word-counter', 'text-case-converter', 'merge-pdf', 'word-to-pdf'],
+  related: ['privacy-policy-nda-generator', 'sign-pdf', 'word-counter', 'text-case-converter', 'merge-pdf'],
   keywords: ['text to pdf', 'txt to pdf', 'plain text to pdf converter', 'notes to pdf free'],
 };

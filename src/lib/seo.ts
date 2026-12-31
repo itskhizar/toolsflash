@@ -288,6 +288,31 @@ export function buildProfilePageSchema(opts: {
   };
 }
 
+export function buildDefinedTermSetSchema(opts: {
+  name: string;
+  description: string;
+  url: string;
+  inLanguage?: string;
+  terms: { term: string; definition: string }[];
+}): Record<string, unknown> {
+  const resolvedUrl = resolveAbsoluteUrl(opts.url);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DefinedTermSet',
+    '@id': `${resolvedUrl}#glossary`,
+    name: opts.name,
+    description: opts.description,
+    url: `${resolvedUrl}#key-terms`,
+    inLanguage: opts.inLanguage || 'en-US',
+    hasDefinedTerm: opts.terms.map((item) => ({
+      '@type': 'DefinedTerm',
+      name: item.term,
+      description: item.definition,
+      inDefinedTermSet: `${resolvedUrl}#glossary`,
+    })),
+  };
+}
+
 export function buildSoftwareApplicationSchema(opts: {
   name: string;
   description: string;
@@ -300,6 +325,7 @@ export function buildSoftwareApplicationSchema(opts: {
   keywords?: string[];
   softwareVersion?: string;
   aboutEntities?: string[];
+  mentions?: string[];
   dateModified?: string;
 }): Record<string, unknown> {
   const siteUrl = getSiteUrl();
@@ -310,6 +336,9 @@ export function buildSoftwareApplicationSchema(opts: {
   const cleanAbout = Array.from(
     new Set((opts.aboutEntities || []).map((a) => a.trim()).filter(Boolean))
   ).slice(0, 6);
+  const cleanMentions = Array.from(
+    new Set((opts.mentions || []).map((m) => m.trim()).filter(Boolean))
+  ).slice(0, 10);
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
@@ -333,6 +362,14 @@ export function buildSoftwareApplicationSchema(opts: {
     ...(cleanAbout.length > 0
       ? {
           about: cleanAbout.map((term) => ({
+            '@type': 'Thing',
+            name: term,
+          })),
+        }
+      : {}),
+    ...(cleanMentions.length > 0
+      ? {
+          mentions: cleanMentions.map((term) => ({
             '@type': 'Thing',
             name: term,
           })),

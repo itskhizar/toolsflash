@@ -165,10 +165,11 @@ const contactPageSchema = {
         privacy or legal question? Pick a topic below and send us a message directly.
       </p>
 
-      <!-- Quick Topic Switcher Pills -->
+      <!-- Quick Topic Switcher Pills (hash-based so Googlebot only indexes canonical /contact) -->
       <div class="mt-5 flex flex-wrap gap-2" aria-label="Quick contact shortcuts">
         <a
-          href="/contact?topic=tool-request"
+          href="/contact#tool-request"
+          data-topic-pill="Tool Feature Request"
           class:list={[
             'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
             initialTopic === 'Tool Feature Request'
@@ -179,7 +180,8 @@ const contactPageSchema = {
           Request a New Tool
         </a>
         <a
-          href="/contact?topic=guest-post"
+          href="/contact#guest-post"
+          data-topic-pill="Guest Post / Article Submission"
           class:list={[
             'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
             initialTopic === 'Guest Post / Article Submission'
@@ -190,7 +192,8 @@ const contactPageSchema = {
           Submit a Guest Post
         </a>
         <a
-          href="/contact?topic=bug-report"
+          href="/contact#bug-report"
+          data-topic-pill="Bug Report"
           class:list={[
             'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
             initialTopic === 'Bug Report'
@@ -397,10 +400,13 @@ const contactPageSchema = {
 
       if (loadedAtEl) loadedAtEl.value = String(Date.now());
 
-      if (topicEl && messageEl && bannerEl && bannerTitleEl && bannerBodyEl) {
-        topicEl.addEventListener('change', () => {
-          const hint = TOPIC_HINTS[topicEl.value];
-          if (!hint) return;
+      const applyTopicUi = (topicValue, refSlug) => {
+        if (!topicEl || !messageEl || !bannerEl || !bannerTitleEl || !bannerBodyEl) return;
+        if (topicValue && topicEl.value !== topicValue) {
+          topicEl.value = topicValue;
+        }
+        const hint = TOPIC_HINTS[topicEl.value];
+        if (hint) {
           messageEl.setAttribute('placeholder', hint.placeholder || '');
           if (hint.bannerTitle) {
             bannerTitleEl.textContent = hint.bannerTitle;
@@ -409,7 +415,39 @@ const contactPageSchema = {
           } else {
             bannerEl.classList.add('hidden');
           }
-        });
+        }
+        if (refSlug && !messageEl.value.trim()) {
+          const cleanRef = String(refSlug).replace(/[^a-zA-Z0-9\s\-_/]/g, '').slice(0, 80);
+          if (cleanRef) {
+            messageEl.value =
+              topicEl.value === 'Bug Report'
+                ? `Tool / Page: ${cleanRef}\nIssue details: `
+                : topicEl.value === 'Tool Feature Request'
+                  ? `Inspired while using: ${cleanRef}\nRequested tool: `
+                  : '';
+          }
+        }
+      };
+
+      const syncFromHash = () => {
+        const rawHash = (window.location.hash || '').replace(/^#/, '');
+        if (!rawHash) return;
+        const [hashKey, encodedRef] = rawHash.split(':');
+        const map = {
+          'tool-request': 'Tool Feature Request',
+          'bug-report': 'Bug Report',
+          'guest-post': 'Guest Post / Article Submission',
+        };
+        const mapped = map[(hashKey || '').toLowerCase()];
+        if (mapped) {
+          applyTopicUi(mapped, encodedRef ? decodeURIComponent(encodedRef) : '');
+        }
+      };
+
+      if (topicEl && messageEl && bannerEl && bannerTitleEl && bannerBodyEl) {
+        topicEl.addEventListener('change', () => applyTopicUi(topicEl.value, ''));
+        syncFromHash();
+        window.addEventListener('hashchange', syncFromHash);
       }
 
       const showStatus = (ok, message) => {

@@ -56,7 +56,14 @@ export const loanEmiCalculatorConfig: ToolConfig = {
       a: 'Yes. Click "Download Amortization CSV" to export every month’s principal, interest, and remaining balance directly from your browser.',
     },
   ],
-  related: ['percentage-calculator', 'currency-converter', 'invoice-generator'],
+  related: [
+    'solar-savings-calculator',
+    'freelance-tax-calculator',
+    'salary-to-hourly-calculator',
+    'percentage-calculator',
+    'legal-cost-calculator',
+    'invoice-generator',
+  ],
   keywords: [
     'loan calculator',
     'emi calculator',

@@ -60,7 +60,14 @@ export const salaryToHourlyCalculatorConfig: ToolConfig = {
       a: 'A standard full-time year assumes 2,080 paid hours (40 hours × 52 weeks). If you take 3 unpaid weeks off or routinely work 45 uncompensated hours, dividing your fixed salary by real hours worked changes your true effective hourly wage.',
     },
   ],
-  related: ['percentage-calculator', 'loan-emi-calculator', 'time-to-days-converter', 'date-difference-calculator'],
+  related: [
+    'freelance-tax-calculator',
+    'loan-emi-calculator',
+    'legal-cost-calculator',
+    'child-support-estimator',
+    'percentage-calculator',
+    'date-difference-calculator',
+  ],
   keywords: [
     'salary to hourly calculator',
     'annual salary to hourly wage',

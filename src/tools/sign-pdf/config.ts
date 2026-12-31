@@ -64,7 +64,7 @@ export const signPdfConfig: ToolConfig = {
       a: 'Standard PNG and JPG images work out of the box. Transparent PNG signatures produce the cleanest result over lines and shaded boxes.',
     },
   ],
-  related: ['merge-pdf', 'rotate-pdf', 'compress-pdf', 'pdf-to-word'],
+  related: ['privacy-policy-nda-generator', 'merge-pdf', 'rotate-pdf', 'compress-pdf', 'pdf-to-word'],
   keywords: [
     'sign pdf',
     'how to sign a pdf',

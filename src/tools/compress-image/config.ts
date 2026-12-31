@@ -59,7 +59,7 @@ export const compressImageConfig: ToolConfig = {
       a: 'Offloading pixel encoding to a background Web Worker keeps scrolling and buttons smooth while large high-resolution photos are processed.',
     },
   ],
-  related: ['resize-image', 'image-converter', 'heic-to-jpg', 'jpg-to-pdf'],
+  related: ['gif-maker', 'resize-image', 'crop-image', 'image-converter', 'heic-to-jpg'],
   keywords: [
     'compress image',
     'image compress',

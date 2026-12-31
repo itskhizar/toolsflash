@@ -14,10 +14,12 @@ import {
   type SupportedLocale,
 } from '@/data/i18n-tools';
 import { localizePath } from '@/i18n/locales';
+import { getToolGuide } from '@/data/tool-guides';
 import { buildCoverSrcSet, type BlogPost } from '@/lib/content';
 import {
   buildBreadcrumbSchema,
   buildCanonicalUrl,
+  buildDefinedTermSetSchema,
   buildFaqSchema,
   buildHowToSchema,
   buildSoftwareApplicationSchema,
@@ -55,6 +57,7 @@ const whyUseItems = config.whyUse ?? [];
 const tipItems = config.tips ?? [];
 const limitationItems = config.limitations ?? [];
 const extraSections = config.sections ?? [];
+const educationalGuide = locale === 'en' ? getToolGuide(config.slug) : undefined;
 const privacyStatement =
   config.privacyNote ||
   `${config.name} runs directly inside your browser tab without uploading your files to ToolsFlash servers, and requires no account or signup.`;
@@ -72,7 +75,9 @@ const schemas: Record<string, unknown>[] = [
     url: pageUrl,
     inLanguage: localeMeta.hreflang,
     mainEntityId: `${pageUrl}#webapp`,
-    speakableSelectors: ['h1', '[data-aeo-summary]'],
+    speakableSelectors: educationalGuide
+      ? ['h1', '[data-aeo-summary]', '[data-educational-summary]']
+      : ['h1', '[data-aeo-summary]'],
     dateModified: '2026-12-31',
     image: category.coverImage,
   }),
@@ -86,9 +91,23 @@ const schemas: Record<string, unknown>[] = [
     featureList: whyUseItems,
     inLanguage: localeMeta.hreflang,
     keywords: config.keywords,
-    aboutEntities: [localizedCategory.name, config.name, ...config.keywords.slice(0, 4)],
+    aboutEntities: educationalGuide
+      ? [localizedCategory.name, config.name, ...educationalGuide.semanticEntities.slice(0, 4)]
+      : [localizedCategory.name, config.name, ...config.keywords.slice(0, 4)],
+    mentions: educationalGuide ? educationalGuide.semanticEntities : undefined,
     dateModified: '2026-12-31',
   }),
+  ...(educationalGuide && educationalGuide.glossary.length > 0
+    ? [
+        buildDefinedTermSetSchema({
+          name: `${config.name} — ${educationalGuide.glossaryHeading}`,
+          description: educationalGuide.quickAnswer,
+          url: pageUrl,
+          inLanguage: localeMeta.hreflang,
+          terms: educationalGuide.glossary,
+        }),
+      ]
+    : []),
   ...(FEATURES.enableHowToSchema && config.howTo.length > 0
     ? [
         {
@@ -251,6 +270,10 @@ const schemas: Record<string, unknown>[] = [
 
     <!-- 3. Interactive Tool Island (Main Content immediately below H1, zero ads above) -->
     <section
+      data-tool-workspace
+      data-tool-slug={config.slug}
+      data-tool-category={config.category}
+      data-tool-locale={locale}
       class="rounded-2xl border border-outline-variant bg-surface p-5 shadow-sm sm:p-7"
       aria-label={`${config.name} workspace`}
     >
@@ -292,6 +315,50 @@ const schemas: Record<string, unknown>[] = [
           <dd class="mt-1 font-bold text-emerald-700">{privacyBadge}</dd>
         </div>
       </dl>
+
+      {
+        educationalGuide && (
+          <nav
+            aria-label="Guide sections"
+            class="mt-4 flex flex-wrap items-center gap-2 border-t border-outline-variant pt-3.5 text-xs"
+          >
+            <span class="font-semibold text-slate-500">Jump to:</span>
+            <a
+              href="#formula-guide"
+              class="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-0.5 font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary"
+            >
+              Formula &amp; Example
+            </a>
+            <a
+              href="#benchmark-table"
+              class="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-0.5 font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary"
+            >
+              Reference Table
+            </a>
+            <a
+              href="#common-mistakes"
+              class="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-0.5 font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary"
+            >
+              Common Mistakes
+            </a>
+            <a
+              href="#key-terms"
+              class="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-0.5 font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary"
+            >
+              Key Terms
+            </a>
+            <a
+              href="#faq-heading"
+              class="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-0.5 font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary"
+            >
+              FAQ
+            </a>
+            <span class="ml-auto text-[11px] font-medium text-slate-500">
+              Updated Dec 31, 2026
+            </span>
+          </nav>
+        )
+      }
     </section>
 
     <!-- 5. How to use (numbered steps matching HowTo JSON-LD) -->
@@ -421,6 +488,202 @@ const schemas: Record<string, unknown>[] = [
       )
     }
 
+    {
+      educationalGuide && (
+        <article
+          data-educational-guide
+          class="mt-10 space-y-8 rounded-2xl border border-outline-variant bg-surface p-6 sm:p-8"
+          aria-labelledby="formula-guide"
+        >
+          {/* Answer-First Summary (AEO / GEO Speakable) */}
+          <div
+            data-educational-summary
+            class="rounded-xl border border-primary/20 bg-primary-container/35 p-4 sm:p-5"
+          >
+            <p class="text-[11px] font-bold uppercase tracking-wider text-primary">
+              Quick Reference Summary
+            </p>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-800 sm:text-base">
+              {educationalGuide.quickAnswer}
+            </p>
+          </div>
+
+          {educationalGuide.ymylBanner && (
+            <div class="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-xs leading-relaxed text-amber-950 sm:text-sm">
+              <strong>Important Notice:</strong> {educationalGuide.ymylBanner}{' '}
+              <a href="/disclaimer" class="font-semibold underline underline-offset-2 hover:text-primary">
+                Read full disclaimer &rarr;
+              </a>
+            </div>
+          )}
+
+          {/* Formula & Methodology */}
+          <section>
+            <h2 id="formula-guide" class="text-xl font-bold text-slate-900 sm:text-2xl">
+              {educationalGuide.formulaHeading}
+            </h2>
+            <div class="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-xs text-slate-100 sm:text-sm">
+              <code class="font-mono leading-relaxed">{educationalGuide.formulaCode}</code>
+            </div>
+            <p class="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
+              {educationalGuide.formulaExplanation}
+            </p>
+          </section>
+
+          {/* Worked Real-World Numeric Example */}
+          <section
+            class="rounded-xl border border-outline-variant bg-surface-container-low/55 p-5 sm:p-6"
+            aria-labelledby="worked-example-heading"
+          >
+            <h3 id="worked-example-heading" class="text-lg font-bold text-slate-900 sm:text-xl">
+              {educationalGuide.workedExample.heading}
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+              {educationalGuide.workedExample.scenario}
+            </p>
+            <ol class="mt-4 space-y-2.5 text-sm leading-relaxed text-slate-700">
+              {educationalGuide.workedExample.steps.map((step, i) => (
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-800 text-[11px] font-bold text-white">
+                    {i + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+            <p class="mt-4 rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm font-medium text-emerald-950">
+              <strong>Key Takeaway:</strong> {educationalGuide.workedExample.resultSummary}
+            </p>
+          </section>
+
+          {/* Structured Reference / Benchmark HTML Table */}
+          <section aria-labelledby="benchmark-table">
+            <h2 id="benchmark-table" class="text-xl font-bold text-slate-900 sm:text-2xl">
+              {educationalGuide.benchmarkTable.heading}
+            </h2>
+            {educationalGuide.benchmarkTable.caption && (
+              <p class="mt-1.5 text-xs text-slate-500 sm:text-sm">
+                {educationalGuide.benchmarkTable.caption}
+              </p>
+            )}
+            <div class="mt-4 overflow-x-auto rounded-xl border border-outline-variant">
+              <table class="w-full border-collapse text-left text-xs sm:text-sm">
+                <thead class="bg-surface-container-low text-slate-800">
+                  <tr>
+                    {educationalGuide.benchmarkTable.columns.map((col) => (
+                      <th class="border-b border-outline-variant px-4 py-3 font-bold whitespace-nowrap">
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant bg-surface">
+                  {educationalGuide.benchmarkTable.rows.map((row) => (
+                    <tr class="hover:bg-surface-container-low/40">
+                      {row.map((cell, ci) => (
+                        <td
+                          class:list={[
+                            'px-4 py-3 align-top leading-relaxed',
+                            ci === 0 ? 'font-semibold text-slate-900' : 'text-slate-700',
+                          ]}
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Common Mistakes Checklist */}
+          <section aria-labelledby="common-mistakes">
+            <h2 id="common-mistakes" class="text-xl font-bold text-slate-900 sm:text-2xl">
+              {educationalGuide.mistakesHeading}
+            </h2>
+            <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-slate-700 sm:text-base">
+              {educationalGuide.commonMistakes.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <span
+                    class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-600"
+                    aria-hidden="true"
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Key Terms & Semantic Glossary (wired 1:1 to DefinedTermSet JSON-LD) */}
+          <section aria-labelledby="key-terms">
+            <h2 id="key-terms" class="text-xl font-bold text-slate-900 sm:text-2xl">
+              {educationalGuide.glossaryHeading}
+            </h2>
+            <dl class="mt-4 grid gap-3 sm:grid-cols-2">
+              {educationalGuide.glossary.map((entry) => (
+                <div class="rounded-xl border border-outline-variant bg-surface-container-low/45 p-4">
+                  <dt class="text-sm font-bold text-slate-900">{entry.term}</dt>
+                  <dd class="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                    {entry.definition}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          {/* Connected Workflow Hub Links */}
+          {educationalGuide.contextualLinks.length > 0 && (
+            <section
+              class="rounded-xl border border-outline-variant bg-surface-container-low/40 p-5"
+              aria-labelledby="next-steps-workflow"
+            >
+              <h3 id="next-steps-workflow" class="text-base font-bold text-slate-900">
+                Recommended Next Steps &amp; Related Workflows
+              </h3>
+              <ul class="mt-3 space-y-2 text-sm">
+                {educationalGuide.contextualLinks.map((link) => (
+                  <li class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
+                    <a
+                      href={link.href}
+                      data-cluster-link="guide-workflow"
+                      class="shrink-0 font-semibold text-primary hover:underline"
+                    >
+                      {link.label} &rarr;
+                    </a>
+                    <span class="text-xs text-slate-600 sm:text-sm">{link.reason}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Authoritative Standards & Primary Source Citations */}
+          <footer class="border-t border-outline-variant pt-4 text-xs leading-relaxed text-slate-500">
+            <p>
+              <strong class="text-slate-700">Methodology &amp; Sources:</strong>{' '}
+              {educationalGuide.sourcesNote}
+            </p>
+            {educationalGuide.sourceLinks && educationalGuide.sourceLinks.length > 0 && (
+              <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span class="font-semibold text-slate-700">Primary References:</span>
+                {educationalGuide.sourceLinks.map((src) => (
+                  <a
+                    href={src.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-medium text-primary underline underline-offset-2 hover:opacity-80"
+                  >
+                    {src.label} ↗
+                  </a>
+                ))}
+              </div>
+            )}
+          </footer>
+        </article>
+      )
+    }
+
     <!-- 7. FAQ (content stays in DOM and accessible) -->
     <Faq items={config.faq} heading={labels.faqHeading} />
 
@@ -486,4 +749,91 @@ const schemas: Record<string, unknown>[] = [
     <!-- Visitor Engagement: Request a New Tool / Feedback / Write for Us -->
     <CommunityCta variant="tool" contextName={config.name} contextSlug={config.slug} />
   </div>
+
+  <!-- Privacy-Friendly GTM/GA4 Engagement Analytics (zero PII, Consent Mode v2 aware) -->
+  <script is:inline>
+    (() => {
+      const ws = document.querySelector('[data-tool-workspace]');
+      if (!ws) return;
+      const slug = ws.getAttribute('data-tool-slug') || location.pathname;
+      const category = ws.getAttribute('data-tool-category') || '';
+      const locale = ws.getAttribute('data-tool-locale') || 'en';
+      const pushEvt = (name, payload) => {
+        try {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push(Object.assign({ event: name, tool_slug: slug, tool_category: category, locale }, payload || {}));
+        } catch {
+          // Ignore analytics errors
+        }
+      };
+
+      // 1. Track first active interaction inside tool workspace
+      let engaged = false;
+      const markEngaged = () => {
+        if (engaged) return;
+        engaged = true;
+        pushEvt('tool_engage');
+      };
+      ws.addEventListener('input', markEngaged, { passive: true });
+      ws.addEventListener('change', markEngaged, { passive: true });
+      ws.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('button, input, select, [role="button"]')) {
+          markEngaged();
+        }
+      }, { passive: true });
+
+      // 2. Track Pin Tool clicks
+      const pinBtn = document.getElementById('tf-pin-tool-btn');
+      if (pinBtn) {
+        pinBtn.addEventListener('click', () => {
+          const isNowPinned = pinBtn.getAttribute('aria-pressed') === 'true';
+          pushEvt('tool_pin', { action: isNowPinned ? 'pin' : 'unpin' });
+        });
+      }
+
+      // 3. Track FAQ accordion expansions
+      const faqSection = document.querySelector('[aria-labelledby="faq-heading"]');
+      if (faqSection) {
+        const detailsList = Array.from(faqSection.querySelectorAll('details'));
+        detailsList.forEach((el, idx) => {
+          el.addEventListener('toggle', () => {
+            if (el.open) {
+              const qText = (el.querySelector('summary')?.textContent || '').trim().slice(0, 100);
+              pushEvt('faq_expand', { question_index: idx + 1, question_text: qText });
+            }
+          });
+        });
+      }
+
+      // 4. Track educational guide scroll depth milestones (50% and 90%)
+      let hit50 = false;
+      let hit90 = false;
+      const onScroll = () => {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        if (docH <= 200) return;
+        const pct = (window.scrollY / docH) * 100;
+        if (!hit50 && pct >= 50) {
+          hit50 = true;
+          pushEvt('guide_scroll_milestone', { scroll_percent: 50 });
+        }
+        if (!hit90 && pct >= 90) {
+          hit90 = true;
+          pushEvt('guide_scroll_milestone', { scroll_percent: 90 });
+          window.removeEventListener('scroll', onScroll);
+        }
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // 5. Track internal topic-cluster clicks (related tools, workflow links, and related guides)
+      document.addEventListener('click', (e) => {
+        const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        if (a.closest('[aria-labelledby="related-tools-heading"]') || a.hasAttribute('data-cluster-link')) {
+          pushEvt('related_tool_click', { target_href: a.getAttribute('href') || '' });
+        } else if (a.closest('[aria-labelledby="related-blog-heading"]')) {
+          pushEvt('related_blog_click', { target_href: a.getAttribute('href') || '' });
+        }
+      }, { passive: true });
+    })();
+  </script>
 </BaseLayout>

@@ -60,11 +60,13 @@ import { generateNdaDraft, generatePrivacyPolicy } from '@/tools/privacy-policy-
 import { calculateSolarSavings, solarScheduleToCsv } from '@/tools/solar-savings-calculator/logic';
 import {
   buildArticleSchema,
+  buildDefinedTermSetSchema,
   buildProfilePageSchema,
   buildSoftwareApplicationSchema,
   buildWebPageSchema,
   extractHowToStepsFromHtml,
 } from '@/lib/seo';
+import { getToolGuide, TOOL_GUIDES } from '@/data/tool-guides';
 
 describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock', () => {
   it('generates plus, dot, and random privacy aliases locally without servers', () => {
@@ -455,6 +457,7 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
       retirementContribution: 5000,
     });
     expect(res.netBusinessProfit).toBe(85000);
+    expect(res.standardDeduction).toBe(16100);
     expect(res.seTaxableBase).toBe(Math.round(85000 * 0.9235));
     expect(res.totalSelfEmploymentTax).toBeGreaterThan(11000);
     expect(res.qbiDeduction).toBeGreaterThan(0);
@@ -542,5 +545,46 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     expect(solar.lifetime25YrNetProfit).toBeGreaterThan(20000);
     expect(solar.yearlySchedule).toHaveLength(25);
     expect(solarScheduleToCsv(solar)).toContain('Year,Production (kWh)');
+  });
+
+  it('validates all 14 semantic educational tool guides and DefinedTermSet schema generation', () => {
+    const slugs = Object.keys(TOOL_GUIDES);
+    expect(slugs).toHaveLength(14);
+    const liveSlugs = new Set(LIVE_TOOL_CONFIGS.map((t) => t.slug));
+
+    for (const slug of slugs) {
+      expect(liveSlugs.has(slug), `guide slug ${slug} must be a live tool`).toBe(true);
+      const guide = getToolGuide(slug)!;
+      expect(guide.quickAnswer.split(/\s+/).length).toBeGreaterThanOrEqual(30);
+      expect(guide.semanticEntities.length).toBeGreaterThanOrEqual(6);
+      expect(guide.formulaCode.length).toBeGreaterThan(15);
+      expect(guide.workedExample.steps.length).toBeGreaterThanOrEqual(3);
+      expect(guide.benchmarkTable.rows.length).toBeGreaterThanOrEqual(3);
+      expect(guide.commonMistakes.length).toBeGreaterThanOrEqual(4);
+      expect(guide.glossary.length).toBeGreaterThanOrEqual(4);
+      expect(guide.contextualLinks.length).toBeGreaterThanOrEqual(3);
+      // Policy compliance: never include banned social platform wording in guides
+      expect(JSON.stringify(guide).toLowerCase()).not.toMatch(
+        /\b(youtube|tiktok|instagram|video downloader)\b/
+      );
+    }
+
+    const dts = buildDefinedTermSetSchema({
+      name: 'Freelance Tax Glossary',
+      description: 'Key US 1099 terms',
+      url: '/calculators/freelance-tax-calculator',
+      terms: TOOL_GUIDES['freelance-tax-calculator'].glossary,
+    });
+    expect(dts['@type']).toBe('DefinedTermSet');
+    expect((dts.hasDefinedTerm as Array<Record<string, unknown>>).length).toBeGreaterThanOrEqual(4);
+
+    const appWithMentions = buildSoftwareApplicationSchema({
+      name: 'Freelance Tax Calculator',
+      description: 'Estimate 1099 taxes',
+      url: 'https://toolsflash.org/calculators/freelance-tax-calculator',
+      category: 'Calculators',
+      mentions: TOOL_GUIDES['freelance-tax-calculator'].semanticEntities,
+    });
+    expect((appWithMentions.mentions as Array<Record<string, unknown>>).length).toBeGreaterThanOrEqual(6);
   });
 });

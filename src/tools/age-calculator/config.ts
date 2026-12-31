@@ -55,6 +55,12 @@ export const ageCalculatorConfig: ToolConfig = {
       a: 'Never. All date math runs locally inside your browser tab.',
     },
   ],
-  related: ['bmi-calculator', 'percentage-calculator', 'unit-converter'],
+  related: [
+    'sun-moon-rising-calculator',
+    'chinese-gender-predictor',
+    'poshan-calculator',
+    'date-difference-calculator',
+    'bmi-calculator',
+  ],
   keywords: ['age calculator', 'how old am i', 'date of birth calculator', 'exact age in days'],
 };

@@ -38,12 +38,12 @@ export interface FreelanceTaxResult {
   monthlyNetTakeHome: number;
 }
 
-const SS_WAGE_BASE = 176100; // 2025/2026 baseline Social Security cap
+const SS_WAGE_BASE = 184500; // 2026 IRS Social Security wage base cap ($192,300 in 2027)
 
 const STANDARD_DEDUCTION: Record<TaxFilingStatus, number> = {
-  single: 15000,
-  'married-joint': 30000,
-  'head-of-household': 22500,
+  single: 16100, // 2026 IRS standard deduction ($16,600 in 2027)
+  'married-joint': 32200, // 2026 IRS MFJ standard deduction ($33,200 in 2027)
+  'head-of-household': 24150, // 2026 IRS HoH standard deduction ($24,925 in 2027)
 };
 
 const ADDITIONAL_MEDICARE_THRESHOLD: Record<TaxFilingStatus, number> = {

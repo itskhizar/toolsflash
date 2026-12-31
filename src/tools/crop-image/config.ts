@@ -64,7 +64,7 @@ export const cropImageConfig: ToolConfig = {
       a: 'No. Everything runs locally on your device via HTML5 Canvas so private images never leave your browser tab.',
     },
   ],
-  related: ['resize-image', 'compress-image', 'image-converter', 'background-remover'],
+  related: ['gif-maker', 'resize-image', 'compress-image', 'image-converter', 'background-remover'],
   keywords: [
     'crop image',
     'photo cropper online',
