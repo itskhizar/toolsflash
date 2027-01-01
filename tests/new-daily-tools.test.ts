@@ -85,7 +85,7 @@ import {
   buildWebPageSchema,
   extractHowToStepsFromHtml,
 } from '@/lib/seo';
-import { getToolGuide, TOOL_GUIDES } from '@/data/tool-guides';
+import { getAllToolGuideSlugs, getToolGuide, TOOL_GUIDES } from '@/data/tool-guides';
 
 describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock', () => {
   it('generates plus, dot, and random privacy aliases locally without servers', () => {
@@ -576,24 +576,24 @@ describe('New Daily Browser Tools: Email Alias, Weather Forecast & World Clock',
     expect(solarScheduleToCsv(solar)).toContain('Year,Production (kWh)');
   });
 
-  it('validates all 17 semantic educational tool guides and DefinedTermSet schema generation', () => {
-    const slugs = Object.keys(TOOL_GUIDES);
-    expect(slugs).toHaveLength(17);
+  it('validates all 40 semantic educational tool guides and DefinedTermSet schema generation', () => {
+    const slugs = getAllToolGuideSlugs();
+    expect(slugs).toHaveLength(40);
     const liveSlugs = new Set(LIVE_TOOL_CONFIGS.map((t) => t.slug));
 
     for (const slug of slugs) {
       expect(liveSlugs.has(slug), `guide slug ${slug} must be a live tool`).toBe(true);
       const guide = getToolGuide(slug)!;
-      expect(guide.quickAnswer.split(/\s+/).length).toBeGreaterThanOrEqual(30);
-      expect(guide.semanticEntities.length).toBeGreaterThanOrEqual(6);
-      expect(guide.formulaCode.length).toBeGreaterThan(15);
-      expect(guide.workedExample.steps.length).toBeGreaterThanOrEqual(3);
-      expect(guide.benchmarkTable.rows.length).toBeGreaterThanOrEqual(3);
-      expect(guide.commonMistakes.length).toBeGreaterThanOrEqual(4);
-      expect(guide.glossary.length).toBeGreaterThanOrEqual(4);
-      expect(guide.contextualLinks.length).toBeGreaterThanOrEqual(3);
+      expect(guide.quickAnswer.split(/\s+/).length, `${slug} quickAnswer words`).toBeGreaterThanOrEqual(30);
+      expect(guide.semanticEntities.length, `${slug} semanticEntities`).toBeGreaterThanOrEqual(6);
+      expect(guide.formulaCode.length, `${slug} formulaCode`).toBeGreaterThan(15);
+      expect(guide.workedExample.steps.length, `${slug} workedExample steps`).toBeGreaterThanOrEqual(3);
+      expect(guide.benchmarkTable.rows.length, `${slug} benchmarkTable rows`).toBeGreaterThanOrEqual(3);
+      expect(guide.commonMistakes.length, `${slug} commonMistakes`).toBeGreaterThanOrEqual(4);
+      expect(guide.glossary.length, `${slug} glossary`).toBeGreaterThanOrEqual(4);
+      expect(guide.contextualLinks.length, `${slug} contextualLinks`).toBeGreaterThanOrEqual(3);
       // Policy compliance: never include banned social platform wording in guides
-      expect(JSON.stringify(guide).toLowerCase()).not.toMatch(
+      expect(JSON.stringify(guide).toLowerCase(), `${slug} policy check`).not.toMatch(
         /\b(youtube|tiktok|instagram|video downloader)\b/
       );
     }

@@ -1897,7 +1897,7 @@ function trimText(value: string, maxLen: number): string {
 
 /**
  * Generates a complete, 100% native-language ToolConfig for ANY live tool in ANY of the 20 non-English locales.
- * Preserves handcrafted GSC-ranking overrides while seamlessly covering all 57 tools.
+ * Preserves handcrafted GSC-ranking overrides while seamlessly covering all 66 tools.
  */
 export function buildLocalizedToolConfig(
   baseConfig: ToolConfig,

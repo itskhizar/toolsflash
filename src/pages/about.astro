@@ -21,7 +21,7 @@ import { LOCALE_META, NON_DEFAULT_LOCALES, SUPPORTED_LOCALES } from '@/i18n/loca
 
 export const prerender = true;
 
-const LAST_UPDATED = 'December 29, 2026';
+const LAST_UPDATED = 'December 31, 2026';
 
 const categories = getActiveCategories();
 const toolCount = LIVE_TOOL_CONFIGS.length;
@@ -172,7 +172,7 @@ const schemas = [
     url: '/about',
     pageType: 'AboutPage',
     mainEntityId: `${getSiteUrl()}/#organization`,
-    dateModified: '2026-12-29',
+    dateModified: '2026-12-31',
     speakableSelectors: ['h1', '[data-aeo-summary]'],
   }),
   buildOrganizationSchema(),
@@ -192,7 +192,7 @@ const schemas = [
 
 <BaseLayout
   title="About ToolsFlash — Mission, Advantages & Free Browser Tools"
-  description="Discover ToolsFlash.org: 64 free browser-only PDF, image, GIF, video, tax, legal, solar & dev tools in 21 languages. Zero server uploads, no signup."
+  description={`Discover ToolsFlash.org: ${toolCount} free browser-only PDF, image, GIF, video, tax, legal, AI & dev tools in ${languageCount} languages. Zero uploads.`}
   canonicalPath="/about"
   noAds
   schemas={schemas}

@@ -7,6 +7,8 @@
  * reference benchmarks, and high-engagement reader value without inflating lightweight i18n configs.
  */
 
+import { CORE_TOOL_GUIDES } from './tool-guides-core';
+
 export interface ToolGuideTable {
   heading: string;
   caption?: string;
@@ -1712,5 +1714,9 @@ export const TOOL_GUIDES: Record<string, ToolEducationalGuide> = {
 };
 
 export function getToolGuide(slug: string): ToolEducationalGuide | undefined {
-  return TOOL_GUIDES[slug];
+  return TOOL_GUIDES[slug] ?? CORE_TOOL_GUIDES[slug];
+}
+
+export function getAllToolGuideSlugs(): string[] {
+  return [...Object.keys(TOOL_GUIDES), ...Object.keys(CORE_TOOL_GUIDES)];
 }

@@ -78,7 +78,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       exploreOtherCategories: 'Weitere Kategorien entdecken',
       homeSeoTitle: 'ToolsFlash — Kostenlose Online-Tools für PDF, Bilder & Video',
       homeSeoDescription:
-        '57 kostenlose Browser-Tools ohne Server-Upload: PDF zusammenfügen & komprimieren, Bilder verkleinern, MP4 zu MP3, Rechner & Excel-Tools.',
+        '66 kostenlose Browser-Tools ohne Server-Upload: PDF zusammenfügen & komprimieren, Bilder verkleinern, MP4 zu MP3, Rechner & Excel-Tools.',
       homeBadge: 'ToolsFlash.org • 100% Kostenlos & Lokal im Browser',
       homeH1: 'Kostenlose Browser-Tools für PDF, Bilder, Video & Alltag',
       homeSubtitle:
@@ -89,7 +89,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeWhyCards: [
         { title: 'Maximaler Datenschutz', body: 'Deine PDFs, Fotos und Tabellen bleiben strikt in deinem Browser-Tab.' },
         { title: 'Sofortige Geschwindigkeit', body: 'Keine Upload-Wartezeit — die Verarbeitung erfolgt lokal in Sekunden.' },
-        { title: 'Kostenlos ohne Wasserzeichen', body: 'Alle 57 Tools ohne Tageslimits oder versteckte Abos nutzbar.' },
+        { title: 'Kostenlos ohne Wasserzeichen', body: 'Alle 66 Tools ohne Tageslimits oder versteckte Abos nutzbar.' },
         { title: 'Auf jedem Gerät nutzbar', body: 'Optimiert für Windows, macOS, Linux, iPhone und Android ohne Installation.' },
       ],
       homeHowHeading: 'So funktioniert ToolsFlash',
@@ -102,13 +102,13 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeBlogHeading: 'Praxis-Ratgeber auf Deutsch',
       homeBlogSub: 'Schritt-für-Schritt-Anleitungen für PDF, Bilder und lokale Konvertierung.',
       homeFaqs: [
-        { q: 'Sind alle ToolsFlash-Tools wirklich kostenlos?', a: 'Ja. Alle 57 Tools sind kostenlos, ohne Anmeldung, ohne Wasserzeichen und ohne Tageslimit.' },
+        { q: 'Sind alle ToolsFlash-Tools wirklich kostenlos?', a: 'Ja. Alle 66 Tools sind kostenlos, ohne Anmeldung, ohne Wasserzeichen und ohne Tageslimit.' },
         { q: 'Werden meine Dateien auf einen Server hochgeladen?', a: 'Nein. PDF-, Bild-, Video-, Text-, Rechner- und Excel-Tools laufen lokal in deinem Browser.' },
         { q: 'Funktioniert ToolsFlash auf dem Smartphone?', a: 'Ja, alle Werkzeuge laufen direkt in Safari, Chrome, Edge und Firefox auf iOS und Android.' },
         { q: 'Muss ich Software installieren?', a: 'Nein, einfach die Seite öffnen und sofort loslegen.' },
       ],
       toolsSeoTitle: 'Alle kostenlosen Online-Tools | ToolsFlash Deutsch',
-      toolsSeoDescription: 'Alle 57 kostenlosen Browser-Tools: PDF, Bilder, Video, Text OCR, Rechner, Entwickler und Excel ohne Upload.',
+      toolsSeoDescription: 'Alle 66 kostenlosen Browser-Tools: PDF, Bilder, Video, Text OCR, Rechner, Entwickler und Excel ohne Upload.',
       toolsH1: 'Alle Browser-Tools',
       toolsSubtitle: 'Schnelle, private Online-Werkzeuge für PDF, Bilder, Video, Text, Rechner und Excel.',
       blogSeoTitle: 'ToolsFlash Blog Deutsch — Ratgeber für PDF, Bilder & Audio',
@@ -249,7 +249,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       exploreOtherCategories: '他のカテゴリーを見る',
       homeSeoTitle: 'ToolsFlash — 無料オンライン PDF・画像・動画・Excel ツール',
       homeSeoDescription:
-        'サーバー送信不要の無料ブラウザツール57種：PDF結合・圧縮、画像圧縮、MP4からMP3抽出、計算機、Excel/CSV変換を登録なしで利用可能。',
+        'サーバー送信不要の無料ブラウザツール66種：PDF結合・圧縮、画像圧縮、MP4からMP3抽出、計算機、Excel/CSV変換を登録なしで利用可能。',
       homeBadge: 'ToolsFlash.org・アップロード不要の無料ブラウザツール',
       homeH1: 'PDF・画像・動画・計算のための無料ブラウザツール集',
       homeSubtitle:
@@ -260,7 +260,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeWhyCards: [
         { title: '完全ローカルで安全', body: 'PDF・写真・表計算ファイルは外部サーバーへ一切送信されません。' },
         { title: 'アップロード待ちゼロ', body: '端末内で直接処理するため、数秒で変換が完了します。' },
-        { title: '完全無料・透かしなし', body: '57種類すべて回数制限・登録・透かしなしで無料利用できます。' },
+        { title: '完全無料・透かしなし', body: '66種類すべて回数制限・登録・透かしなしで無料利用できます。' },
         { title: 'PC・スマホ両対応', body: 'Windows・Mac・iPhone・Android のブラウザからアプリ不要で使えます。' },
       ],
       homeHowHeading: '3ステップで完了',
@@ -273,13 +273,13 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeBlogHeading: '日本語ガイド・活用法',
       homeBlogSub: 'PDF 圧縮、画像軽量化、音声抽出を安全に行う手順を解説しています。',
       homeFaqs: [
-        { q: 'ToolsFlash のツールは本当にすべて無料ですか？', a: 'はい。57ツールすべて会員登録なし・透かしなし・回数制限なしで無料です。' },
+        { q: 'ToolsFlash のツールは本当にすべて無料ですか？', a: 'はい。66ツールすべて会員登録なし・透かしなし・回数制限なしで無料です。' },
         { q: 'ファイルはサーバーにアップロードされますか？', a: 'いいえ。PDF・画像・動画・Excel 処理はすべてご利用のブラウザ内で実行されます。' },
         { q: 'スマートフォンでも使えますか？', a: 'はい。iPhone や Android のブラウザからアプリ不要で利用可能です。' },
         { q: 'ソフトのインストールは必要ですか？', a: '不要です。ページを開くだけでそのまま使えます。' },
       ],
-      toolsSeoTitle: '全57種の無料オンラインツール一覧 | ToolsFlash 日本語',
-      toolsSeoDescription: 'PDF・画像・動画音声・テキストOCR・計算機・開発者向け・Excel変換まで57種の無料ブラウザツール一覧。',
+      toolsSeoTitle: '全66種の無料オンラインツール一覧 | ToolsFlash 日本語',
+      toolsSeoDescription: 'PDF・画像・動画音声・テキストOCR・計算機・開発者向け・Excel変換まで66種の無料ブラウザツール一覧。',
       toolsH1: 'すべての無料ブラウザツール',
       toolsSubtitle: 'PDF・画像・動画・テキスト・計算・開発・Excel ツールを登録なしで安全に利用できます。',
       blogSeoTitle: 'ToolsFlash 日本語ブログ — PDF・画像・変換ガイド',
@@ -420,7 +420,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       exploreOtherCategories: '다른 카테고리 둘러보기',
       homeSeoTitle: 'ToolsFlash — 무료 온라인 PDF, 이미지, 동영상, 엑셀 도구',
       homeSeoDescription:
-        '서버 업로드 없는 57가지 무료 브라우저 도구: PDF 합치기·압축, 이미지 용량 줄이기, MP4 MP3 변환, 계산기 및 엑셀/CSV 변환.',
+        '서버 업로드 없는 66가지 무료 브라우저 도구: PDF 합치기·압축, 이미지 용량 줄이기, MP4 MP3 변환, 계산기 및 엑셀/CSV 변환.',
       homeBadge: 'ToolsFlash.org • 서버 업로드 없는 100% 무료 도구',
       homeH1: 'PDF·이미지·동영상·계산을 위한 무료 브라우저 도구',
       homeSubtitle:
@@ -431,7 +431,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeWhyCards: [
         { title: '완벽한 로컬 보안', body: 'PDF, 사진, 엑셀 파일이 외부 서버로 절대 전송되지 않습니다.' },
         { title: '즉시 변환 속도', body: '업로드 대기 없이 브라우저 메모리에서 몇 초 만에 완료됩니다.' },
-        { title: '무료·무제한·무워터마크', body: '57개 도구 모두 숨겨진 비용이나 일일 횟수 제한이 없습니다.' },
+        { title: '무료·무제한·무워터마크', body: '66개 도구 모두 숨겨진 비용이나 일일 횟수 제한이 없습니다.' },
         { title: '모바일·PC 완벽 지원', body: '앱 설치 없이 윈도우, 맥, 아이폰, 안드로이드에서 바로 작동합니다.' },
       ],
       homeHowHeading: '3단계로 간편하게 완료',
@@ -444,13 +444,13 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeBlogHeading: '한국어 활용 가이드',
       homeBlogSub: 'PDF 압축, 이미지 용량 줄이기, 오디오 추출을 안전하게 하는 방법.',
       homeFaqs: [
-        { q: 'ToolsFlash의 모든 도구는 정말 무료인가요?', a: '네, 57개 도구 모두 회원가입·워터마크·일일 제한 없이 완전 무료입니다.' },
+        { q: 'ToolsFlash의 모든 도구는 정말 무료인가요?', a: '네, 66개 도구 모두 회원가입·워터마크·일일 제한 없이 완전 무료입니다.' },
         { q: '내 파일이 서버에 업로드되나요?', a: '아니요. PDF, 이미지, 동영상, 엑셀 처리는 모두 사용자의 브라우저 안에서만 실행됩니다.' },
         { q: '스마트폰에서도 사용할 수 있나요?', a: '네, 안드로이드와 아이폰 브라우저에서 앱 설치 없이 바로 쓸 수 있습니다.' },
         { q: '별도 프로그램을 설치해야 하나요?', a: '설치가 전혀 필요 없습니다.' },
       ],
       toolsSeoTitle: '무료 온라인 도구 전체 보기 | ToolsFlash 한국어',
-      toolsSeoDescription: 'PDF, 이미지, 동영상, 텍스트 OCR, 계산기, 개발자, 엑셀까지 57가지 무료 브라우저 도구 모음.',
+      toolsSeoDescription: 'PDF, 이미지, 동영상, 텍스트 OCR, 계산기, 개발자, 엑셀까지 66가지 무료 브라우저 도구 모음.',
       toolsH1: '전체 무료 브라우저 도구',
       toolsSubtitle: 'PDF, 이미지, 동영상, 텍스트, 계산기, 개발, 엑셀 작업을 가입 없이 안전하게 처리하세요.',
       blogSeoTitle: 'ToolsFlash 한국어 블로그 — PDF·이미지·변환 가이드',
@@ -591,7 +591,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       exploreOtherCategories: 'Другие категории',
       homeSeoTitle: 'ToolsFlash — Бесплатные онлайн-инструменты PDF, фото, видео и Excel',
       homeSeoDescription:
-        '57 бесплатных браузерных инструментов без загрузки на сервер: объединить и сжать PDF, уменьшить фото, MP4 в MP3, калькуляторы и Excel.',
+        '66 бесплатных браузерных инструментов без загрузки на сервер: объединить и сжать PDF, уменьшить фото, MP4 в MP3, калькуляторы и Excel.',
       homeBadge: 'ToolsFlash.org • Бесплатно и без загрузки на сервер',
       homeH1: 'Бесплатные онлайн-инструменты для PDF, фото, видео и расчётов',
       homeSubtitle:
@@ -602,7 +602,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeWhyCards: [
         { title: 'Полная приватность', body: 'Ваши PDF, фото и таблицы никогда не покидают вкладку браузера.' },
         { title: 'Мгновенная скорость', body: 'Нет ожидания загрузки — обработка идёт локально за секунды.' },
-        { title: 'Бесплатно без водяных знаков', body: 'Все 57 инструментов открыты без дневных лимитов и подписок.' },
+        { title: 'Бесплатно без водяных знаков', body: 'Все 66 инструментов открыты без дневных лимитов и подписок.' },
         { title: 'На любом устройстве', body: 'Работает в Windows, macOS, Linux, iPhone и Android без установки.' },
       ],
       homeHowHeading: 'Как работает ToolsFlash',
@@ -615,13 +615,13 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeBlogHeading: 'Полезные руководства на русском',
       homeBlogSub: 'Пошаговые инструкции по сжатию PDF, фото и локальной конвертации.',
       homeFaqs: [
-        { q: 'Все инструменты ToolsFlash действительно бесплатны?', a: 'Да, все 57 инструментов бесплатны, без регистрации, водяных знаков и лимитов.' },
+        { q: 'Все инструменты ToolsFlash действительно бесплатны?', a: 'Да, все 66 инструментов бесплатны, без регистрации, водяных знаков и лимитов.' },
         { q: 'Загружаются ли мои файлы на сервер?', a: 'Нет. Вся обработка PDF, фото, видео и Excel идёт локально в браузере.' },
         { q: 'Работает ли сайт на телефоне?', a: 'Да, все инструменты удобно работают в Chrome и Safari на iOS и Android.' },
         { q: 'Нужно ли устанавливать программы?', a: 'Нет, всё работает прямо в браузере.' },
       ],
       toolsSeoTitle: 'Все бесплатные онлайн-инструменты | ToolsFlash',
-      toolsSeoDescription: 'Каталог из 57 бесплатных браузерных инструментов: PDF, фото, видео, текст OCR, калькуляторы, разработка и Excel.',
+      toolsSeoDescription: 'Каталог из 66 бесплатных браузерных инструментов: PDF, фото, видео, текст OCR, калькуляторы, разработка и Excel.',
       toolsH1: 'Все браузерные инструменты',
       toolsSubtitle: 'Быстрые и приватные утилиты для PDF, фото, видео, текста, расчётов и таблиц.',
       blogSeoTitle: 'Блог ToolsFlash — Руководства по PDF, фото и конвертации',
@@ -762,7 +762,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       exploreOtherCategories: 'Khám phá danh mục khác',
       homeSeoTitle: 'ToolsFlash — Công Cụ PDF, Ảnh, Video & Excel Trực Tuyến Miễn Phí',
       homeSeoDescription:
-        '57 công cụ trình duyệt miễn phí không tải lên máy chủ: ghép & nén PDF, nén ảnh 50KB, MP4 sang MP3, máy tính & Excel.',
+        '66 công cụ trình duyệt miễn phí không tải lên máy chủ: ghép & nén PDF, nén ảnh 50KB, MP4 sang MP3, máy tính & Excel.',
       homeBadge: 'ToolsFlash.org • Miễn phí 100% & Bảo mật tại trình duyệt',
       homeH1: 'Công Cụ Trực Tuyến Miễn Phí Cho PDF, Ảnh, Video & Tính Toán',
       homeSubtitle:
@@ -773,7 +773,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeWhyCards: [
         { title: 'Bảo mật tuyệt đối', body: 'File PDF, ảnh và bảng tính không bao giờ rời khỏi thiết bị của bạn.' },
         { title: 'Tốc độ tức thì', body: 'Bỏ qua thời gian tải lên — xử lý cục bộ chỉ trong vài giây.' },
-        { title: 'Miễn phí không watermark', body: 'Tất cả 57 công cụ đều miễn phí không giới hạn mỗi ngày.' },
+        { title: 'Miễn phí không watermark', body: 'Tất cả 66 công cụ đều miễn phí không giới hạn mỗi ngày.' },
         { title: 'Chạy trên mọi thiết bị', body: 'Tương thích Windows, Mac, Android và iPhone không cần cài ứng dụng.' },
       ],
       homeHowHeading: 'Cách ToolsFlash hoạt động',
@@ -786,13 +786,13 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeBlogHeading: 'Hướng dẫn thực tế bằng Tiếng Việt',
       homeBlogSub: 'Hướng dẫn chi tiết nén PDF, nén ảnh 50KB và chuyển đổi file an toàn.',
       homeFaqs: [
-        { q: 'Các công cụ trên ToolsFlash có hoàn toàn miễn phí không?', a: 'Có. Cả 57 công cụ đều miễn phí 100%, không cần đăng ký và không chèn watermark.' },
+        { q: 'Các công cụ trên ToolsFlash có hoàn toàn miễn phí không?', a: 'Có. Cả 66 công cụ đều miễn phí 100%, không cần đăng ký và không chèn watermark.' },
         { q: 'File của tôi có bị tải lên máy chủ không?', a: 'Không. Toàn bộ quá trình diễn ra cục bộ ngay trên trình duyệt của bạn.' },
         { q: 'Có dùng được trên điện thoại không?', a: 'Có, hoạt động mượt trên Chrome và Safari của iPhone và Android.' },
         { q: 'Có cần cài đặt phần mềm không?', a: 'Không cần cài bất kỳ phần mềm hay tiện ích nào.' },
       ],
-      toolsSeoTitle: 'Tất Cả 57 Công Cụ Trực Tuyến Miễn Phí | ToolsFlash',
-      toolsSeoDescription: 'Danh mục 57 công cụ trình duyệt miễn phí: PDF, ảnh, video/âm thanh, văn bản OCR, máy tính, lập trình & Excel.',
+      toolsSeoTitle: 'Tất Cả 66 Công Cụ Trực Tuyến Miễn Phí | ToolsFlash',
+      toolsSeoDescription: 'Danh mục 66 công cụ trình duyệt miễn phí: PDF, ảnh, video/âm thanh, văn bản OCR, máy tính, lập trình & Excel.',
       toolsH1: 'Tất cả công cụ trình duyệt',
       toolsSubtitle: 'Bộ công cụ nhanh, miễn phí và bảo mật cho PDF, ảnh, video, văn bản, tính toán và Excel.',
       blogSeoTitle: 'Blog ToolsFlash Tiếng Việt — Hướng Dẫn PDF, Ảnh & Chuyển Đổi',
@@ -933,7 +933,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       exploreOtherCategories: 'สำรวจหมวดหมู่อื่น',
       homeSeoTitle: 'ToolsFlash — เครื่องมือออนไลน์ฟรี PDF รูปภาพ วิดีโอ และ Excel',
       homeSeoDescription:
-        '57 เครื่องมือเบราว์เซอร์ฟรีไม่อัปโหลดขึ้นเซิร์ฟเวอร์: รวมและบีบอัด PDF, ย่อรูป 50KB, แปลง MP4 เป็น MP3, เครื่องคิดเลข และ Excel',
+        '66 เครื่องมือเบราว์เซอร์ฟรีไม่อัปโหลดขึ้นเซิร์ฟเวอร์: รวมและบีบอัด PDF, ย่อรูป 50KB, แปลง MP4 เป็น MP3, เครื่องคิดเลข และ Excel',
       homeBadge: 'ToolsFlash.org • ฟรี 100% และปลอดภัยบนเบราว์เซอร์',
       homeH1: 'เครื่องมือออนไลน์ฟรีสำหรับ PDF รูปภาพ วิดีโอ และการคำนวณ',
       homeSubtitle:
@@ -944,7 +944,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeWhyCards: [
         { title: 'ปลอดภัยสูงสุด', body: 'ไฟล์ PDF รูปภาพ และเอกสารของคุณจะไม่ถูกอัปโหลดไปยังเซิร์ฟเวอร์ภายนอก' },
         { title: 'รวดเร็วทันใจ', body: 'ไม่ต้องเสียเวลาอัปโหลด ประมวลผลเสร็จภายในไม่กี่วินาทีบนอุปกรณ์ของคุณ' },
-        { title: 'ฟรีและไม่มีลายน้ำ', body: 'ใช้งานได้ครบทั้ง 57 เครื่องมือโดยไม่จำกัดจำนวนครั้งต่อวัน' },
+        { title: 'ฟรีและไม่มีลายน้ำ', body: 'ใช้งานได้ครบทั้ง 66 เครื่องมือโดยไม่จำกัดจำนวนครั้งต่อวัน' },
         { title: 'ใช้ได้ทั้งมือถือและคอม', body: 'รองรับ Windows, Mac, iPhone และ Android โดยไม่ต้องติดตั้งแอป' },
       ],
       homeHowHeading: 'ใช้งานง่ายใน 3 ขั้นตอน',
@@ -957,12 +957,12 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeBlogHeading: 'คู่มือการใช้งานภาษาไทย',
       homeBlogSub: 'สอนทีละขั้นตอนเรื่องการบีบอัด PDF ย่อรูปภาพ และแปลงไฟล์อย่างปลอดภัย',
       homeFaqs: [
-        { q: 'เครื่องมือบน ToolsFlash ฟรีทั้งหมดจริงหรือไม่?', a: 'ฟรี 100% ทั้ง 57 เครื่องมือ ไม่มีลายน้ำ ไม่จำกัดรอบ และไม่ต้องสมัครสมาชิก' },
+        { q: 'เครื่องมือบน ToolsFlash ฟรีทั้งหมดจริงหรือไม่?', a: 'ฟรี 100% ทั้ง 66 เครื่องมือ ไม่มีลายน้ำ ไม่จำกัดรอบ และไม่ต้องสมัครสมาชิก' },
         { q: 'ไฟล์ของฉันถูกอัปโหลดขึ้นเซิร์ฟเวอร์หรือไม่?', a: 'ไม่เลย การประมวลผลทั้งหมดเกิดขึ้นภายในเบราว์เซอร์บนเครื่องของคุณเท่านั้น' },
         { q: 'ใช้งานบนมือถือได้หรือไม่?', a: 'ได้ ใช้งานลื่นไหลบน Chrome และ Safari ทั้ง iOS และ Android' },
         { q: 'ต้องติดตั้งโปรแกรมเพิ่มเติมไหม?', a: 'ไม่ต้องติดตั้งใดๆ เปิดเว็บแล้วใช้งานได้ทันที' },
       ],
-      toolsSeoTitle: 'รวมเครื่องมือออนไลน์ฟรีทั้งหมด 57 รายการ | ToolsFlash',
+      toolsSeoTitle: 'รวมเครื่องมือออนไลน์ฟรีทั้งหมด 66 รายการ | ToolsFlash',
       toolsSeoDescription: 'รวมเครื่องมือฟรีบนเบราว์เซอร์ครบทุกหมวด: PDF, รูปภาพ, วิดีโอ/เสียง, ข้อความ OCR, เครื่องคิดเลข, นักพัฒนา และ Excel',
       toolsH1: 'เครื่องมือเบราว์เซอร์ฟรีทั้งหมด',
       toolsSubtitle: 'เครื่องมือฟรีและปลอดภัยสำหรับ PDF รูปภาพ วิดีโอ ข้อความ คำนวณ และ Excel',
@@ -1104,7 +1104,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       exploreOtherCategories: 'Esplora altre categorie',
       homeSeoTitle: 'ToolsFlash — Strumenti Online Gratis PDF, Immagini, Video & Excel',
       homeSeoDescription:
-        '57 strumenti gratuiti nel browser senza caricamenti sul server: unisci e comprimi PDF, riduci foto, MP4 in MP3, calcolatori ed Excel.',
+        '66 strumenti gratuiti nel browser senza caricamenti sul server: unisci e comprimi PDF, riduci foto, MP4 in MP3, calcolatori ed Excel.',
       homeBadge: 'ToolsFlash.org • 100% Gratis e Privato nel Browser',
       homeH1: 'Strumenti Online Gratis per PDF, Immagini, Video e Calcoli',
       homeSubtitle:
@@ -1115,7 +1115,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeWhyCards: [
         { title: 'Privacy totale', body: 'I tuoi PDF, foto e fogli Excel restano esclusivamente nel tuo browser.' },
         { title: 'Velocità istantanea', body: 'Zero attese di upload: la conversione avviene localmente in pochi secondi.' },
-        { title: 'Gratis senza filigrana', body: 'Tutti i 57 strumenti senza limiti giornalieri né abbonamenti nascosti.' },
+        { title: 'Gratis senza filigrana', body: 'Tutti i 66 strumenti senza limiti giornalieri né abbonamenti nascosti.' },
         { title: 'Funziona ovunque', body: 'Perfetto su Windows, Mac, Linux, iPhone e Android senza installazioni.' },
       ],
       homeHowHeading: 'Come funziona ToolsFlash',
@@ -1128,13 +1128,13 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeBlogHeading: 'Guide pratiche in Italiano',
       homeBlogSub: 'Tutorial passo passo per PDF, compressione immagini e privacy locale.',
       homeFaqs: [
-        { q: 'Gli strumenti di ToolsFlash sono davvero gratuiti?', a: 'Sì, tutti i 57 strumenti sono 100% gratis, senza account e senza filigrana.' },
+        { q: 'Gli strumenti di ToolsFlash sono davvero gratuiti?', a: 'Sì, tutti i 66 strumenti sono 100% gratis, senza account e senza filigrana.' },
         { q: 'I miei file vengono caricati su un server?', a: 'No. L’elaborazione avviene interamente in locale nel tuo browser.' },
         { q: 'Funziona su smartphone?', a: 'Sì, su Chrome e Safari per Android e iPhone senza scaricare app.' },
         { q: 'Devo installare programmi?', a: 'No, apri semplicemente la pagina e usa lo strumento.' },
       ],
       toolsSeoTitle: 'Tutti gli Strumenti Online Gratis | ToolsFlash Italiano',
-      toolsSeoDescription: 'Esplora tutti i 57 strumenti gratuiti nel browser: PDF, immagini, video/audio, testo OCR, calcolatori, dev ed Excel.',
+      toolsSeoDescription: 'Esplora tutti i 66 strumenti gratuiti nel browser: PDF, immagini, video/audio, testo OCR, calcolatori, dev ed Excel.',
       toolsH1: 'Tutti gli strumenti browser',
       toolsSubtitle: 'Strumenti gratuiti e privati per PDF, immagini, video, testo, calcoli ed Excel.',
       blogSeoTitle: 'Blog ToolsFlash Italiano — Guide PDF, Immagini & Conversioni',
@@ -1275,7 +1275,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       exploreOtherCategories: 'অন্যান্য বিভাগ দেখুন',
       homeSeoTitle: 'ToolsFlash — ফ্রি অনলাইন PDF, ছবি, ভিডিও ও ক্যালকুলেটর টুলস',
       homeSeoDescription:
-        'ফাইল আপলোড ছাড়াই ৫৭টি ফ্রি ব্রাউজার টুলস: PDF মার্জ ও কমপ্রেস, ছবি ৫০KB, MP4 থেকে MP3, শিশু পুষ্টি ও এক্সেল টুলস।',
+        'ফাইল আপলোড ছাড়াই ৬৬টি ফ্রি ব্রাউজার টুলস: PDF মার্জ ও কমপ্রেস, ছবি ৫০KB, MP4 থেকে MP3, শিশু পুষ্টি ও এক্সেল টুলস।',
       homeBadge: 'ToolsFlash.org • ১০০% ফ্রি ও নিরাপদ ব্রাউজার টুলস',
       homeH1: 'দৈনন্দিন কাজের জন্য ফ্রি অনলাইন PDF, ছবি ও ক্যালকুলেটর টুলস',
       homeSubtitle:
@@ -1286,7 +1286,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeWhyCards: [
         { title: 'সম্পূর্ণ গোপনীয়তা', body: 'আপনার PDF, ছবি ও ডকুমেন্ট কখনো কোনো সার্ভারে আপলোড হয় না।' },
         { title: 'তাৎক্ষণিক গতি', body: 'আপলোডের অপেক্ষা ছাড়াই কয়েক সেকেন্ডে আপনার ডিভাইসে কাজ সম্পন্ন হয়।' },
-        { title: 'ফ্রি ও ওয়াটারমার্কমুক্ত', body: 'সব ৫৭টি টুল দৈনিক সীমা বা ফি ছাড়াই সম্পূর্ণ ফ্রি।' },
+        { title: 'ফ্রি ও ওয়াটারমার্কমুক্ত', body: 'সব ৬৬টি টুল দৈনিক সীমা বা ফি ছাড়াই সম্পূর্ণ ফ্রি।' },
         { title: 'মোবাইল ও কম্পিউটারে সহজ', body: 'অ্যাপ ডাউনলোড ছাড়াই Android, iPhone, Windows ও Mac-এ চলে।' },
       ],
       homeHowHeading: '৩ সহজ ধাপে কাজ শেষ করুন',
@@ -1299,13 +1299,13 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeBlogHeading: 'বাংলায় সহজ গাইড',
       homeBlogSub: 'PDF কমপ্রেস, ছবি ৫০KB করা ও নিরাপদ ফাইল কনভার্সনের সহজ নির্দেশিকা।',
       homeFaqs: [
-        { q: 'ToolsFlash-এর সব টুল কি আসলেই ফ্রি?', a: 'হ্যাঁ, ৫৭টি টুলই ১০০% ফ্রি, লগইন ও ওয়াটারমার্ক ছাড়া।' },
+        { q: 'ToolsFlash-এর সব টুল কি আসলেই ফ্রি?', a: 'হ্যাঁ, ৬৬টি টুলই ১০০% ফ্রি, লগইন ও ওয়াটারমার্ক ছাড়া।' },
         { q: 'আমার ফাইল কি কোনো সার্ভারে সেভ হয়?', a: 'না। সব কাজ সরাসরি আপনার ব্রাউজারে লোকালভাবে সম্পন্ন হয়।' },
         { q: 'মোবাইলে কি এটি ব্যবহার করা যাবে?', a: 'হ্যাঁ, Chrome ও Safari ব্রাউজারে কোনো অ্যাপ ছাড়াই দ্রুত চলে।' },
         { q: 'চাকরি বা ভর্তির ফর্মের জন্য ছবি ৫০KB করা যাবে?', a: 'হ্যাঁ, আমাদের Image Compressor দিয়ে সহজেই ৫০KB বা ১০০KB করা যায়।' },
       ],
-      toolsSeoTitle: 'সব ৫৭টি ফ্রি অনলাইন টুলস | ToolsFlash বাংলা',
-      toolsSeoDescription: 'PDF, ছবি, ভিডিও, টেক্সট OCR, ক্যালকুলেটর, ডেভেলপার ও Excel-এর ৫৭টি ফ্রি ব্রাউজার টুলস।',
+      toolsSeoTitle: 'সব ৬৬টি ফ্রি অনলাইন টুলস | ToolsFlash বাংলা',
+      toolsSeoDescription: 'PDF, ছবি, ভিডিও, টেক্সট OCR, ক্যালকুলেটর, ডেভেলপার ও Excel-এর ৬৬টি ফ্রি ব্রাউজার টুলস।',
       toolsH1: 'সব ফ্রি ব্রাউজার টুলস',
       toolsSubtitle: 'PDF, ছবি, ভিডিও, টেক্সট, ক্যালকুলেটর এবং Excel-এর জন্য দ্রুত ও নিরাপদ টুলস।',
       blogSeoTitle: 'ToolsFlash বাংলা ব্লগ — PDF, ছবি ও অনলাইন টুলস গাইড',
@@ -1446,7 +1446,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       exploreOtherCategories: 'Poznaj inne kategorie',
       homeSeoTitle: 'ToolsFlash — Darmowe Narzędzia Online PDF, Zdjęcia, Wideo i Excel',
       homeSeoDescription:
-        '57 darmowych narzędzi w przeglądarce bez wysyłania na serwer: łączenie i kompresja PDF, zmniejszanie zdjęć, MP4 na MP3, kalkulatory i Excel.',
+        '66 darmowych narzędzi w przeglądarce bez wysyłania na serwer: łączenie i kompresja PDF, zmniejszanie zdjęć, MP4 na MP3, kalkulatory i Excel.',
       homeBadge: 'ToolsFlash.org • 100% Za darmo i Lokalnie w Przeglądarce',
       homeH1: 'Darmowe Narzędzia Online do PDF, Zdjęć, Wideo i Obliczeń',
       homeSubtitle:
@@ -1457,7 +1457,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeWhyCards: [
         { title: 'Pełna prywatność', body: 'Twoje PDF-y, zdjęcia i arkusze nie opuszczają urządzenia.' },
         { title: 'Błyskawiczne działanie', body: 'Zero czekania na upload — wynik gotowy w kilka sekund.' },
-        { title: 'Za darmo bez znaków wodnych', body: 'Wszystkie 57 narzędzi bez dziennych limitów i ukrytych opłat.' },
+        { title: 'Za darmo bez znaków wodnych', body: 'Wszystkie 66 narzędzi bez dziennych limitów i ukrytych opłat.' },
         { title: 'Na komputer i telefon', body: 'Działa płynnie w Windows, macOS, Android i iOS bez instalacji.' },
       ],
       homeHowHeading: 'Jak działa ToolsFlash',
@@ -1470,13 +1470,13 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeBlogHeading: 'Poradniki po Polsku',
       homeBlogSub: 'Praktyczne instrukcje kompresji PDF, zdjęć i prywatnej konwersji plików.',
       homeFaqs: [
-        { q: 'Czy narzędzia ToolsFlash są całkowicie darmowe?', a: 'Tak, wszystkie 57 narzędzi jest bezpłatne, bez konta i bez znaków wodnych.' },
+        { q: 'Czy narzędzia ToolsFlash są całkowicie darmowe?', a: 'Tak, wszystkie 66 narzędzi jest bezpłatne, bez konta i bez znaków wodnych.' },
         { q: 'Czy moje pliki są wysyłane na serwer?', a: 'Nie. Całe przetwarzanie zachodzi lokalnie w przeglądarce użytkownika.' },
         { q: 'Czy działa na smartfonie?', a: 'Tak, w Chrome i Safari na Androidzie i iPhonie bez aplikacji.' },
         { q: 'Czy muszę coś instalować?', a: 'Nie, wystarczy otworzyć stronę w przeglądarce.' },
       ],
       toolsSeoTitle: 'Wszystkie Darmowe Narzędzia Online | ToolsFlash Polski',
-      toolsSeoDescription: 'Lista 57 darmowych narzędzi przeglądarkowych: PDF, obrazy, wideo, tekst OCR, kalkulatory, dev i Excel.',
+      toolsSeoDescription: 'Lista 66 darmowych narzędzi przeglądarkowych: PDF, obrazy, wideo, tekst OCR, kalkulatory, dev i Excel.',
       toolsH1: 'Wszystkie narzędzia w przeglądarce',
       toolsSubtitle: 'Szybkie i prywatne narzędzia do PDF, zdjęć, wideo, tekstu, obliczeń i Excela.',
       blogSeoTitle: 'Blog ToolsFlash Polski — Poradniki PDF, Zdjęcia i Konwersja',
@@ -1617,7 +1617,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       exploreOtherCategories: 'Teroka Kategori Lain',
       homeSeoTitle: 'ToolsFlash — Alatan PDF, Imej, Video & Excel Dalam Talian Percuma',
       homeSeoDescription:
-        '57 alatan pelayar percuma tanpa muat naik pelayan: gabung & mampat PDF, kecilkan gambar 50KB, MP4 ke MP3, kalkulator & Excel.',
+        '66 alatan pelayar percuma tanpa muat naik pelayan: gabung & mampat PDF, kecilkan gambar 50KB, MP4 ke MP3, kalkulator & Excel.',
       homeBadge: 'ToolsFlash.org • 100% Percuma & Peribadi dalam Pelayar',
       homeH1: 'Alatan Dalam Talian Percuma untuk PDF, Imej, Video & Kalkulator',
       homeSubtitle:
@@ -1628,7 +1628,7 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeWhyCards: [
         { title: 'Privasi Terjamin', body: 'PDF, gambar dan dokumen anda kekal sepenuhnya pada peranti anda.' },
         { title: 'Pantas Serta-Merta', body: 'Tiada masa menunggu muat naik — siap diproses dalam beberapa saat.' },
-        { title: 'Percuma Tanpa Tera Air', body: 'Kesemua 57 alatan percuma tanpa had harian atau yuran tersembunyi.' },
+        { title: 'Percuma Tanpa Tera Air', body: 'Kesemua 66 alatan percuma tanpa had harian atau yuran tersembunyi.' },
         { title: 'Serasi Telefon & PC', body: 'Berfungsi lancar pada Windows, Mac, Android dan iPhone tanpa aplikasi.' },
       ],
       homeHowHeading: 'Cara ToolsFlash Berfungsi',
@@ -1641,13 +1641,13 @@ export const WAVE2_LOCALE_META: Record<Wave2Locale, Omit<LocaleMeta, 'code'> & {
       homeBlogHeading: 'Panduan Praktikal Bahasa Melayu',
       homeBlogSub: 'Tutorial langkah demi langkah mampat PDF, gambar dan tukar media secara selamat.',
       homeFaqs: [
-        { q: 'Adakah semua alatan ToolsFlash benar-benar percuma?', a: 'Ya, kesemua 57 alatan percuma 100% tanpa akaun, tera air atau had harian.' },
+        { q: 'Adakah semua alatan ToolsFlash benar-benar percuma?', a: 'Ya, kesemua 66 alatan percuma 100% tanpa akaun, tera air atau had harian.' },
         { q: 'Adakah fail saya dimuat naik ke pelayan?', a: 'Tidak. Semua proses berlaku secara tempatan dalam pelayar anda.' },
         { q: 'Bolehkah digunakan pada telefon pintar?', a: 'Ya, berfungsi dengan baik pada Chrome dan Safari di Android dan iPhone.' },
         { q: 'Perlukah pasang sebarang perisian?', a: 'Tidak perlu, buka laman web dan guna terus.' },
       ],
       toolsSeoTitle: 'Semua Alatan Dalam Talian Percuma | ToolsFlash Melayu',
-      toolsSeoDescription: 'Lihat 57 alatan pelayar percuma di ToolsFlash: PDF, imej, video/audio, teks OCR, kalkulator, pembangun & Excel.',
+      toolsSeoDescription: 'Lihat 66 alatan pelayar percuma di ToolsFlash: PDF, imej, video/audio, teks OCR, kalkulator, pembangun & Excel.',
       toolsH1: 'Semua Alatan Pelayar Percuma',
       toolsSubtitle: 'Alatan pantas dan peribadi untuk PDF, gambar, video, teks, kalkulator dan Excel.',
       blogSeoTitle: 'Blog ToolsFlash Melayu — Panduan PDF, Imej & Produktiviti',
